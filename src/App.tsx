@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AppProvider, useApp } from './context/AppContext';
+import { Sidebar } from './components/Sidebar';
+import { Header } from './components/Header';
+import { LoginView } from './components/views/LoginView';
+import { DashboardView } from './components/views/DashboardView';
+import { FilterReplacementsView } from './components/views/FilterReplacementsView';
+import { WorkOrdersView } from './components/views/WorkOrdersView';
+import { CustomersView } from './components/views/CustomersView';
+import { MapView } from './components/views/MapView';
+import { StockView } from './components/views/StockView';
+import { TechniciansView } from './components/views/TechniciansView';
+import { EquipmentsView } from './components/views/EquipmentsView';
+import { TechnicianMobileView } from './components/views/TechnicianMobileView';
+import { CommercialHubView } from './components/views/CommercialHubView';
+import { WhatsAppBotView } from './components/views/WhatsAppBotView';
+import { FinancialView } from './components/views/FinancialView';
+import { AdministrationView } from './components/views/AdministrationView';
+import { ClientPortalView } from './components/views/ClientPortalView';
+import { CRMView } from './components/views/CRMView';
+import { ReportsView } from './components/views/ReportsView';
+import { InDevelopmentView } from './components/views/InDevelopmentView';
+import { AntigravityExportView } from './components/views/AntigravityExportView';
+import { NewWorkOrderModal } from './components/modals/NewWorkOrderModal';
+import { NewCustomerModal } from './components/modals/NewCustomerModal';
+import { NewEquipmentModal } from './components/modals/NewEquipmentModal';
+import { CheckCircle2, AlertTriangle, Info, ShieldAlert, ArrowLeft, RefreshCw } from 'lucide-react';
+
+const queryClient = new QueryClient();
+
+const MainContent: React.FC = () => {
+  const { 
+    currentModule, 
+    setCurrentModule,
+    technicianMode, 
+    toastNotification,
+    currentUser,
+    isAuthenticated,
+    hasPermission,
+    quickLoginAs
+  } = useApp();
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Redirecionamento automático gracioso se o usuário estiver em um módulo não autorizado para o seu perfil
+  React.useEffect(() => {
+    if (currentUser && !hasPermission(currentModule, 'canView') && currentModule !== 'antigravity_export') {
+      if (currentUser.role === 'CLIENTE') {
+        setCurrentModule('portal_cliente');
+      } else if (currentUser.role === 'TECNICO') {
+        setCurrentModule('ordens_servico');
+      } else {
+        setCurrentModule('dashboard');
+      }
+    }
+  }, [currentUser?.role, currentModule, hasPermission, setCurrentModule]);
+
+  // 1. Tela de Login se não estiver autenticado
+  if (!isAuthenticated || !currentUser) {
+    return (
+      <>
+        {toastNotification && (
+          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4.5 py-3 bg-[#0a1626] text-white rounded-2xl shadow-xl border border-slate-800 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200 max-w-md">
+            {toastNotification.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+            {toastNotification.type === 'alert' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
+            {toastNotification.type === 'info' && <Info className="w-4 h-4 text-cyan-400 shrink-0" />}
+            <span className="text-slate-200">{toastNotification.message}</span>
+          </div>
+        )}
+        <LoginView />
+      </>
+    );
+  }
+
+  // 2. Renderização da Visão com Controle de Permissão
+  const renderActiveView = () => {
+    if (technicianMode) {
+      return <TechnicianMobileView />;
+    }
+
+    // Validação de Permissão (RBAC)
+    const canView = hasPermission(currentModule, 'canView');
+    if (!canView && currentModule !== 'antigravity_export') {
+      return (
+        <div className="max-w-xl mx-auto py-12 px-4">
+          <div className="bg-white rounded-3xl border border-rose-200 p-8 shadow-xl text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-sm">
+              <ShieldAlert className="w-8 h-8" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                Acesso Não Autorizado
+              </h2>
+              <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                O seu perfil atual (<strong>{currentUser.role}</strong>) não possui permissão para visualizar o módulo <strong>{currentModule}</strong>.
+              </p>
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-[11px]">
+              Para alterar permissões deste módulo, solicite acesso a um <strong>Administrador</strong> ou <strong>Gerente</strong> no painel de administração.
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={() => setCurrentModule(currentUser.role === 'CLIENTE' ? 'portal_cliente' : 'dashboard')}
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Voltar ao Meu Painel</span>
+              </button>
+
+              <button
+                onClick={() => quickLoginAs('ADMIN')}
+                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>Alternar para Administrador (Teste)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    switch (currentModule) {
+      case 'dashboard':
+        return <DashboardView />;
+      case 'clientes':
+        return <CustomersView />;
+      case 'equipamentos':
+        return <EquipmentsView />;
+      case 'trocas_filtros':
+        return <FilterReplacementsView />;
+      case 'administracao':
+        return <AdministrationView />;
+      case 'ordens_servico':
+        return <WorkOrdersView />;
+      case 'agenda_rotas':
+        return <MapView />;
+      case 'tecnicos':
+        return <TechniciansView />;
+      case 'app_tecnico':
+        return <TechnicianMobileView />;
+      case 'antigravity_export':
+        return <AntigravityExportView />;
+      case 'estoque':
+        return <StockView />;
+      case 'vendas':
+        return <CommercialHubView />;
+      case 'financeiro':
+        return <FinancialView />;
+      case 'crm':
+        return <CRMView />;
+      case 'ia_whatsapp':
+        return <WhatsAppBotView />;
+      case 'portal_cliente':
+        return <ClientPortalView />;
+      case 'relatorios':
+        return <ReportsView />;
+      default:
+        return <InDevelopmentView moduleId={currentModule} />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f4f7fb] flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
+      {/* Toast Notification Container */}
+      {toastNotification && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4.5 py-3 bg-[#0a1626] text-white rounded-2xl shadow-xl border border-slate-800 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200 max-w-md">
+          {toastNotification.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+          {toastNotification.type === 'alert' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
+          {toastNotification.type === 'info' && <Info className="w-4 h-4 text-cyan-400 shrink-0" />}
+          <span className="text-slate-200">{toastNotification.message}</span>
+        </div>
+      )}
+
+      {/* Sidebar Lateral */}
+      <Sidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+      />
+
+      {/* Área Central / Conteúdo Principal */}
+      <div className="lg:pl-64 flex-1 flex flex-col min-w-0 transition-all duration-200">
+        <Header onToggleSidebar={() => setIsSidebarOpen(true)} />
+
+        <main className="flex-1 p-4 sm:p-6 sm:px-8 max-w-7xl w-full mx-auto">
+          {renderActiveView()}
+        </main>
+      </div>
+
+      {/* Modais Globais */}
+      <NewWorkOrderModal />
+      <NewCustomerModal />
+      <NewEquipmentModal />
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppProvider>
+        <MainContent />
+      </AppProvider>
+    </QueryClientProvider>
+  );
+}

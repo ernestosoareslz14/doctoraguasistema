@@ -1,0 +1,6 @@
+{
+  "name": "Doctor Água 360",
+  "description": "Sistema de gestão empresarial integrado para a Doctor Água (São Luís–MA), desenvolvido pela ACTUS 360°. Gestão de ordens de serviço, clientes, trocas de filtros e rotas técnicas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

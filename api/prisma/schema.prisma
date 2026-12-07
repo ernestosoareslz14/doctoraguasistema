@@ -1,0 +1,1252 @@
+// Prisma Schema para Doctor Água 360
+// Arquitetura: PostgreSQL 16
+// Desenvolvido por ACTUS 360° para Doctor Água (São Luís–MA)
+// Substituição unificada de Field Control e QuantoSobra
+//
+// REGRAS OBRIGATÓRIAS IMPLEMENTADAS:
+// 1. Cliente com múltiplos endereços, múltiplos contatos e múltiplos purificadores.
+// 2. Modelo de purificador com múltiplos refis compatíveis (N:N via PurifierCompatibleRefill).
+// 3. Refil instalado com histórico e periodicidade de substituição (FilterReplacement).
+// 4. Ordens de serviço relacionadas a cliente, equipamento, técnico e materiais de estoque.
+// 5. Estoque diferenciando Loja Matriz/Depósito Central e Estoque Veicular dos Técnicos.
+// 6. Integração completa de Vendas e Serviços com o Financeiro (em centavos).
+// 7. Auditoria com tracking de alterações e dados anteriores/novos (AuditLog).
+// 8. Todos os valores monetários armazenados em centavos (Int com sufixo Cents).
+// 9. Exclusão lógica nos cadastros principais (isDeleted: Boolean, deletedAt: DateTime?).
+// 10. Autenticação e 7 perfis: ADMIN, GERENTE, ATENDENTE_VENDEDOR, FINANCEIRO, ESTOQUISTA, TECNICO, CLIENTE.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// 1. ENUMS DO SISTEMA
+// ==========================================
+
+enum UserRole {
+  ADMIN
+  GERENTE
+  ATENDENTE_VENDEDOR
+  FINANCEIRO
+  ESTOQUISTA
+  TECNICO
+  CLIENTE
+}
+
+enum CustomerType {
+  PESSOA_FISICA
+  PESSOA_JURIDICA
+}
+
+enum AddressType {
+  RESIDENCIAL
+  COMERCIAL
+  COBRANCA
+  INSTALACAO
+  OUTRO
+}
+
+enum ContactType {
+  WHATSAPP
+  TELEFONE_FIXO
+  EMAIL
+  RESPONSAVEL_FINANCEIRO
+  RESPONSAVEL_TECNICO
+}
+
+enum PurifierCategory {
+  RESIDENCIAL
+  COMERCIAL
+  INDUSTRIAL
+  BEBEDOURO_PRESSAO
+}
+
+enum FilterStatus {
+  EM_DIA
+  ALERTA_30_DIAS
+  ALERTA_15_DIAS
+  ALERTA_7_DIAS
+  VENCIDO
+  AGENDADO
+  SUBSTITUIDO
+}
+
+enum WorkOrderStatus {
+  ABERTA
+  AGENDADA
+  EM_DESLOCAMENTO
+  EM_ATENDIMENTO
+  CONCLUIDA
+  CANCELADA
+  REAGENDADA
+}
+
+enum WorkOrderType {
+  INSTALACAO_NOVA
+  TROCA_REFIL
+  HIGIENIZACAO_PREVENTIVA
+  MANUTENCAO_CORRETIVA
+  REPARO_VAZAMENTO
+  TESTE_QUALIDADE_AGUA
+  RETIRADA_EQUIPAMENTO
+}
+
+enum WorkOrderPriority {
+  BAIXA
+  NORMAL
+  ALTA
+  URGENTE
+}
+
+enum ScheduledPeriod {
+  MANHA
+  TARDE
+  HORARIO_COMERCIAL
+  URGENCIA_PLANTÃO
+}
+
+enum TechnicianStatus {
+  DISPONIVEL
+  EM_ROTA
+  EM_ATENDIMENTO
+  PAUSA
+  FOLGA
+  INATIVO
+}
+
+enum StockLocationType {
+  LOJA_MATRIZ
+  DEPOSITO_CENTRAL
+  VEICULO_TECNICO
+  AVARIADOS_QUARENTENA
+}
+
+enum StockMovementType {
+  ENTRADA_COMPRA
+  SAIDA_VENDA
+  SAIDA_ORDEM_SERVICO
+  TRANSFERENCIA_ENVIO
+  TRANSFERENCIA_RECEBIMENTO
+  AJUSTE_INVENTARIO
+  DEVOLUCAO_CLIENTE
+  PERDA_AVARIA
+}
+
+enum FinancialType {
+  RECEITA
+  DESPESA
+}
+
+enum FinancialCategory {
+  VENDA_PURIFICADOR
+  TROCA_REFIL
+  SERVICO_MANUTENCAO
+  CONTRATO_LOCACAO
+  COMPRA_ESTOQUE
+  FOLHA_PAGAMENTO
+  COMBUSTIVEL_FROTA
+  DESPESA_OPERACIONAL
+  IMPOSTOS
+  OUTROS
+}
+
+enum FinancialStatus {
+  PENDENTE
+  PAGO
+  PARCIAL
+  ATRASADO
+  CANCELADO
+}
+
+enum PaymentMethod {
+  PIX
+  BOLETO_BANCARIO
+  CARTAO_CREDITO
+  CARTAO_DEBITO
+  FATURAMENTO_BOLETO_PJ
+  DINHEIRO
+  DEBITO_AUTOMATICO
+}
+
+enum SaleStatus {
+  ORCAMENTO
+  AGUARDANDO_PAGAMENTO
+  PAGO_APROVADO
+  EM_FATURAMENTO
+  ENTREGUE_CONCLUIDA
+  CANCELADA
+}
+
+enum SaleChannel {
+  LOJA_FISICA
+  WHATSAPP_IA
+  TECNICO_CAMPO
+  PORTAL_CLIENTE
+  TELEVENDAS
+}
+
+enum LeadStatus {
+  NOVO
+  EM_QUALIFICACAO
+  ORCAMENTO_ENVIADO
+  NEGOCIACAO
+  GANHO
+  PERDIDO
+}
+
+enum ConversationChannel {
+  WHATSAPP
+  WEB_CHAT
+  TELEGRAM
+}
+
+enum SenderType {
+  CLIENTE
+  IA_BOT
+  HUMANO_ATENDENTE
+  SISTEMA
+}
+
+// ==========================================
+// 2. MÓDULO 16: USUÁRIOS, PERMISSÕES & AUDITORIA
+// ==========================================
+
+model User {
+  id                  String             @id @default(uuid())
+  name                String
+  email               String             @unique
+  passwordHash        String
+  phone               String
+  role                UserRole           @default(ATENDENTE_VENDEDOR)
+  active              Boolean            @default(true)
+  avatarUrl           String?
+  failedLoginAttempts Int                @default(0)
+  lockoutUntil        DateTime?
+  lastLoginAt         DateTime?
+
+  // Restrições opcionais para perfis específicos
+  technicianId        String?            @unique
+  technician          Technician?        @relation("UserTechnicianLink", fields: [technicianId], references: [id])
+  customerId          String?            @unique
+  customer            Customer?          @relation("UserCustomerLink", fields: [customerId], references: [id])
+
+  // Sessões e Revogação de Tokens JWT
+  refreshTokens       RefreshToken[]
+  userPermissions     UserPermission[]
+
+  // Auditoria e Operações criadas
+  createdWorkOrders   WorkOrder[]        @relation("WorkOrderCreatedBy")
+  assignedWorkOrders  WorkOrder[]        @relation("WorkOrderAssignedBy")
+  salesCreated        Sale[]             @relation("SaleCreatedBy")
+  quotesCreated       Quote[]            @relation("QuoteCreatedBy")
+  auditLogs           AuditLog[]
+  stockMovements      StockMovement[]
+
+  // Soft Delete
+  isDeleted           Boolean            @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([role])
+  @@index([active])
+  @@index([isDeleted])
+  @@map("users")
+}
+
+model RefreshToken {
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token            String    @unique
+  expiresAt        DateTime
+  isRevoked        Boolean   @default(false)
+  revokedAt        DateTime?
+  replacedByToken  String?
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model Permission {
+  id              String            @id @default(uuid())
+  module          String            // Ex: "DASHBOARD", "CLIENTES_CRM", "PURIFICADORES_REFIS", "ORDENS_SERVICO", "ESTOQUE", "FINANCEIRO", etc.
+  name            String
+  description     String?
+  rolePermissions RolePermission[]
+  userPermissions UserPermission[]
+
+  @@unique([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String      @id @default(uuid())
+  role         UserRole
+  permissionId String
+  permission   Permission  @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  canView      Boolean     @default(true)
+  canCreate    Boolean     @default(false)
+  canEdit      Boolean     @default(false)
+  canDelete    Boolean     @default(false)
+  canApprove   Boolean     @default(false)
+
+  @@unique([role, permissionId])
+  @@map("role_permissions")
+}
+
+model UserPermission {
+  id           String      @id @default(uuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission  @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  canView      Boolean     @default(true)
+  canCreate    Boolean     @default(false)
+  canEdit      Boolean     @default(false)
+  canDelete    Boolean     @default(false)
+  canApprove   Boolean     @default(false)
+
+  @@unique([userId, permissionId])
+  @@map("user_permissions")
+}
+
+model AuditLog {
+  id             String    @id @default(uuid())
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorName      String
+  actorRole      String
+  action         String    // CREATE, UPDATE, DELETE, LOGIN, LOGOUT, PERMISSION_CHANGE, STATUS_CHANGE
+  entity         String    // User, Customer, WorkOrder, Purifier, FinancialRecord, StockItem
+  entityId       String
+  oldValuesJson  String?   // JSON snapshot anterior
+  newValuesJson  String?   // JSON snapshot posterior
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ==========================================
+// 3. MÓDULO 2 & 12: CLIENTES, CRM & FUNIL
+// ==========================================
+
+model Customer {
+  id                   String                 @id @default(uuid())
+  code                 String                 @unique // Ex: "CLI-00104"
+  type                 CustomerType           @default(PESSOA_FISICA)
+  name                 String
+  tradeName            String?                // Nome fantasia (PJ)
+  document             String                 @unique // CPF ou CNPJ
+  email                String?
+  phone                String                 // WhatsApp principal
+  phoneSecondary       String?
+  notes                String?
+  isVip                Boolean                @default(false)
+  creditLimitCents     Int                    @default(0) // Armazenado em centavos
+
+  // Relações obrigatórias: múltiplos endereços, contatos e purificadores
+  addresses            CustomerAddress[]
+  contacts             CustomerContact[]
+  purifiers            Purifier[]
+  workOrders           WorkOrder[]
+  transactions         FinancialTransaction[]
+  sales                Sale[]
+  quotes               Quote[]
+  subscriptions        SubscriptionContract[]
+  conversations        WhatsAppConversation[]
+  crmLeads             CRMLead[]
+  portalTickets        CustomerTicket[]
+
+  // Link com usuário do sistema (caso perfil seja CLIENTE)
+  userAccount          User?                  @relation("UserCustomerLink")
+
+  // Soft Delete
+  isDeleted            Boolean                @default(false)
+  deletedAt            DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  @@index([name])
+  @@index([document])
+  @@index([phone])
+  @@index([isDeleted])
+  @@map("customers")
+}
+
+model CustomerAddress {
+  id             String       @id @default(uuid())
+  customerId     String
+  customer       Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type           AddressType  @default(INSTALACAO)
+  street         String
+  number         String
+  complement     String?
+  district       String       // Bairro São Luís: Renascença, Calhau, Cohama, etc.
+  city           String       @default("São Luís")
+  state          String       @default("MA")
+  zipCode        String       // 65000-000
+  latitude       Float?
+  longitude      Float?
+  referencePoint String?
+  isPrimary      Boolean      @default(false)
+
+  // Purificadores e OS instalados neste endereço
+  purifiers      Purifier[]
+  workOrders     WorkOrder[]
+
+  isDeleted      Boolean      @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([customerId])
+  @@index([district])
+  @@map("customer_addresses")
+}
+
+model CustomerContact {
+  id              String       @id @default(uuid())
+  customerId      String
+  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type            ContactType  @default(WHATSAPP)
+  name            String
+  phone           String
+  email           String?
+  roleDescription String?      // Ex: "Síndico", "Gerente de Compras", "Esposa"
+  isPrimary       Boolean      @default(false)
+
+  isDeleted       Boolean      @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([customerId])
+  @@map("customer_contacts")
+}
+
+model CRMFunnelStage {
+  id          String    @id @default(uuid())
+  name        String    // "Lead Novo", "Qualificação", "Visita Agendada", "Proposta", "Fechado"
+  orderIndex  Int       @default(0)
+  colorHex    String    @default("#06b6d4")
+  leads       CRMLead[]
+  createdAt   DateTime  @default(now())
+
+  @@map("crm_funnel_stages")
+}
+
+model CRMLead {
+  id                  String          @id @default(uuid())
+  customerId          String?
+  customer            Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  stageId             String
+  stage               CRMFunnelStage  @relation(fields: [stageId], references: [id])
+  name                String
+  companyName         String?
+  phone               String
+  email               String?
+  source              String          @default("WhatsApp") // Indicação, Google, Instagram, Fachada
+  estimatedValueCents Int             @default(0) // em centavos
+  status              LeadStatus      @default(NOVO)
+  lostReason          String?
+  followUps           CRMFollowUp[]
+
+  isDeleted           Boolean         @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@index([status])
+  @@index([stageId])
+  @@map("crm_leads")
+}
+
+model CRMFollowUp {
+  id          String    @id @default(uuid())
+  leadId      String
+  lead        CRMLead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        String    // Ligação, WhatsApp, Reunião, Demonstração
+  notes       String
+  scheduledAt DateTime
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([leadId])
+  @@map("crm_follow_ups")
+}
+
+// ==========================================
+// 4. MÓDULO 3: PURIFICADORES, MODELOS & REFIS
+// ==========================================
+
+model PurifierModel {
+  id                 String                     @id @default(uuid())
+  brand              String                     // Everest Soft, IBBL, Europa, Consul, Lorenzetti
+  modelName          String                     // Soft Star, FR600 Exclusive, Da Vinci, CPB34AS
+  category           PurifierCategory           @default(RESIDENCIAL)
+  defaultCycleMonths Int                        @default(6) // 6, 9 ou 12 meses
+  warrantyMonths     Int                        @default(12)
+  dimensions         String?                    // Ex: "39.5 x 30.5 x 37 cm"
+  specifications     String?
+  
+  // Relação N:N obrigatória: modelo pode ter múltiplos refis compatíveis
+  compatibleRefills  PurifierCompatibleRefill[]
+  purifiersInstalled Purifier[]
+
+  isDeleted          Boolean                    @default(false)
+  deletedAt          DateTime?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  @@unique([brand, modelName])
+  @@map("purifier_models")
+}
+
+model RefillModel {
+  id                 String                     @id @default(uuid())
+  sku                String                     @unique // REF-IBBL-C3, REF-SOFT-2X
+  name               String                     // Refil Purificador IBBL Girou Trocou C+3
+  filtrationTech     String                     // Carvão Ativado com Prata Coloidal + Polipropileno
+  lifeSpanLiters     Int                        @default(3000)
+  lifeSpanMonths     Int                        @default(6)
+  compatiblePurifiers PurifierCompatibleRefill[]
+  stockItems         StockItem[]
+  filterReplacements FilterReplacement[]
+
+  isDeleted          Boolean                    @default(false)
+  deletedAt          DateTime?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  @@map("refill_models")
+}
+
+// Tabela Pivô N:N entre PurifierModel e RefillModel
+model PurifierCompatibleRefill {
+  id              String        @id @default(uuid())
+  purifierModelId String
+  purifierModel   PurifierModel @relation(fields: [purifierModelId], references: [id], onDelete: Cascade)
+  refillModelId   String
+  refillModel     RefillModel   @relation(fields: [refillModelId], references: [id], onDelete: Cascade)
+  isRecommended   Boolean       @default(true)
+  notes           String?
+
+  @@unique([purifierModelId, refillModelId])
+  @@map("purifier_compatible_refills")
+}
+
+model Purifier {
+  id                  String              @id @default(uuid())
+  customerId          String
+  customer            Customer            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  addressId           String?
+  address             CustomerAddress?    @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  purifierModelId     String
+  purifierModel       PurifierModel       @relation(fields: [purifierModelId], references: [id])
+
+  serialNumber        String?             @unique
+  nickname            String?             // Ex: "Purificador Cozinha", "Bebedouro Recepção 2º andar"
+  locationInProperty  String?             // Detalhe do local no imóvel
+  voltage             String?             @default("220V") // 220V padrão São Luís
+  installationDate    DateTime
+  
+  // Ciclo e Controle Preditivo de Substituição do Refil
+  cycleMonths         Int                 @default(6)
+  lastReplacementDate DateTime?
+  nextReplacementDate DateTime
+  filterStatus        FilterStatus        @default(EM_DIA)
+
+  filterReplacements  FilterReplacement[]
+  workOrders          WorkOrder[]
+  subscriptions       SubscriptionContract[]
+
+  isDeleted           Boolean             @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([customerId])
+  @@index([nextReplacementDate])
+  @@index([filterStatus])
+  @@map("purifiers")
+}
+
+model FilterReplacement {
+  id                  String        @id @default(uuid())
+  purifierId          String
+  purifier            Purifier      @relation(fields: [purifierId], references: [id], onDelete: Cascade)
+  refillModelId       String?
+  refillModel         RefillModel?  @relation(fields: [refillModelId], references: [id], onDelete: SetNull)
+  workOrderId         String?       @unique
+  workOrder           WorkOrder?    @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  technicianId        String?
+  technician          Technician?   @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+
+  scheduledDate       DateTime
+  completedDate       DateTime?
+  status              FilterStatus  @default(EM_DIA)
+  installedRefillSerial String?
+
+  // Pós-venda e Notificações DoctorBot WhatsApp
+  notifiedViaWhatsApp Boolean       @default(false)
+  whatsappNotifiedAt  DateTime?
+  batchGenerationId   String?       // ID do lote gerado
+  observations        String?
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([purifierId])
+  @@index([scheduledDate])
+  @@index([status])
+  @@map("filter_replacements")
+}
+
+// ==========================================
+// 5. MÓDULO 4 & 7: ORDENS DE SERVIÇO & APP CAMPO
+// ==========================================
+
+model WorkOrder {
+  id                  String              @id @default(uuid())
+  code                String              @unique // Ex: "OS-2026-0849"
+  customerId          String
+  customer            Customer            @relation(fields: [customerId], references: [id])
+  addressId           String?
+  address             CustomerAddress?    @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  purifierId          String?
+  purifier            Purifier?           @relation(fields: [purifierId], references: [id], onDelete: SetNull)
+
+  type                WorkOrderType
+  status              WorkOrderStatus     @default(ABERTA)
+  priority            WorkOrderPriority   @default(NORMAL)
+
+  scheduledDate       DateTime
+  scheduledPeriod     ScheduledPeriod     @default(MANHA)
+  startedAt           DateTime?
+  finishedAt          DateTime?
+
+  assignedTechId      String?
+  assignedTech        Technician?         @relation("WorkOrderAssignedTech", fields: [assignedTechId], references: [id])
+  createdById         String
+  createdBy           User                @relation("WorkOrderCreatedBy", fields: [createdById], references: [id])
+  assignedById        String?
+  assignedBy          User?               @relation("WorkOrderAssignedBy", fields: [assignedById], references: [id])
+
+  description         String
+  resolutionNotes     String?
+
+  // Diagnóstico e Qualidade de Água em São Luís
+  waterPressureBar    Float?              // Pressão manométrica (bar)
+  tdsPpmInput         Float?              // Sólidos Totais Dissolvidos entrada (ppm)
+  tdsPpmOutput        Float?              // Sólidos Totais Dissolvidos saída pura (ppm)
+  leakCheckPassed     Boolean             @default(false)
+  sanitizationDone    Boolean             @default(false)
+
+  // Evidências e Assinatura Digital do Cliente
+  clientSignature     String?             // Base64 ou URL da assinatura
+  photoBeforeUrl      String?
+  photoAfterUrl       String?
+  ratingStars         Int?                // NPS do atendimento (1 a 5)
+  clientFeedback      String?
+
+  // Valores financeiros em centavos
+  laborCostCents      Int                 @default(0)
+  materialsCostCents  Int                 @default(0)
+  discountCents       Int                 @default(0)
+  totalCents          Int                 @default(0) // Total em centavos
+
+  // Materiais e Peças Utilizadas (Estoque)
+  materialsUsed       WorkOrderMaterial[]
+  checklists          WorkOrderChecklist[]
+  filterReplacement   FilterReplacement?
+  financialRecord     FinancialTransaction?
+
+  isDeleted           Boolean             @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([status])
+  @@index([scheduledDate])
+  @@index([assignedTechId])
+  @@index([customerId])
+  @@index([isDeleted])
+  @@map("work_orders")
+}
+
+model WorkOrderMaterial {
+  id              String        @id @default(uuid())
+  workOrderId     String
+  workOrder       WorkOrder     @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  stockItemId     String
+  stockItem       StockItem     @relation(fields: [stockItemId], references: [id])
+  stockLocationId String        // De qual estoque saiu (Loja ou Van/Moto do técnico)
+  stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id])
+
+  quantity        Int           @default(1)
+  unitCostCents   Int           @default(0) // Custo em centavos
+  unitPriceCents  Int           @default(0) // Preço cobrado em centavos
+  totalCents      Int           @default(0) // Subtotal em centavos
+
+  createdAt       DateTime      @default(now())
+
+  @@index([workOrderId])
+  @@index([stockItemId])
+  @@map("work_order_materials")
+}
+
+model WorkOrderChecklist {
+  id          String    @id @default(uuid())
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  itemKey     String    // Ex: "TESTE_ESTANQUEIDADE", "TESTE_TDS", "LIMPEZA_BICA"
+  itemLabel   String
+  isChecked   Boolean   @default(false)
+  checkedAt   DateTime?
+  notes       String?
+
+  @@index([workOrderId])
+  @@map("work_order_checklists")
+}
+
+// ==========================================
+// 6. MÓDULO 5 & 6: TÉCNICOS, JORNADAS, GPS & FROTA
+// ==========================================
+
+model Technician {
+  id                String                  @id @default(uuid())
+  code              String                  @unique // TEC-01
+  name              String
+  document          String                  @unique // CPF
+  phone             String
+  cnhNumber         String?
+  cnhCategory       String?                 // "AB"
+  currentStatus     TechnicianStatus        @default(DISPONIVEL)
+  currentLatitude   Float?
+  currentLongitude  Float?
+  lastLocationAt    DateTime?
+  
+  // Link com usuário do sistema para login e controle de acesso
+  user              User?                   @relation("UserTechnicianLink")
+
+  // Estoque móvel atribuído (Veículo/Van/Mochila)
+  assignedLocation  StockLocation?          @relation("TechnicianVehicleStock")
+  activeVehicleId   String?
+  activeVehicle     FleetVehicle?           @relation(fields: [activeVehicleId], references: [id], onDelete: SetNull)
+
+  assignedOrders    WorkOrder[]             @relation("WorkOrderAssignedTech")
+  filterReplacements FilterReplacement[]
+  shifts            TechnicianShift[]
+  locationLogs      TechnicianLocationLog[]
+
+  isDeleted         Boolean                 @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@index([currentStatus])
+  @@index([isDeleted])
+  @@map("technicians")
+}
+
+model TechnicianShift {
+  id                 String      @id @default(uuid())
+  technicianId       String
+  technician         Technician  @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  shiftDate          DateTime
+  startedAt          DateTime
+  endedAt            DateTime?
+  lunchStartedAt     DateTime?
+  lunchEndedAt       DateTime?
+  totalWorkedMinutes Int         @default(0)
+  totalOrdersDone    Int         @default(0)
+  notes              String?
+
+  @@index([technicianId, shiftDate])
+  @@map("technician_shifts")
+}
+
+model TechnicianLocationLog {
+  id             String     @id @default(uuid())
+  technicianId   String
+  technician     Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  latitude       Float
+  longitude      Float
+  speedKmh       Float?
+  batteryPercent Int?
+  capturedAt     DateTime   @default(now())
+
+  @@index([technicianId, capturedAt])
+  @@map("technician_location_logs")
+}
+
+model FleetVehicle {
+  id                 String             @id @default(uuid())
+  plate              String             @unique // Placa Mercosul
+  model              String             // Honda CG 160 Cargo, Fiorino 1.4, etc.
+  brand              String             // Honda, Fiat
+  year               Int
+  currentKm          Int                @default(0)
+  lastMaintenanceKm  Int                @default(0)
+  technicians        Technician[]
+  maintenances       FleetMaintenance[]
+
+  isDeleted          Boolean            @default(false)
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@map("fleet_vehicles")
+}
+
+model FleetMaintenance {
+  id            String       @id @default(uuid())
+  vehicleId     String
+  vehicle       FleetVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceDate   DateTime
+  kmAtService   Int
+  description   String
+  costCents     Int          @default(0) // Custo em centavos
+  workshopName  String?
+  invoiceNumber String?
+  createdAt     DateTime     @default(now())
+
+  @@index([vehicleId])
+  @@map("fleet_maintenances")
+}
+
+// ==========================================
+// 7. MÓDULO 8: ESTOQUE, MATRIZ & VEÍCULOS TÉCNICOS
+// ==========================================
+
+model StockLocation {
+  id              String            @id @default(uuid())
+  code            String            @unique // "LOC-MATRIZ-SLZ", "LOC-MOTO-CARLOS"
+  name            String            // "Depósito Matriz Calhau", "Viatura Moto 01 - Carlos"
+  type            StockLocationType @default(LOJA_MATRIZ)
+  technicianId    String?           @unique // Se for veículo de um técnico
+  technician      Technician?       @relation("TechnicianVehicleStock", fields: [technicianId], references: [id], onDelete: SetNull)
+  address         String?
+
+  stockBalances   StockBalance[]
+  outgoingMoves   StockMovement[]   @relation("FromStockLocation")
+  incomingMoves   StockMovement[]   @relation("ToStockLocation")
+  orderMaterials  WorkOrderMaterial[]
+
+  isDeleted       Boolean           @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([type])
+  @@map("stock_locations")
+}
+
+model StockItem {
+  id              String              @id @default(uuid())
+  sku             String              @unique // REF-IBBL-C3, ENG-T-1/4
+  barcode         String?             @unique
+  name            String
+  description     String?
+  category        String              // REFIL, PURIFICADOR, CONECTOR, MANGUEIRA, VALVULA, FERRAMENTA
+  unitMeasure     String              @default("UN") // UN, MT, PC, KIT
+  refillModelId   String?
+  refillModel     RefillModel?        @relation(fields: [refillModelId], references: [id], onDelete: SetNull)
+
+  minStockAlert   Int                 @default(10)
+  maxStockLevel   Int                 @default(100)
+  
+  // Valores em centavos
+  costPriceCents  Int                 @default(0) // Custo em centavos
+  salePriceCents  Int                 @default(0) // Preço venda em centavos
+
+  balances        StockBalance[]
+  movements       StockMovement[]
+  orderMaterials  WorkOrderMaterial[]
+  saleItems       SaleItem[]
+  quoteItems      QuoteItem[]
+
+  isDeleted       Boolean             @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([category])
+  @@index([sku])
+  @@index([isDeleted])
+  @@map("stock_items")
+}
+
+// Saldo de um item em um local específico (ex: Loja vs Carro do Técnico)
+model StockBalance {
+  id              String        @id @default(uuid())
+  stockItemId     String
+  stockItem       StockItem     @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  stockLocationId String
+  stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
+  
+  quantity        Int           @default(0)
+  reservedQty     Int           @default(0)
+  availableQty    Int           @default(0)
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([stockItemId, stockLocationId])
+  @@map("stock_balances")
+}
+
+model StockMovement {
+  id                String            @id @default(uuid())
+  stockItemId       String
+  stockItem         StockItem         @relation(fields: [stockItemId], references: [id])
+  fromLocationId    String?
+  fromLocation      StockLocation?    @relation("FromStockLocation", fields: [fromLocationId], references: [id])
+  toLocationId      String?
+  toLocation        StockLocation?    @relation("ToStockLocation", fields: [toLocationId], references: [id])
+
+  type              StockMovementType
+  quantity          Int
+  unitCostCents     Int               @default(0) // em centavos
+  totalCostCents    Int               @default(0) // em centavos
+  reason            String?
+  documentRef       String?           // Número da NF, Código da OS, etc.
+
+  performedByUserId String?
+  performedByUser   User?             @relation(fields: [performedByUserId], references: [id], onDelete: SetNull)
+  createdAt         DateTime          @default(now())
+
+  @@index([stockItemId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("stock_movements")
+}
+
+// ==========================================
+// 8. MÓDULO 9: FINANCEIRO & ERP
+// ==========================================
+
+model FinancialAccount {
+  id                 String                 @id @default(uuid())
+  name               String                 // "Banco do Brasil - Matriz", "Caixa Loja Calhau"
+  bankName           String                 @default("Banco do Brasil")
+  agency             String?
+  accountNumber      String?
+  initialBalanceCents Int                   @default(0) // em centavos
+  currentBalanceCents Int                   @default(0) // em centavos
+  isActive           Boolean                @default(true)
+  transactions       FinancialTransaction[]
+
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  @@map("financial_accounts")
+}
+
+model FinancialTransaction {
+  id              String            @id @default(uuid())
+  code            String            @unique // Ex: "FIN-2026-0412"
+  type            FinancialType     // RECEITA ou DESPESA
+  category        FinancialCategory
+  accountId       String?
+  account         FinancialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  customerId      String?
+  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  workOrderId     String?           @unique
+  workOrder       WorkOrder?        @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  saleId          String?           @unique
+  sale            Sale?             @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  subscriptionId  String?
+  subscription    SubscriptionContract? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  supplierName    String?
+  description     String
+  
+  // Valores em centavos
+  amountCents     Int               @default(0) // Valor bruto em centavos
+  feeCents        Int               @default(0) // Taxas bancárias/cartão
+  netAmountCents  Int               @default(0) // Valor líquido em centavos
+
+  dueDate         DateTime
+  paidAt          DateTime?
+  status          FinancialStatus   @default(PENDENTE)
+  paymentMethod   PaymentMethod?
+
+  pixQrCode       String?
+  barcodeNumber   String?
+  receiptUrl      String?
+  invoices        Invoice[]
+
+  isDeleted       Boolean           @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([dueDate])
+  @@index([isDeleted])
+  @@map("financial_transactions")
+}
+
+model SubscriptionContract {
+  id             String                 @id @default(uuid())
+  contractCode   String                 @unique // Ex: "LOC-2026-0034"
+  customerId     String
+  customer       Customer               @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  purifierId     String?
+  purifier       Purifier?              @relation(fields: [purifierId], references: [id], onDelete: SetNull)
+
+  planName       String                 // "Plano Água Pura Empresarial", "Locação Residencial Premium"
+  recurrence     String                 @default("MENSAL") // MENSAL, TRIMESTRAL, ANUAL
+  monthlyFeeCents Int                   @default(0) // em centavos
+  billingDay     Int                    @default(10)
+  startDate      DateTime
+  endDate        DateTime?
+  autoRenew      Boolean                @default(true)
+  isActive       Boolean                @default(true)
+
+  transactions   FinancialTransaction[]
+
+  isDeleted      Boolean                @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@index([customerId])
+  @@index([isActive])
+  @@map("subscription_contracts")
+}
+
+model Invoice {
+  id             String                @id @default(uuid())
+  invoiceNumber  String                @unique // NF-e ou NFS-e
+  transactionId  String?
+  transaction    FinancialTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  type           String                @default("NFS_E_SERVICO") // NFS_E_SERVICO ou NF_E_PRODUTO
+  xmlUrl         String?
+  pdfUrl         String?
+  issuedAt       DateTime              @default(now())
+  totalCents     Int                   @default(0) // em centavos
+  status         String                @default("EMITIDA")
+
+  createdAt      DateTime              @default(now())
+
+  @@map("invoices")
+}
+
+// ==========================================
+// 9. MÓDULO 10: VENDAS, ORÇAMENTOS & PDV
+// ==========================================
+
+model Sale {
+  id              String                @id @default(uuid())
+  code            String                @unique // VD-2026-1058
+  customerId      String
+  customer        Customer              @relation(fields: [customerId], references: [id])
+  quoteId         String?               @unique
+  quote           Quote?                @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  channel         SaleChannel           @default(LOJA_FISICA)
+  createdById     String?
+  createdBy       User?                 @relation("SaleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  status          SaleStatus            @default(PAGO_APROVADO)
+  subtotalCents   Int                   @default(0) // em centavos
+  discountCents   Int                   @default(0) // em centavos
+  shippingCents   Int                   @default(0) // em centavos
+  totalCents      Int                   @default(0) // em centavos
+
+  paymentMethod   PaymentMethod         @default(PIX)
+  installments    Int                   @default(1)
+  notes           String?
+
+  items           SaleItem[]
+  financialRecord FinancialTransaction?
+
+  isDeleted       Boolean               @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([isDeleted])
+  @@map("sales")
+}
+
+model SaleItem {
+  id             String    @id @default(uuid())
+  saleId         String
+  sale           Sale      @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  stockItemId    String
+  stockItem      StockItem @relation(fields: [stockItemId], references: [id])
+  quantity       Int       @default(1)
+  unitPriceCents Int       @default(0) // em centavos
+  discountCents  Int       @default(0) // em centavos
+  totalCents     Int       @default(0) // em centavos
+
+  createdAt      DateTime  @default(now())
+
+  @@index([saleId])
+  @@map("sale_items")
+}
+
+model Quote {
+  id            String      @id @default(uuid())
+  code          String      @unique // ORC-2026-0512
+  customerId    String
+  customer      Customer    @relation(fields: [customerId], references: [id])
+  validUntil    DateTime
+  status        String      @default("ABERTO") // ABERTO, ENVIADO, APROVADO, EXPIRADO, REJEITADO
+  subtotalCents Int         @default(0) // em centavos
+  discountCents Int         @default(0) // em centavos
+  totalCents    Int         @default(0) // em centavos
+  notes         String?
+
+  createdById   String?
+  createdBy     User?       @relation("QuoteCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  convertedSale Sale?
+  items         QuoteItem[]
+
+  isDeleted     Boolean     @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([customerId])
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id             String    @id @default(uuid())
+  quoteId        String
+  quote          Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  stockItemId    String
+  stockItem      StockItem @relation(fields: [stockItemId], references: [id])
+  quantity       Int       @default(1)
+  unitPriceCents Int       @default(0) // em centavos
+  totalCents     Int       @default(0) // em centavos
+
+  createdAt      DateTime  @default(now())
+
+  @@index([quoteId])
+  @@map("quote_items")
+}
+
+// ==========================================
+// 10. MÓDULO 11 & 15: IA & DOCTORBOT WHATSAPP
+// ==========================================
+
+model WhatsAppConversation {
+  id              String            @id @default(uuid())
+  customerId      String?
+  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  phoneNumber     String            // WhatsApp format: 5598988001234
+  contactName     String?
+  channel         ConversationChannel @default(WHATSAPP)
+  status          String            @default("ABERTA") // ABERTA, AGUARDANDO_ATENDENTE, FINALIZADA
+  lastMessageAt   DateTime          @default(now())
+  unreadCount     Int               @default(0)
+  isAiHandled     Boolean           @default(true)
+  messages        WhatsAppMessage[]
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([phoneNumber])
+  @@index([status])
+  @@map("whatsapp_conversations")
+}
+
+model WhatsAppMessage {
+  id                String               @id @default(uuid())
+  conversationId    String
+  conversation      WhatsAppConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderType        SenderType
+  content           String
+  mediaUrl          String?
+  messageType       String               @default("TEXTO") // TEXTO, AUDIO, IMAGEM, DOCUMENTO
+  isAiGenerated     Boolean              @default(false)
+  whatsappMessageId String?              // ID da Meta WABA API
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  createdAt         DateTime             @default(now())
+
+  @@index([conversationId])
+  @@map("whatsapp_messages")
+}
+
+model AIAssistantQuery {
+  id              String   @id @default(uuid())
+  userId          String?
+  promptQuery     String
+  responseText    String
+  contextModule   String   @default("DASHBOARD") // DASHBOARD, ESTOQUE, FINANCEIRO, OPERACAO
+  executionTimeMs Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  @@map("ai_assistant_queries")
+}
+
+// ==========================================
+// 11. MÓDULO 13: PORTAL DO CLIENTE
+// ==========================================
+
+model CustomerTicket {
+  id              String    @id @default(uuid())
+  customerId      String
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title           String
+  description     String
+  category        String    // TROCA_REFIL, VAZAMENTO, DÚVIDA_FINANCEIRA, SOLICITAR_VISITA
+  status          String    @default("ABERTO") // ABERTO, EM_ANDAMENTO, RESOLVIDO, FECHADO
+  priority        String    @default("NORMAL")
+  resolutionNotes String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([customerId])
+  @@map("customer_tickets")
+}
+
+// ==========================================
+// 12. MÓDULO 1 & 14: DASHBOARD & BI SNAPSHOTS
+// ==========================================
+
+model MetricSnapshot {
+  id                         String   @id @default(uuid())
+  snapshotDate               DateTime
+  periodType                 String   @default("DIARIO") // DIARIO, MENSAL, ANUAL
+  
+  // Métricas financeiras em centavos
+  revenueCents               Int      @default(0)
+  expensesCents              Int      @default(0)
+  netProfitCents             Int      @default(0)
+
+  // Métricas operacionais
+  completedWorkOrdersCount   Int      @default(0)
+  activeCustomersCount       Int      @default(0)
+  pendingFilterReplacements  Int      @default(0)
+  criticalStockItemsCount    Int      @default(0)
+  rawDataJson                String?  // Detalhes extras agregados
+
+  createdAt                  DateTime @default(now())
+
+  @@index([snapshotDate])
+  @@map("metric_snapshots")
+}
