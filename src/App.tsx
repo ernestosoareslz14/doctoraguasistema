@@ -22,6 +22,13 @@ import { CRMView } from './components/views/CRMView';
 import { ReportsView } from './components/views/ReportsView';
 import { InDevelopmentView } from './components/views/InDevelopmentView';
 import { AntigravityExportView } from './components/views/AntigravityExportView';
+import { SellerGoalsCommissionsView } from './components/views/SellerGoalsCommissionsView';
+import { ServiceCenterView } from './components/views/ServiceCenterView';
+import { QuotesProposalsView } from './components/views/QuotesProposalsView';
+import { RenewalRepurchaseView } from './components/views/RenewalRepurchaseView';
+import { CommercialSchedulesView } from './components/views/CommercialSchedulesView';
+import { CustomerPortfolioView } from './components/views/CustomerPortfolioView';
+import { SellerPerformanceReportsView } from './components/views/SellerPerformanceReportsView';
 import { NewWorkOrderModal } from './components/modals/NewWorkOrderModal';
 import { NewCustomerModal } from './components/modals/NewCustomerModal';
 import { NewEquipmentModal } from './components/modals/NewEquipmentModal';
@@ -160,6 +167,20 @@ const MainContent: React.FC = () => {
         return <ClientPortalView />;
       case 'relatorios':
         return <ReportsView />;
+      case 'metas_comissoes':
+        return <SellerGoalsCommissionsView />;
+      case 'central_atendimento':
+        return <ServiceCenterView />;
+      case 'orcamentos_propostas':
+        return <QuotesProposalsView />;
+      case 'renovacao_recompra':
+        return <RenewalRepurchaseView />;
+      case 'agendamentos_comerciais':
+        return <CommercialSchedulesView />;
+      case 'carteira_clientes':
+        return <CustomerPortfolioView />;
+      case 'relatorios_desempenho':
+        return <SellerPerformanceReportsView />;
       default:
         return <InDevelopmentView moduleId={currentModule} />;
     }

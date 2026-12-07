@@ -138,18 +138,26 @@ export function formatDaysRemaining(days: number): string {
 
 export function calculateNextReplacementDate(lastDateStr: string, cycleMonths: number): string {
   try {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(lastDateStr.trim());
+    if (match) {
+      const year = Number(match[1]);
+      const month = Number(match[2]) - 1;
+      const day = Number(match[3]);
+      const nextDate = new Date(Date.UTC(year, month + cycleMonths, day));
+      return nextDate.toISOString().split('T')[0];
+    }
     const lastDate = new Date(lastDateStr);
     if (isNaN(lastDate.getTime())) {
       const today = new Date();
-      today.setMonth(today.getMonth() + cycleMonths);
+      today.setUTCMonth(today.getUTCMonth() + cycleMonths);
       return today.toISOString().split('T')[0];
     }
     const nextDate = new Date(lastDate);
-    nextDate.setMonth(nextDate.getMonth() + cycleMonths);
+    nextDate.setUTCMonth(nextDate.getUTCMonth() + cycleMonths);
     return nextDate.toISOString().split('T')[0];
   } catch {
     const today = new Date();
-    today.setMonth(today.getMonth() + cycleMonths);
+    today.setUTCMonth(today.getUTCMonth() + cycleMonths);
     return today.toISOString().split('T')[0];
   }
 }

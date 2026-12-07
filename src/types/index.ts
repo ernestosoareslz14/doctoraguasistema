@@ -68,6 +68,9 @@ export interface WorkOrderMaterialItem {
   quantity: number;
   unitPrice?: number;
   unitPriceCents?: number;
+  stockLocationId?: string;
+  stockLocationName?: string;
+  reservedFromStock?: boolean;
   deductedFromStock: boolean;
 }
 
@@ -443,7 +446,7 @@ export interface StockItem {
   id: string;
   sku: string;
   name: string;
-  category: 'REFIL' | 'PURIFICADOR' | 'PECA_REPOSICAO' | 'CONEXAO_MANGUEIRA';
+  category: 'REFIL' | 'PURIFICADOR' | 'PECA_REPOSICAO' | 'CONEXAO_MANGUEIRA' | 'INSUMO';
   currentStock: number;
   minStockAlert: number;
   costPrice: number;
@@ -490,7 +493,14 @@ export type ModuleId =
   | 'portal_cliente'
   | 'relatorios'
   | 'administracao'
-  | 'antigravity_export';
+  | 'antigravity_export'
+  | 'metas_comissoes'
+  | 'central_atendimento'
+  | 'orcamentos_propostas'
+  | 'renovacao_recompra'
+  | 'agendamentos_comerciais'
+  | 'carteira_clientes'
+  | 'relatorios_desempenho';
 
 export interface ModuleDefinition {
   id: ModuleId;
@@ -572,6 +582,71 @@ export interface MaintenanceLog {
   createdAt: string;
 }
 
+export type StockLocationType =
+  | 'LOJA_MATRIZ'
+  | 'DEPOSITO_CENTRAL'
+  | 'VEICULO_TECNICO'
+  | 'AVARIADOS_QUARENTENA';
+
+export interface StockLocation {
+  id: string;
+  code: string;
+  name: string;
+  type: StockLocationType;
+  technicianId?: string;
+  technicianName?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface StockLocationBalance {
+  id: string;
+  stockItemId: string;
+  stockLocationId: string;
+  quantity: number;
+  reservedQty: number;
+  availableQty: number;
+  updatedAt: string;
+}
+
+export type StockMovementType =
+  | 'ENTRADA_COMPRA'
+  | 'SAIDA_VENDA'
+  | 'SAIDA_ORDEM_SERVICO'
+  | 'TRANSFERENCIA_ENVIO'
+  | 'TRANSFERENCIA_RECEBIMENTO'
+  | 'AJUSTE_INVENTARIO'
+  | 'DEVOLUCAO_CLIENTE'
+  | 'PERDA_AVARIA'
+  | 'RESERVA_OS'
+  | 'LIBERACAO_RESERVA';
+
+export interface StockMovementRecord {
+  id: string;
+  stockItemId: string;
+  stockItemName?: string;
+  stockItemSku?: string;
+  fromLocationId?: string;
+  fromLocationName?: string;
+  toLocationId?: string;
+  toLocationName?: string;
+  type: StockMovementType;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  reason: string;
+  documentRef?: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface StockControlPolicy {
+  allowNegativeStock: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
 export interface RouteStop {
   id: string;
   workOrderId: string;
@@ -649,6 +724,71 @@ export interface FinancialTransaction {
   createdAt: string;
 }
 
+export type StockLocationType =
+  | 'LOJA_MATRIZ'
+  | 'DEPOSITO_CENTRAL'
+  | 'VEICULO_TECNICO'
+  | 'AVARIADOS_QUARENTENA';
+
+export interface StockLocation {
+  id: string;
+  code: string;
+  name: string;
+  type: StockLocationType;
+  technicianId?: string;
+  technicianName?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface StockLocationBalance {
+  id: string;
+  stockItemId: string;
+  stockLocationId: string;
+  quantity: number;
+  reservedQty: number;
+  availableQty: number;
+  updatedAt: string;
+}
+
+export type StockMovementType =
+  | 'ENTRADA_COMPRA'
+  | 'SAIDA_VENDA'
+  | 'SAIDA_ORDEM_SERVICO'
+  | 'TRANSFERENCIA_ENVIO'
+  | 'TRANSFERENCIA_RECEBIMENTO'
+  | 'AJUSTE_INVENTARIO'
+  | 'DEVOLUCAO_CLIENTE'
+  | 'PERDA_AVARIA'
+  | 'RESERVA_OS'
+  | 'LIBERACAO_RESERVA';
+
+export interface StockMovementRecord {
+  id: string;
+  stockItemId: string;
+  stockItemName?: string;
+  stockItemSku?: string;
+  fromLocationId?: string;
+  fromLocationName?: string;
+  toLocationId?: string;
+  toLocationName?: string;
+  type: StockMovementType;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  reason: string;
+  documentRef?: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface StockControlPolicy {
+  allowNegativeStock: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
 export interface SaleItem {
   stockItemId: string;
   name: string;
@@ -687,6 +827,71 @@ export interface SaleRecord {
   createdAt: string;
 }
 
+export type StockLocationType =
+  | 'LOJA_MATRIZ'
+  | 'DEPOSITO_CENTRAL'
+  | 'VEICULO_TECNICO'
+  | 'AVARIADOS_QUARENTENA';
+
+export interface StockLocation {
+  id: string;
+  code: string;
+  name: string;
+  type: StockLocationType;
+  technicianId?: string;
+  technicianName?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface StockLocationBalance {
+  id: string;
+  stockItemId: string;
+  stockLocationId: string;
+  quantity: number;
+  reservedQty: number;
+  availableQty: number;
+  updatedAt: string;
+}
+
+export type StockMovementType =
+  | 'ENTRADA_COMPRA'
+  | 'SAIDA_VENDA'
+  | 'SAIDA_ORDEM_SERVICO'
+  | 'TRANSFERENCIA_ENVIO'
+  | 'TRANSFERENCIA_RECEBIMENTO'
+  | 'AJUSTE_INVENTARIO'
+  | 'DEVOLUCAO_CLIENTE'
+  | 'PERDA_AVARIA'
+  | 'RESERVA_OS'
+  | 'LIBERACAO_RESERVA';
+
+export interface StockMovementRecord {
+  id: string;
+  stockItemId: string;
+  stockItemName?: string;
+  stockItemSku?: string;
+  fromLocationId?: string;
+  fromLocationName?: string;
+  toLocationId?: string;
+  toLocationName?: string;
+  type: StockMovementType;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  reason: string;
+  documentRef?: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface StockControlPolicy {
+  allowNegativeStock: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
 export interface CommercialQuote {
   id: string;
   code: string; // Ex: ORC-2026-042
@@ -706,10 +911,135 @@ export interface CommercialQuote {
   installationFee?: number;
   totalValue?: number;
   totalAmount?: number;
-  status: 'ABERTO' | 'ENVIADO' | 'APROVADO' | 'REJEITADO' | 'RECUSADO';
+  discountPercent?: number;
+  items?: {
+    id: string;
+    name: string;
+    kind: 'PRODUTO' | 'SERVICO';
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+    stockItemId?: string;
+  }[];
+  sellerId?: string;
+  sellerName?: string;
+  convertedToType?: 'VENDA' | 'OS';
+  convertedToCode?: string;
+  status: 'RASCUNHO' | 'ABERTO' | 'ENVIADO' | 'EM_NEGOCIACAO' | 'APROVADO' | 'REJEITADO' | 'RECUSADO' | 'EXPIRADO';
   validUntil: string;
   notes?: string;
   createdAt: string;
+}
+
+export type StockLocationType =
+  | 'LOJA_MATRIZ'
+  | 'DEPOSITO_CENTRAL'
+  | 'VEICULO_TECNICO'
+  | 'AVARIADOS_QUARENTENA';
+
+export interface StockLocation {
+  id: string;
+  code: string;
+  name: string;
+  type: StockLocationType;
+  technicianId?: string;
+  technicianName?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface StockLocationBalance {
+  id: string;
+  stockItemId: string;
+  stockLocationId: string;
+  quantity: number;
+  reservedQty: number;
+  availableQty: number;
+  updatedAt: string;
+}
+
+export type StockMovementType =
+  | 'ENTRADA_COMPRA'
+  | 'SAIDA_VENDA'
+  | 'SAIDA_ORDEM_SERVICO'
+  | 'TRANSFERENCIA_ENVIO'
+  | 'TRANSFERENCIA_RECEBIMENTO'
+  | 'AJUSTE_INVENTARIO'
+  | 'DEVOLUCAO_CLIENTE'
+  | 'PERDA_AVARIA'
+  | 'RESERVA_OS'
+  | 'LIBERACAO_RESERVA';
+
+export interface StockMovementRecord {
+  id: string;
+  stockItemId: string;
+  stockItemName?: string;
+  stockItemSku?: string;
+  fromLocationId?: string;
+  fromLocationName?: string;
+  toLocationId?: string;
+  toLocationName?: string;
+  type: StockMovementType;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  reason: string;
+  documentRef?: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface StockControlPolicy {
+  allowNegativeStock: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
+export interface ServiceTicketInteraction {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface ServiceTicket {
+  id: string;
+  code: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  channel: 'WHATSAPP' | 'TELEFONE' | 'PRESENCIAL' | 'CRM' | 'IA_DOCTORBOT';
+  subject: string;
+  status: 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDO';
+  assignedUserId?: string;
+  assignedUserName?: string;
+  aiHandled?: boolean;
+  transferredToHuman?: boolean;
+  interactions: ServiceTicketInteraction[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerFollowUpReminder {
+  id: string;
+  customerId: string;
+  customerName: string;
+  sellerId: string;
+  sellerName: string;
+  dueDate: string;
+  note: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface CommissionRule {
+  basePercent: number; // ex: 5% sobre vendas concluídas
+  goalBonusPercent: number; // ex: +2% quando atingir 100% da meta mensal
+  maxSellerDiscountPercent: number; // ex: limite máximo de 10% de desconto sem aprovação
+  updatedBy: string;
+  updatedAt: string;
 }
 
 export type CRMStage = 'PROSPECCAO' | 'DIAGNOSTICO_AGUA' | 'PROPOSTA' | 'CONTRATO_LOCACAO' | 'FECHADO_GANHO' | 'FECHADO_PERDIDO' | 'PERDIDO';
@@ -741,5 +1071,70 @@ export interface CRMOpportunity {
   assignedTo?: string;
   notes?: string;
   createdAt: string;
+}
+
+export type StockLocationType =
+  | 'LOJA_MATRIZ'
+  | 'DEPOSITO_CENTRAL'
+  | 'VEICULO_TECNICO'
+  | 'AVARIADOS_QUARENTENA';
+
+export interface StockLocation {
+  id: string;
+  code: string;
+  name: string;
+  type: StockLocationType;
+  technicianId?: string;
+  technicianName?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface StockLocationBalance {
+  id: string;
+  stockItemId: string;
+  stockLocationId: string;
+  quantity: number;
+  reservedQty: number;
+  availableQty: number;
+  updatedAt: string;
+}
+
+export type StockMovementType =
+  | 'ENTRADA_COMPRA'
+  | 'SAIDA_VENDA'
+  | 'SAIDA_ORDEM_SERVICO'
+  | 'TRANSFERENCIA_ENVIO'
+  | 'TRANSFERENCIA_RECEBIMENTO'
+  | 'AJUSTE_INVENTARIO'
+  | 'DEVOLUCAO_CLIENTE'
+  | 'PERDA_AVARIA'
+  | 'RESERVA_OS'
+  | 'LIBERACAO_RESERVA';
+
+export interface StockMovementRecord {
+  id: string;
+  stockItemId: string;
+  stockItemName?: string;
+  stockItemSku?: string;
+  fromLocationId?: string;
+  fromLocationName?: string;
+  toLocationId?: string;
+  toLocationName?: string;
+  type: StockMovementType;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  reason: string;
+  documentRef?: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface StockControlPolicy {
+  allowNegativeStock: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
 }
 

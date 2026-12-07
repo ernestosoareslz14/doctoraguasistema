@@ -37,7 +37,7 @@ export const ClientPortalView: React.FC = () => {
   const [selectedPurifierId, setSelectedPurifierId] = useState('');
 
   // Identificação do cliente logado
-  const clientName = currentUser?.name || 'Dra. Camila Ribeiro';
+  const clientName = currentUser?.name || 'Camila Ribeiro';
   
   // Equipamentos do cliente logado (busca por nome ou id)
   const clientPurifiers = purifiers.filter(p => 
@@ -110,7 +110,7 @@ export const ClientPortalView: React.FC = () => {
             Olá, {clientName}! 👋
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 max-w-xl leading-relaxed">
-            Bem-vindo(a) ao seu Portal Doctor Água 360. Acompanhe a pureza da água da sua residência/clínica, a saúde dos elementos filtrantes e abra chamados técnicos prioritários.
+            Bem-vindo(a) ao seu Portal Doctor Água. Acompanhe a pureza da água da sua residência/empresa, a saúde dos elementos filtrantes e abra chamados técnicos prioritários.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
@@ -209,7 +209,7 @@ export const ClientPortalView: React.FC = () => {
               <Droplets className="w-8 h-8 text-cyan-600 mx-auto" />
               <div className="text-sm font-bold text-slate-900">Purificador Soft Star 220V</div>
               <p className="text-xs text-slate-500">
-                Instalado na Copa / Consultório · Ponta d'Areia · Próxima troca em 15 dias
+                Instalado na Copa / Cozinha · Ponta d'Areia · Próxima troca em 15 dias
               </p>
             </div>
           )}

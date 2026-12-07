@@ -38,36 +38,61 @@ import {
   SaleRecord,
   CommercialQuote,
   CRMOpportunity,
-  CRMStage
+  CRMStage,
+  CommissionRule,
+  ServiceTicket,
+  CustomerFollowUpReminder,
+  StockLocation,
+  StockLocationBalance,
+  StockMovementRecord,
+  StockControlPolicy
 } from '../types';
+import {
+  ensureDefaultLocations,
+  getStoreLocation,
+  registerStockEntry as svcRegisterStockEntry,
+  registerStockExit as svcRegisterStockExit,
+  transferStockBetweenLocations as svcTransferStock,
+  reserveStockForWorkOrder as svcReserveStock,
+  adjustStockInventory as svcAdjustInventory,
+  consumeWorkOrderMaterials as svcConsumeWorkOrderMaterials,
+  getStockAlerts,
+  StockAlertItem
+} from '../services/stockControlService';
 import { 
   calculateNextReplacementDate, 
   determineFilterStatus, 
   PURIFIER_CATALOG 
 } from '../utils/customerEquipmentUtils';
+import {
+  buildPredictiveRecommendations,
+  findOpenMaintenanceOrderForPurifier,
+  getManufacturerRecommendedCycle,
+  HumanReviewStatus,
+  PredictiveRecommendation,
+  PredictiveReviewRecord,
+  PredictiveSummary,
+  summarizePredictiveRecommendations,
+} from '../utils/predictiveMaintenance';
+import {
+  calculateInventoryForecast,
+  InventoryForecastItem,
+  InventoryForecastSummary,
+  PurchaseSuggestionRequest,
+  StockLocationBreakdown,
+  StockSupplyConfig,
+} from '../services/inventoryForecastService';
+import {
+  canManageCommercialGoals,
+  CommercialGoal,
+  getFortalezaDateKey,
+  getFortalezaMonthKey,
+} from '../services/commercialGoalsService';
 import { validateStockDeletion } from '../utils/stockApi';
 import { getDefaultChecklistForType } from '../utils/workOrderUtils';
-import { 
-  INITIAL_CUSTOMERS, 
-  INITIAL_PURIFIERS, 
-  INITIAL_FILTER_REPLACEMENTS, 
-  INITIAL_WORK_ORDERS, 
-  INITIAL_TECHNICIANS, 
-  INITIAL_STOCK, 
-  INITIAL_USERS, 
-  DEFAULT_ROLE_PERMISSIONS, 
-  INITIAL_AUDIT_LOGS,
-  INITIAL_WORKDAY_SESSIONS,
-  INITIAL_OCCURRENCES,
-  INITIAL_ACTIVITY_LOGS,
-  INITIAL_MOTORCYCLES,
-  INITIAL_FUEL_LOGS,
-  INITIAL_MAINTENANCE_LOGS,
-  INITIAL_FINANCIAL_TRANSACTIONS,
-  INITIAL_SALES,
-  INITIAL_QUOTES,
-  INITIAL_CRM_OPPORTUNITIES
-} from '../data/mockDatabase';
+import { DEFAULT_ROLE_PERMISSIONS } from '../data/rbacDefaults';
+import { fetchAllSystemDataFromSupabase } from '../lib/supabaseRepository';
+import { supabase } from '../lib/supabase';
 
 interface AppContextType {
   // Autenticação & Usuário Conectado
@@ -130,6 +155,22 @@ interface AppContextType {
   filterReplacements: FilterReplacementItem[];
   triggerWhatsAppReminder: (id: string) => void;
   generateBatchFilterWorkOrders: () => void;
+
+  // Manutenção Preditiva Inteligente
+  predictiveRecommendations: PredictiveRecommendation[];
+  predictiveSummary: PredictiveSummary;
+  reviewPredictiveRecommendation: (purifierId: string, status: HumanReviewStatus, note?: string) => void;
+  createPredictiveWorkOrder: (purifierId: string) => { created: boolean; workOrderCode?: string; message: string };
+  recalculatePredictiveMaintenance: () => void;
+
+  // Estoque Preditivo e Reposição Inteligente
+  inventoryForecastItems: InventoryForecastItem[];
+  inventoryForecastSummary: InventoryForecastSummary;
+  stockSupplyConfigs: Record<string, Partial<StockSupplyConfig>>;
+  updateStockSupplyConfig: (stockItemId: string, config: Partial<StockSupplyConfig>) => void;
+  purchaseRequests: PurchaseSuggestionRequest[];
+  createPurchaseSuggestionRequest: (stockItemId: string, requestedQty?: number, reason?: string) => PurchaseSuggestionRequest | null;
+  reviewPurchaseRequest: (requestId: string, decision: 'APROVADA' | 'REJEITADA', note?: string) => void;
   workOrders: WorkOrder[];
   addWorkOrder: (order: Partial<WorkOrder>) => void;
   updateWorkOrderStatus: (orderId: string, status: WorkOrderStatus, notes?: string) => void;
@@ -197,6 +238,17 @@ interface AppContextType {
   technicianActivityLogs: TechnicianActivityLog[];
 
   stock: StockItem[];
+  stockLocations: StockLocation[];
+  stockBalances: StockLocationBalance[];
+  stockMovements: StockMovementRecord[];
+  stockPolicy: StockControlPolicy;
+  stockAlerts: StockAlertItem[];
+  toggleAllowNegativeStock: (allow: boolean) => void;
+  registerStockEntryAction: (params: { stockItemId: string; toLocationId: string; quantity: number; reason: string; documentRef?: string }) => { success: boolean; message: string };
+  registerStockExitAction: (params: { stockItemId: string; fromLocationId: string; quantity: number; type?: 'SAIDA_VENDA' | 'PERDA_AVARIA'; reason: string; documentRef?: string }) => { success: boolean; message: string };
+  transferStockAction: (params: { stockItemId: string; fromLocationId: string; toLocationId: string; quantity: number; reason?: string; documentRef?: string }) => { success: boolean; message: string };
+  reserveStockForWorkOrderAction: (params: { stockItemId: string; stockLocationId: string; quantity: number; workOrderCode: string }) => { success: boolean; message: string };
+  adjustStockInventoryAction: (params: { stockItemId: string; stockLocationId: string; newQuantity: number; reason: string }) => { success: boolean; message: string };
   deleteStockItem: (itemId: string, reason?: string) => { success: boolean; message: string; blockedByPending?: boolean; pendingOrders?: string[] };
   restoreStockItem: (itemId: string) => { success: boolean; message: string };
   addStockItem: (item: Partial<StockItem>) => void;
@@ -227,10 +279,57 @@ interface AppContextType {
   // Gestão Comercial, Vendas (PDV) & Orçamentos
   sales: SaleRecord[];
   addSale: (data: Partial<SaleRecord>) => SaleRecord;
+  cancelSale: (saleId: string, reason: string) => void;
+  commercialGoals: CommercialGoal[];
+  createCommercialGoal: (data: {
+    sellerId: string;
+    sellerName: string;
+    sellerEmail: string;
+    periodMonth: string;
+    dailyTarget: number;
+    monthlyTarget: number;
+    effectiveFrom?: string;
+    notes?: string;
+  }) => boolean;
+  updateCommercialGoal: (
+    goalId: string,
+    patch: Partial<Pick<CommercialGoal, 'dailyTarget' | 'monthlyTarget' | 'effectiveFrom' | 'status' | 'notes'>>
+  ) => boolean;
   quotes: CommercialQuote[];
   addQuote: (data: Partial<CommercialQuote>) => CommercialQuote;
   updateQuoteStatus: (id: string, status: CommercialQuote['status']) => void;
   convertQuoteToOrder: (quoteId: string) => void;
+  convertQuoteToSale: (quoteId: string) => SaleRecord | null;
+
+  // Ampliação Comercial: Comissões, Atendimentos, Lembretes & Agendamento sem conflito
+  commissionRule: CommissionRule;
+  updateCommissionRule: (rule: Partial<Pick<CommissionRule, 'basePercent' | 'goalBonusPercent' | 'maxSellerDiscountPercent'>>) => boolean;
+  serviceTickets: ServiceTicket[];
+  createServiceTicket: (data: {
+    customerId?: string;
+    customerName: string;
+    customerPhone: string;
+    channel: ServiceTicket['channel'];
+    subject: string;
+    initialMessage?: string;
+    aiHandled?: boolean;
+  }) => ServiceTicket;
+  assumeServiceTicket: (ticketId: string) => void;
+  transferServiceTicket: (ticketId: string, toUserId: string, toUserName: string) => void;
+  closeServiceTicket: (ticketId: string, resolutionNote?: string) => void;
+  addTicketInteraction: (ticketId: string, message: string) => void;
+  customerReminders: CustomerFollowUpReminder[];
+  addCustomerReminder: (data: { customerId: string; customerName: string; dueDate: string; note: string }) => void;
+  toggleCustomerReminder: (reminderId: string) => void;
+  scheduleCommercialOrder: (data: {
+    customerId: string;
+    purifierId?: string;
+    type: WorkOrder['type'];
+    scheduledDate: string;
+    scheduledTimeWindow: string;
+    technicianId: string;
+    description: string;
+  }) => { created: boolean; message: string; orderCode?: string };
 
   // Funil Comercial & CRM
   crmOpportunities: CRMOpportunity[];
@@ -258,19 +357,27 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 1. Estado de Usuários e Sessão
-  const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('da360_users');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
-  });
+  // 1. Estado de Usuários e Sessão (100% alimentado pelo Supabase)
+  const [users, setUsers] = useState<User[]>([]);
 
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('da360_current_user');
-    return saved ? JSON.parse(saved) : INITIAL_USERS[0]; // Inicia com o Admin (Dr. Ernesto)
+    if (!saved) return null;
+    try {
+      const parsed: User = JSON.parse(saved);
+      return {
+        ...parsed,
+        name: parsed.name
+          .replace(/^Dr\.\s+/i, '')
+          .replace(/^Dra\.\s+/i, ''),
+      };
+    } catch {
+      return null;
+    }
   });
 
   const [sessionToken, setSessionToken] = useState<string | null>(() => {
-    return localStorage.getItem('da360_jwt_token') || 'jwt-da360-admin-token-seed-2026';
+    return localStorage.getItem('da360_jwt_token') || 'jwt-da360-supabase-session';
   });
 
   const [sessionExpiresAt, setSessionExpiresAt] = useState<string | null>(() => {
@@ -284,97 +391,81 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : DEFAULT_ROLE_PERMISSIONS;
   });
 
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() => {
-    const saved = localStorage.getItem('da360_audit_logs');
-    return saved ? JSON.parse(saved) : INITIAL_AUDIT_LOGS;
-  });
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
 
   // 2. Navegação e Estado Operacional
   const [currentModule, setCurrentModule] = useState<ModuleId>('dashboard');
   const [technicianMode, setTechnicianMode] = useState<boolean>(false);
-  const [activeTechnicianId, setActiveTechnicianId] = useState<string>('tech-01');
+  const [activeTechnicianId, setActiveTechnicianId] = useState<string>('');
 
-  // 3. Dados Operacionais
-  const [customers, setCustomers] = useState<Customer[]>(() => {
-    const saved = localStorage.getItem('da360_customers');
-    return saved ? JSON.parse(saved) : INITIAL_CUSTOMERS;
+  // 3. Dados Operacionais Reais (Supabase)
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [purifiers, setPurifiers] = useState<Purifier[]>([]);
+  const [filterReplacements, setFilterReplacements] = useState<FilterReplacementItem[]>([]);
+
+  const [predictiveReviewMap, setPredictiveReviewMap] = useState<Record<string, PredictiveReviewRecord>>(() => {
+    const saved = localStorage.getItem('da360_predictive_reviews');
+    return saved ? JSON.parse(saved) : {};
   });
 
-  const [purifiers, setPurifiers] = useState<Purifier[]>(() => {
-    const saved = localStorage.getItem('da360_purifiers');
-    return saved ? JSON.parse(saved) : INITIAL_PURIFIERS;
+  const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
+  const [technicians, setTechnicians] = useState<Technician[]>([]);
+  const [workdaySessions, setWorkdaySessions] = useState<WorkdaySession[]>([]);
+  const [technicianOccurrences, setTechnicianOccurrences] = useState<TechnicianOccurrence[]>([]);
+  const [technicianActivityLogs, setTechnicianActivityLogs] = useState<TechnicianActivityLog[]>([]);
+  const [stock, setStock] = useState<StockItem[]>([]);
+  const [stockLocations, setStockLocations] = useState<StockLocation[]>([]);
+  const [stockBalances, setStockBalances] = useState<StockLocationBalance[]>([]);
+  const [stockMovements, setStockMovements] = useState<StockMovementRecord[]>(() => {
+    const saved = localStorage.getItem('da360_stock_movements');
+    return saved ? JSON.parse(saved) : [];
   });
-
-  const [filterReplacements, setFilterReplacements] = useState<FilterReplacementItem[]>(() => {
-    const saved = localStorage.getItem('da360_filter_replacements');
-    return saved ? JSON.parse(saved) : INITIAL_FILTER_REPLACEMENTS;
+  const [stockPolicy, setStockPolicy] = useState<StockControlPolicy>(() => {
+    const saved = localStorage.getItem('da360_stock_policy');
+    return saved ? JSON.parse(saved) : { allowNegativeStock: false };
   });
-
-  const [workOrders, setWorkOrders] = useState<WorkOrder[]>(() => {
-    const saved = localStorage.getItem('da360_work_orders');
-    return saved ? JSON.parse(saved) : INITIAL_WORK_ORDERS;
+  const [stockLocationBreakdown, setStockLocationBreakdown] = useState<Record<string, StockLocationBreakdown>>({});
+  const [stockSupplyConfigs, setStockSupplyConfigs] = useState<Record<string, Partial<StockSupplyConfig>>>(() => {
+    const saved = localStorage.getItem('da360_stock_supply_configs');
+    return saved ? JSON.parse(saved) : {};
   });
-
-  const [technicians, setTechnicians] = useState<Technician[]>(() => {
-    const saved = localStorage.getItem('da360_technicians');
-    return saved ? JSON.parse(saved) : INITIAL_TECHNICIANS;
-  });
-
-  const [workdaySessions, setWorkdaySessions] = useState<WorkdaySession[]>(() => {
-    const saved = localStorage.getItem('da360_workday_sessions');
-    return saved ? JSON.parse(saved) : INITIAL_WORKDAY_SESSIONS;
-  });
-
-  const [technicianOccurrences, setTechnicianOccurrences] = useState<TechnicianOccurrence[]>(() => {
-    const saved = localStorage.getItem('da360_tech_occurrences');
-    return saved ? JSON.parse(saved) : INITIAL_OCCURRENCES;
-  });
-
-  const [technicianActivityLogs, setTechnicianActivityLogs] = useState<TechnicianActivityLog[]>(() => {
-    const saved = localStorage.getItem('da360_tech_activity_logs');
-    return saved ? JSON.parse(saved) : INITIAL_ACTIVITY_LOGS;
-  });
-
-  const [stock, setStock] = useState<StockItem[]>(() => {
-    const saved = localStorage.getItem('da360_stock');
-    return saved ? JSON.parse(saved) : INITIAL_STOCK;
+  const [purchaseRequests, setPurchaseRequests] = useState<PurchaseSuggestionRequest[]>(() => {
+    const saved = localStorage.getItem('da360_purchase_requests');
+    return saved ? JSON.parse(saved) : [];
   });
 
   // 3.5 Gestão de Frota e Motocicletas
-  const [motorcycles, setMotorcycles] = useState<Motorcycle[]>(() => {
-    const saved = localStorage.getItem('da360_motorcycles');
-    return saved ? JSON.parse(saved) : INITIAL_MOTORCYCLES;
+  const [motorcycles, setMotorcycles] = useState<Motorcycle[]>([]);
+  const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
+  const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceLog[]>([]);
+  const [financialTransactions, setFinancialTransactions] = useState<FinancialTransaction[]>([]);
+  const [sales, setSales] = useState<SaleRecord[]>([]);
+  const [commercialGoals, setCommercialGoals] = useState<CommercialGoal[]>(() => {
+    const saved = localStorage.getItem('da360_commercial_goals');
+    return saved ? JSON.parse(saved) : [];
   });
-
-  const [fuelLogs, setFuelLogs] = useState<FuelLog[]>(() => {
-    const saved = localStorage.getItem('da360_fuel_logs');
-    return saved ? JSON.parse(saved) : INITIAL_FUEL_LOGS;
+  const [quotes, setQuotes] = useState<CommercialQuote[]>([]);
+  const [commissionRule, setCommissionRule] = useState<CommissionRule>(() => {
+    const saved = localStorage.getItem('da360_commission_rule');
+    return saved
+      ? JSON.parse(saved)
+      : {
+          basePercent: 5,
+          goalBonusPercent: 2,
+          maxSellerDiscountPercent: 10,
+          updatedBy: 'Administração',
+          updatedAt: new Date().toISOString(),
+        };
   });
-
-  const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceLog[]>(() => {
-    const saved = localStorage.getItem('da360_maintenance_logs');
-    return saved ? JSON.parse(saved) : INITIAL_MAINTENANCE_LOGS;
+  const [serviceTickets, setServiceTickets] = useState<ServiceTicket[]>(() => {
+    const saved = localStorage.getItem('da360_service_tickets');
+    return saved ? JSON.parse(saved) : [];
   });
-
-  const [financialTransactions, setFinancialTransactions] = useState<FinancialTransaction[]>(() => {
-    const saved = localStorage.getItem('da360_financial_transactions');
-    return saved ? JSON.parse(saved) : INITIAL_FINANCIAL_TRANSACTIONS;
+  const [customerReminders, setCustomerReminders] = useState<CustomerFollowUpReminder[]>(() => {
+    const saved = localStorage.getItem('da360_customer_reminders');
+    return saved ? JSON.parse(saved) : [];
   });
-
-  const [sales, setSales] = useState<SaleRecord[]>(() => {
-    const saved = localStorage.getItem('da360_sales');
-    return saved ? JSON.parse(saved) : INITIAL_SALES;
-  });
-
-  const [quotes, setQuotes] = useState<CommercialQuote[]>(() => {
-    const saved = localStorage.getItem('da360_quotes');
-    return saved ? JSON.parse(saved) : INITIAL_QUOTES;
-  });
-
-  const [crmOpportunities, setCrmOpportunities] = useState<CRMOpportunity[]>(() => {
-    const saved = localStorage.getItem('da360_crm_opportunities');
-    return saved ? JSON.parse(saved) : INITIAL_CRM_OPPORTUNITIES;
-  });
+  const [crmOpportunities, setCrmOpportunities] = useState<CRMOpportunity[]>([]);
 
   // 4. UI e Notificações
   const [searchQuery, setSearchQuery] = useState('');
@@ -385,7 +476,79 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedCustomerIdForDetail, setSelectedCustomerIdForDetail] = useState<string | null>(null);
   const [toastNotification, setToastNotification] = useState<{ message: string; type: 'success' | 'info' | 'alert' } | null>(null);
 
-  // Persistência no LocalStorage
+  // Hidratação automática com os dados reais do Supabase ao iniciar
+  useEffect(() => {
+    let active = true;
+    fetchAllSystemDataFromSupabase()
+      .then((data) => {
+        if (!active) return;
+        setUsers(data.users);
+        setCustomers(data.customers);
+        setPurifiers(data.purifiers);
+        setFilterReplacements(data.filterReplacements);
+        setWorkOrders(data.workOrders);
+        setTechnicians(data.technicians);
+        if (data.technicians[0]) {
+          setActiveTechnicianId((prev) => prev || data.technicians[0].id);
+        }
+        setStock(data.stock);
+        const ensuredLocs = ensureDefaultLocations(data.stockLocations || [], data.technicians || []);
+        setStockLocations(ensuredLocs);
+        setStockBalances(data.stockBalances || []);
+        if (data.stockMovements && data.stockMovements.length > 0) {
+          setStockMovements(data.stockMovements);
+        }
+        setStockLocationBreakdown(data.stockLocationBreakdown || {});
+        setFinancialTransactions(data.financialTransactions);
+        setSales(data.sales);
+        setCommercialGoals((prev) => {
+          if (prev.length > 0) return prev;
+          const currentMonth = getFortalezaMonthKey();
+          const todayKey = getFortalezaDateKey();
+          const sellers = data.users.filter(
+            (u) => u.role === 'ATENDENTE_VENDEDOR' || u.role === 'ATENDENTE' || u.role === 'GERENTE'
+          );
+          if (sellers.length === 0) return prev;
+          const seeded: CommercialGoal[] = sellers.map((s) => ({
+            id: `goal-init-${s.id}`,
+            sellerId: s.id,
+            sellerName: s.name,
+            sellerEmail: s.email,
+            periodMonth: currentMonth,
+            dailyTarget: s.role === 'GERENTE' ? 2500 : 1500,
+            monthlyTarget: s.role === 'GERENTE' ? 50000 : 30000,
+            effectiveFrom: todayKey,
+            status: 'ATIVA',
+            createdBy: 'Sistema / Administração',
+            createdAt: new Date().toISOString(),
+            notes: 'Meta inicial padrão do ciclo comercial',
+          }));
+          localStorage.setItem('da360_commercial_goals', JSON.stringify(seeded));
+          return seeded;
+        });
+        setQuotes(data.quotes);
+        setCrmOpportunities(data.crmOpportunities);
+        setAuditLogs(data.auditLogs);
+        setMotorcycles(data.motorcycles);
+        setMaintenanceLogs(data.maintenanceLogs);
+
+        setCurrentUser((prev) => {
+          if (prev) {
+            const matched = data.users.find((u) => u.email === prev.email);
+            return matched || prev;
+          }
+          return data.users.find((u) => u.role === 'ADMIN') || data.users[0] || null;
+        });
+      })
+      .catch((err) => {
+        console.error('[Supabase] Erro ao carregar dados reais:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persistência de Sessão e Preferências no LocalStorage
   useEffect(() => {
     localStorage.setItem('da360_users', JSON.stringify(users));
   }, [users]);
@@ -596,6 +759,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Troca rápida de perfil (para testes instantâneos das 7 personas)
   const quickLoginAs = (role: Role) => {
     const targetUser = users.find(u => u.role === role) || users[0];
+    if (!targetUser) {
+      showToast('Aguarde o carregamento dos usuários do Supabase.', 'info');
+      return;
+    }
     const token = `jwt-da360-${targetUser.id}-${Date.now()}`;
     const expires = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
 
@@ -1282,13 +1449,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const generateBatchFilterWorkOrders = () => {
-    const criticalReplacements = filterReplacements.filter(f => f.status === 'VENCIDO' || f.status === 'ALERTA_30_DIAS');
+    const criticalReplacements = predictiveRecommendations.filter(
+      (r) =>
+        (r.status === 'VENCIDO' || r.status === 'ALERTA_7_DIAS' || r.status === 'ALERTA_30_DIAS') &&
+        r.review.status !== 'DESCARTADA'
+    );
     const newBatchOrders: WorkOrder[] = [];
     let count = 0;
 
     criticalReplacements.forEach((f, idx) => {
-      const alreadyOpen = workOrders.some(w => w.purifierId === f.purifierId && w.status !== 'CONCLUIDA' && w.status !== 'CANCELADA');
-      if (!alreadyOpen) {
+      const existingOpen = findOpenMaintenanceOrderForPurifier(f.purifierId, workOrders);
+      if (!existingOpen) {
         const assignedTech = technicians[idx % technicians.length];
         const newOrder: WorkOrder = {
           id: `wo-batch-${Date.now()}-${idx}`,
@@ -1302,12 +1473,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           purifierInfo: `${f.purifierBrand} ${f.purifierModel} (${f.refillModel})`,
           type: 'TROCA_REFIL',
           status: 'AGENDADA',
-          priority: f.status === 'VENCIDO' ? 'ALTA' : 'NORMAL',
-          scheduledDate: 'Hoje',
+          priority: f.priority === 'CRITICA' ? 'URGENTE' : f.priority === 'ALTA' ? 'ALTA' : 'NORMAL',
+          scheduledDate: new Date().toISOString().split('T')[0],
           scheduledTimeWindow: idx % 2 === 0 ? '09:00 - 11:30' : '14:00 - 16:30',
           assignedTechId: assignedTech.id,
           assignedTechName: assignedTech.name,
-          description: `Troca preventiva em lote: refil ${f.refillModel}. Status: ${f.status === 'VENCIDO' ? 'VENCIDO' : 'ALERTA 30D'}.`,
+          description: `Manutenção preditiva em lote (Prioridade ${f.priority}): refil ${f.refillModel}. Ciclo recomendado: ${f.recommendedCycleMonths} meses.`,
           leakCheckPassed: false,
           sanitizationDone: false,
           totalAmount: 180.00,
@@ -1320,15 +1491,270 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (newBatchOrders.length > 0) {
       setWorkOrders(prev => [...newBatchOrders, ...prev]);
-      showToast(`${count} Ordens de Serviço geradas em lote com base nos equipamentos cadastrados!`, 'success');
+      showToast(`${count} Ordens de Serviço geradas em lote sem duplicidades!`, 'success');
     } else {
-      showToast('Todos os clientes com refis críticos já possuem OS ativa em andamento.', 'info');
+      showToast('Todos os equipamentos críticos já possuem OS ativa ou foram descartados na revisão.', 'info');
     }
   };
 
+  const predictiveRecommendations = useMemo(
+    () =>
+      buildPredictiveRecommendations({
+        purifiers,
+        customers,
+        workOrders,
+        reviewMap: predictiveReviewMap,
+      }),
+    [purifiers, customers, workOrders, predictiveReviewMap]
+  );
+
+  const predictiveSummary = useMemo(
+    () => summarizePredictiveRecommendations(predictiveRecommendations),
+    [predictiveRecommendations]
+  );
+
+  const reviewPredictiveRecommendation = (
+    purifierId: string,
+    status: HumanReviewStatus,
+    note?: string
+  ) => {
+    const nextRecord: PredictiveReviewRecord = {
+      status,
+      reviewedBy: currentUser?.name || 'Operador',
+      reviewedAt: new Date().toISOString(),
+      note,
+    };
+    setPredictiveReviewMap((prev) => {
+      const updated = { ...prev, [purifierId]: nextRecord };
+      localStorage.setItem('da360_predictive_reviews', JSON.stringify(updated));
+      return updated;
+    });
+    addAuditLog({
+      actorName: currentUser?.name || 'Sistema',
+      actorRole: currentUser?.role || 'ADMIN',
+      action: 'UPDATE',
+      entity: 'PredictiveMaintenance',
+      entityId: purifierId,
+      newValuesJson: JSON.stringify(nextRecord),
+    });
+    showToast(`Recomendação atualizada para: ${status.replace(/_/g, ' ')}.`, 'info');
+  };
+
+  const createPredictiveWorkOrder = (
+    purifierId: string
+  ): { created: boolean; workOrderCode?: string; message: string } => {
+    const existingOpen = findOpenMaintenanceOrderForPurifier(purifierId, workOrders);
+    if (existingOpen) {
+      showToast(
+        `Já existe a OS ${existingOpen.code} ativa para este equipamento. Duplicidade evitada.`,
+        'alert'
+      );
+      return {
+        created: false,
+        workOrderCode: existingOpen.code,
+        message: `OS ${existingOpen.code} já está aberta para este purificador.`,
+      };
+    }
+
+    const rec = predictiveRecommendations.find((r) => r.purifierId === purifierId);
+    if (!rec) {
+      return { created: false, message: 'Equipamento não encontrado.' };
+    }
+
+    const code = `OS-2026-${Math.floor(2000 + Math.random() * 7000)}`;
+    const assignedTech = technicians[0];
+    const newOrder: WorkOrder = {
+      id: `wo-pred-${Date.now()}`,
+      code,
+      customerId: rec.customerId,
+      customerName: rec.customerName,
+      customerPhone: rec.customerPhone,
+      district: rec.customerDistrict,
+      address: `Atendimento no bairro ${rec.customerDistrict}`,
+      purifierId: rec.purifierId,
+      purifierInfo: `${rec.purifierBrand} ${rec.purifierModel} (${rec.refillModel})`,
+      type: 'TROCA_REFIL',
+      status: 'AGENDADA',
+      priority:
+        rec.priority === 'CRITICA'
+          ? 'URGENTE'
+          : rec.priority === 'ALTA'
+          ? 'ALTA'
+          : 'NORMAL',
+      scheduledDate: new Date().toISOString().split('T')[0],
+      scheduledTimeWindow: '09:00 - 11:30',
+      assignedTechId: assignedTech?.id,
+      assignedTechName: assignedTech?.name,
+      description: `Troca preditiva (${rec.priority}): ${rec.refillModel}. Ciclo recomendado: ${rec.recommendedCycleMonths} meses.`,
+      leakCheckPassed: false,
+      sanitizationDone: false,
+      totalAmount: 180.0,
+      createdAt: new Date().toISOString(),
+    };
+
+    setWorkOrders((prev) => [newOrder, ...prev]);
+    reviewPredictiveRecommendation(purifierId, 'APROVADA', `OS ${code} gerada`);
+    showToast(`OS ${code} criada com sucesso a partir da recomendação preditiva!`, 'success');
+    return { created: true, workOrderCode: code, message: `OS ${code} criada.` };
+  };
+
+  const recalculatePredictiveMaintenance = () => {
+    setPurifiers((prev) =>
+      prev.map((p) => {
+        const cycle = getManufacturerRecommendedCycle(p.brand, p.model, p.cycleMonths);
+        const baseDate = p.lastReplacementDate || p.installationDate;
+        const nextDate = calculateNextReplacementDate(baseDate, cycle);
+        const statusInfo = determineFilterStatus(nextDate);
+        return {
+          ...p,
+          cycleMonths: cycle,
+          nextReplacementDate: nextDate,
+          filterStatus: statusInfo.status,
+        };
+      })
+    );
+    showToast('Previsões de manutenção recalculadas conforme periodicidade dos fabricantes.', 'success');
+  };
+
+  // Estoque Preditivo e Reposição Inteligente (Read-only sobre saldos)
+  const { items: inventoryForecastItems, summary: inventoryForecastSummary } = useMemo(
+    () =>
+      calculateInventoryForecast({
+        stock,
+        workOrders,
+        sales,
+        predictiveRecommendations,
+        supplyConfigs: stockSupplyConfigs,
+        locationBreakdown: stockLocationBreakdown,
+      }),
+    [stock, workOrders, sales, predictiveRecommendations, stockSupplyConfigs, stockLocationBreakdown]
+  );
+
+  const updateStockSupplyConfig = (stockItemId: string, config: Partial<StockSupplyConfig>) => {
+    setStockSupplyConfigs((prev) => {
+      const updated = {
+        ...prev,
+        [stockItemId]: { ...(prev[stockItemId] || {}), ...config },
+      };
+      localStorage.setItem('da360_stock_supply_configs', JSON.stringify(updated));
+      return updated;
+    });
+    if (typeof config.minStockAlert === 'number') {
+      setStock((prev) =>
+        prev.map((s) =>
+          s.id === stockItemId ? { ...s, minStockAlert: config.minStockAlert! } : s
+        )
+      );
+    }
+    showToast('Configuração de estoque mínimo e prazo de fornecedor atualizada.', 'success');
+  };
+
+  const createPurchaseSuggestionRequest = (
+    stockItemId: string,
+    requestedQty?: number,
+    reason?: string
+  ): PurchaseSuggestionRequest | null => {
+    const forecast = inventoryForecastItems.find((i) => i.stockItemId === stockItemId);
+    if (!forecast) return null;
+
+    const qty = requestedQty && requestedQty > 0 ? requestedQty : Math.max(1, forecast.suggestedReorderQty);
+    const req: PurchaseSuggestionRequest = {
+      id: `req-${Date.now()}`,
+      stockItemId: forecast.stockItemId,
+      sku: forecast.sku,
+      itemName: forecast.name,
+      supplierName: forecast.supplierName,
+      requestedQty: qty,
+      unitCost: forecast.unitCost,
+      estimatedTotalCost: Number((qty * forecast.unitCost).toFixed(2)),
+      reason:
+        reason ||
+        `Reposição preditiva (Risco ${forecast.riskLevel} · Demanda 30d: ${forecast.estimatedDemandNext30d} un · Saldo líquido: ${forecast.netAvailableStock} un).`,
+      status: 'AGUARDANDO_APROVACAO',
+      requestedBy: currentUser?.name || 'Operador',
+      requestedAt: new Date().toISOString(),
+    };
+
+    setPurchaseRequests((prev) => {
+      const updated = [req, ...prev];
+      localStorage.setItem('da360_purchase_requests', JSON.stringify(updated));
+      return updated;
+    });
+
+    addAuditLog({
+      actorName: currentUser?.name || 'Sistema',
+      actorRole: currentUser?.role || 'ESTOQUISTA',
+      action: 'CREATE',
+      entity: 'PurchaseSuggestionRequest',
+      entityId: req.id,
+      newValuesJson: JSON.stringify({ sku: req.sku, qty: req.requestedQty, status: req.status }),
+    });
+
+    showToast(`Solicitação de compra para ${req.itemName} enviada para aprovação administrativa.`, 'success');
+    return req;
+  };
+
+  const reviewPurchaseRequest = (
+    requestId: string,
+    decision: 'APROVADA' | 'REJEITADA',
+    note?: string
+  ) => {
+    const canApprove =
+      currentUser?.role === 'ADMIN' ||
+      currentUser?.role === 'GERENTE' ||
+      hasPermission('estoque', 'canApprove');
+
+    if (!canApprove) {
+      showToast('Apenas Administrador ou Gerente pode aprovar ou rejeitar solicitações de compra.', 'alert');
+      return;
+    }
+
+    setPurchaseRequests((prev) => {
+      const updated = prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: decision,
+              reviewedBy: currentUser?.name || 'Administrador',
+              reviewedAt: new Date().toISOString(),
+              reviewNote: note,
+            }
+          : r
+      );
+      localStorage.setItem('da360_purchase_requests', JSON.stringify(updated));
+      return updated;
+    });
+
+    addAuditLog({
+      actorName: currentUser?.name || 'Administrador',
+      actorRole: currentUser?.role || 'ADMIN',
+      action: 'UPDATE',
+      entity: 'PurchaseSuggestionRequest',
+      entityId: requestId,
+      newValuesJson: JSON.stringify({ status: decision, note }),
+    });
+
+    showToast(`Solicitação de compra ${decision === 'APROVADA' ? 'aprovada' : 'rejeitada'}.`, 'info');
+  };
+
   const addWorkOrder = (orderData: Partial<WorkOrder>) => {
-    const orderNumber = orderData.code || `OS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const orderType = orderData.type || 'TROCA_REFIL';
+    if (
+      orderData.purifierId &&
+      (orderType === 'TROCA_REFIL' ||
+        orderType === 'MANUTENCAO_PREVENTIVA' ||
+        orderType === 'HIGIENIZACAO_PREVENTIVA')
+    ) {
+      const existingOpen = findOpenMaintenanceOrderForPurifier(orderData.purifierId, workOrders);
+      if (existingOpen) {
+        showToast(
+          `Atenção: já existe a OS ${existingOpen.code} aberta para este equipamento. Duplicidade bloqueada.`,
+          'alert'
+        );
+        return;
+      }
+    }
+    const orderNumber = orderData.code || `OS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const initialStatus = orderData.status || 'AGENDADA';
     const now = new Date().toISOString();
 
@@ -1460,29 +1886,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!existing) return;
 
     const materialsList = data.materialsUsed || existing.materialsUsed || [];
-    const deductedItems: { id: string; name: string; qty: number }[] = [];
+    let updatedMaterials = materialsList;
+    let deductedCount = 0;
 
-    // Baixa de estoque para materiais ainda não baixados
-    const updatedMaterials = materialsList.map(mat => {
-      if (!mat.deductedFromStock) {
-        deductedItems.push({ id: mat.stockItemId, name: mat.name, qty: mat.quantity });
-        return { ...mat, deductedFromStock: true };
-      }
-      return mat;
-    });
+    if (materialsList.some((m) => !m.deductedFromStock)) {
+      const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+      const actor = {
+        id: currentUser?.id || 'system',
+        name: currentUser?.name || existing.assignedTechName || 'Técnico Doctor Água',
+      };
+      const consumeResult = svcConsumeWorkOrderMaterials({
+        stock,
+        locations: activeLocations,
+        balances: stockBalances,
+        movements: stockMovements,
+        order: {
+          id: existing.id,
+          code: existing.code,
+          status: existing.status,
+          assignedTechId: existing.assignedTechId,
+        },
+        materials: materialsList,
+        user: actor,
+        policy: stockPolicy,
+      });
 
-    if (deductedItems.length > 0) {
-      setStock(prev => prev.map(stockItem => {
-        const toDeduct = deductedItems.filter(d => d.id === stockItem.id);
-        if (toDeduct.length > 0) {
-          const totalQty = toDeduct.reduce((acc, curr) => acc + curr.qty, 0);
-          return {
-            ...stockItem,
-            currentStock: Math.max(0, stockItem.currentStock - totalQty),
-          };
+      if (!consumeResult.success) {
+        showToast(consumeResult.message, 'error');
+        if (consumeResult.errorCode === 'INSUFFICIENT_STOCK' || consumeResult.errorCode === 'DUPLICATE_DEDUCTION') {
+          return;
         }
-        return stockItem;
-      }));
+      } else {
+        setStock(consumeResult.stock);
+        setStockBalances(consumeResult.balances);
+        setStockMovements(consumeResult.movements);
+        localStorage.setItem('da360_stock_movements', JSON.stringify(consumeResult.movements));
+        updatedMaterials = consumeResult.updatedMaterials || materialsList;
+        deductedCount = consumeResult.newMovements?.length || 0;
+      }
     }
 
     const now = new Date().toISOString();
@@ -1549,7 +1990,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         tdsInput: updatedOrder.tdsPpmInput,
         tdsOutput: updatedOrder.tdsPpmOutput,
         pressao: updatedOrder.waterPressureBar,
-        materiaisBaixados: deductedItems.length,
+        materiaisBaixados: deductedCount,
         assinaturaColetada: !!updatedOrder.clientSignature,
       }),
       ipAddress: '187.120.44.10',
@@ -2834,7 +3275,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isDeleted: false,
     };
 
-    setStock(prev => [newItem, ...prev]);
+    const nextStock = [newItem, ...stock];
+    setStock(nextStock);
+
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const storeLoc = getStoreLocation(activeLocations);
+    if (storeLoc && newItem.currentStock > 0) {
+      const entryRes = svcRegisterStockEntry({
+        stock: nextStock,
+        locations: activeLocations,
+        balances: stockBalances,
+        movements: stockMovements,
+        stockItemId: newItem.id,
+        toLocationId: storeLoc.id,
+        quantity: newItem.currentStock,
+        reason: 'Saldo inicial de cadastro',
+        documentRef: newItem.sku,
+        user: {
+          id: currentUser?.id || 'system',
+          name: currentUser?.name || 'Sistema Doctor Água',
+        },
+      });
+      if (entryRes.success) {
+        setStockBalances(entryRes.balances);
+        setStockMovements(entryRes.movements);
+        localStorage.setItem('da360_stock_movements', JSON.stringify(entryRes.movements));
+      }
+    }
 
     if (currentUser) {
       addAuditLog({
@@ -2855,6 +3322,178 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateStockItem = (itemId: string, data: Partial<StockItem>) => {
     setStock(prev => prev.map(s => s.id === itemId ? { ...s, ...data } : s));
     showToast('Produto atualizado com sucesso.', 'success');
+  };
+
+  const stockAlerts = useMemo(
+    () => getStockAlerts(stock, stockBalances, ensureDefaultLocations(stockLocations, technicians)),
+    [stock, stockBalances, stockLocations, technicians]
+  );
+
+  const toggleAllowNegativeStock = (allow: boolean) => {
+    if (!currentUser || (currentUser.role !== 'ADMIN' && currentUser.role !== 'GERENTE')) {
+      showToast('Apenas Administrador ou Gerente pode alterar a política de estoque negativo.', 'error');
+      return;
+    }
+    const nextPolicy: StockControlPolicy = {
+      allowNegativeStock: allow,
+      updatedBy: currentUser.name,
+      updatedAt: new Date().toISOString(),
+    };
+    setStockPolicy(nextPolicy);
+    localStorage.setItem('da360_stock_policy', JSON.stringify(nextPolicy));
+    addAuditLog({
+      userId: currentUser.id,
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      action: 'UPDATE',
+      entity: 'StockControlPolicy',
+      entityId: 'global-stock-policy',
+      newValuesJson: JSON.stringify(nextPolicy),
+      ipAddress: '192.168.1.100 (Intranet São Luís)',
+    });
+    showToast(
+      allow
+        ? 'Regra administrativa ativada: estoque negativo permitido mediante auditoria.'
+        : 'Regra administrativa ativada: estoque negativo bloqueado.',
+      allow ? 'alert' : 'success'
+    );
+  };
+
+  const applyStockOperationResult = (
+    res: ReturnType<typeof svcRegisterStockEntry>,
+    auditAction: 'CREATE' | 'UPDATE'
+  ) => {
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+    setStock(res.stock);
+    setStockBalances(res.balances);
+    setStockMovements(res.movements);
+    localStorage.setItem('da360_stock_movements', JSON.stringify(res.movements));
+
+    if (currentUser && res.newMovements && res.newMovements.length > 0) {
+      const mv = res.newMovements[0];
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: auditAction,
+        entity: 'StockItem',
+        entityId: mv.stockItemId,
+        newValuesJson: JSON.stringify({
+          tipo: mv.type,
+          quantidade: mv.quantity,
+          origem: mv.fromLocationName,
+          destino: mv.toLocationName,
+          motivo: mv.reason,
+          documento: mv.documentRef,
+        }),
+        ipAddress: '192.168.1.100 (Intranet São Luís)',
+      });
+    }
+
+    showToast(res.message, 'success');
+    return { success: true, message: res.message };
+  };
+
+  const registerStockEntryAction = (params: {
+    stockItemId: string;
+    toLocationId: string;
+    quantity: number;
+    reason: string;
+    documentRef?: string;
+  }) => {
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcRegisterStockEntry({
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Usuário' },
+    });
+    return applyStockOperationResult(res, 'UPDATE');
+  };
+
+  const registerStockExitAction = (params: {
+    stockItemId: string;
+    fromLocationId: string;
+    quantity: number;
+    type?: 'SAIDA_VENDA' | 'PERDA_AVARIA';
+    reason: string;
+    documentRef?: string;
+  }) => {
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcRegisterStockExit({
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Usuário' },
+      policy: stockPolicy,
+    });
+    return applyStockOperationResult(res, 'UPDATE');
+  };
+
+  const transferStockAction = (params: {
+    stockItemId: string;
+    fromLocationId: string;
+    toLocationId: string;
+    quantity: number;
+    reason?: string;
+    documentRef?: string;
+  }) => {
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcTransferStock({
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Usuário' },
+      policy: stockPolicy,
+    });
+    return applyStockOperationResult(res, 'UPDATE');
+  };
+
+  const reserveStockForWorkOrderAction = (params: {
+    stockItemId: string;
+    stockLocationId: string;
+    quantity: number;
+    workOrderCode: string;
+  }) => {
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcReserveStock({
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Usuário' },
+      policy: stockPolicy,
+    });
+    return applyStockOperationResult(res, 'UPDATE');
+  };
+
+  const adjustStockInventoryAction = (params: {
+    stockItemId: string;
+    stockLocationId: string;
+    newQuantity: number;
+    reason: string;
+  }) => {
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcAdjustInventory({
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Usuário' },
+      policy: stockPolicy,
+    });
+    return applyStockOperationResult(res, 'UPDATE');
   };
 
   // 13. Financeiro
@@ -2912,7 +3551,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // 14. Vendas, Orçamentos e PDV
   const addSale = (saleData: Partial<SaleRecord>): SaleRecord => {
     const saleId = `venda-${Date.now()}`;
-    const date = new Date().toISOString().split('T')[0];
+    const date = getFortalezaDateKey();
     const totalAmount = saleData.totalAmount || (saleData.items || []).reduce((acc, it) => acc + (it.totalPrice || it.subtotal || (it.quantity * it.unitPrice)), 0);
 
     const newSale: SaleRecord = {
@@ -2984,6 +3623,140 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return newSale;
   };
 
+  const cancelSale = (saleId: string, reason: string) => {
+    const existing = sales.find((s) => s.id === saleId);
+    if (!existing) return;
+
+    setSales((prev) =>
+      prev.map((s) =>
+        s.id === saleId
+          ? {
+              ...s,
+              status: 'CANCELADO',
+              notes: `${s.notes ? s.notes + ' | ' : ''}Estornada: ${reason}`,
+            }
+          : s
+      )
+    );
+
+    addAuditLog({
+      actorName: currentUser?.name || 'Sistema',
+      actorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+      action: 'UPDATE',
+      entity: 'SaleRecord',
+      entityId: saleId,
+      newValuesJson: JSON.stringify({
+        code: existing.code,
+        status: 'CANCELADO',
+        amount: existing.totalAmount,
+        reason,
+      }),
+    });
+
+    showToast(`Venda ${existing.code} estornada e removida dos indicadores de vendas.`, 'info');
+  };
+
+  const createCommercialGoal = (data: {
+    sellerId: string;
+    sellerName: string;
+    sellerEmail: string;
+    periodMonth: string;
+    dailyTarget: number;
+    monthlyTarget: number;
+    effectiveFrom?: string;
+    notes?: string;
+  }): boolean => {
+    const authorized = canManageCommercialGoals(
+      currentUser?.role,
+      hasPermission('administracao', 'canEdit')
+    );
+    if (!authorized) {
+      showToast('Acesso negado: apenas Administrador ou Gerente autorizado pode definir metas.', 'alert');
+      return false;
+    }
+
+    const newGoal: CommercialGoal = {
+      id: `goal-${Date.now()}`,
+      sellerId: data.sellerId,
+      sellerName: data.sellerName,
+      sellerEmail: data.sellerEmail,
+      periodMonth: data.periodMonth,
+      dailyTarget: Math.max(0, data.dailyTarget),
+      monthlyTarget: Math.max(0, data.monthlyTarget),
+      effectiveFrom: data.effectiveFrom || getFortalezaDateKey(),
+      status: 'ATIVA',
+      createdBy: currentUser?.name || 'Administrador',
+      createdAt: new Date().toISOString(),
+      notes: data.notes,
+    };
+
+    setCommercialGoals((prev) => {
+      const archived = prev.map((g) =>
+        g.sellerId === data.sellerId &&
+        g.periodMonth === data.periodMonth &&
+        g.status === 'ATIVA'
+          ? { ...g, status: 'HISTORICO' as const, updatedAt: new Date().toISOString() }
+          : g
+      );
+      const updated = [newGoal, ...archived];
+      localStorage.setItem('da360_commercial_goals', JSON.stringify(updated));
+      return updated;
+    });
+
+    addAuditLog({
+      actorName: currentUser?.name || 'Administrador',
+      actorRole: currentUser?.role || 'ADMIN',
+      action: 'CREATE',
+      entity: 'CommercialGoal',
+      entityId: newGoal.id,
+      newValuesJson: JSON.stringify({
+        seller: data.sellerName,
+        periodMonth: data.periodMonth,
+        dailyTarget: data.dailyTarget,
+        monthlyTarget: data.monthlyTarget,
+      }),
+    });
+
+    showToast(`Meta comercial definida para ${data.sellerName}!`, 'success');
+    return true;
+  };
+
+  const updateCommercialGoal = (
+    goalId: string,
+    patch: Partial<Pick<CommercialGoal, 'dailyTarget' | 'monthlyTarget' | 'effectiveFrom' | 'status' | 'notes'>>
+  ): boolean => {
+    const authorized = canManageCommercialGoals(
+      currentUser?.role,
+      hasPermission('administracao', 'canEdit')
+    );
+    if (!authorized) {
+      showToast('Acesso negado: apenas Administrador ou Gerente autorizado pode editar metas.', 'alert');
+      return false;
+    }
+
+    setCommercialGoals((prev) => {
+      const updated = prev.map((g) =>
+        g.id === goalId
+          ? { ...g, ...patch, updatedAt: new Date().toISOString() }
+          : g
+      );
+      localStorage.setItem('da360_commercial_goals', JSON.stringify(updated));
+      return updated;
+    });
+
+    addAuditLog({
+      actorName: currentUser?.name || 'Administrador',
+      actorRole: currentUser?.role || 'ADMIN',
+      action: 'UPDATE',
+      entity: 'CommercialGoal',
+      entityId: goalId,
+      newValuesJson: JSON.stringify(patch),
+    });
+
+    showToast('Meta comercial atualizada.', 'success');
+    return true;
+  };
+
   const addQuote = (data: Partial<CommercialQuote>): CommercialQuote => {
     const quoteId = `orc-${Date.now()}`;
     const newQuote: CommercialQuote = {
@@ -3034,11 +3807,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const quote = quotes.find(q => q.id === quoteId);
     if (!quote) return;
 
-    // Atualizar status do orçamento para APROVADO
-    setQuotes(prev => prev.map(q => q.id === quoteId ? { ...q, status: 'APROVADO' } : q));
+    if (quote.convertedToCode) {
+      showToast(`Proposta ${quote.code} já convertida em ${quote.convertedToType} (${quote.convertedToCode}).`, 'alert');
+      return;
+    }
 
-    // Gerar Ordem de Serviço de Instalação
     const orderNumber = `OS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    setQuotes(prev => prev.map(q => q.id === quoteId ? { ...q, status: 'APROVADO', convertedToType: 'OS', convertedToCode: orderNumber } : q));
     const now = new Date().toISOString();
     const newOrder: WorkOrder = {
       id: `wo-${Date.now()}`,
@@ -3079,6 +3854,327 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     showToast(`Orçamento ${quote.code} aprovado com sucesso! Ordem de Serviço de Instalação ${newOrder.code} gerada.`, 'success');
+  };
+
+  const convertQuoteToSale = (quoteId: string): SaleRecord | null => {
+    const quote = quotes.find((q) => q.id === quoteId);
+    if (!quote) return null;
+
+    if (quote.convertedToCode) {
+      showToast(`Proposta ${quote.code} já convertida em ${quote.convertedToType} (${quote.convertedToCode}).`, 'alert');
+      return null;
+    }
+
+    const saleItems = (quote.items || [])
+      .filter((i) => i.stockItemId)
+      .map((i) => ({
+        stockItemId: i.stockItemId!,
+        name: i.name,
+        sku: i.stockItemId!,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        totalPrice: i.totalPrice,
+      }));
+
+    const sale = addSale({
+      customerId: quote.customerId,
+      customerName: quote.customerName,
+      items: saleItems,
+      totalAmount: quote.totalValue || quote.totalAmount || 0,
+      paymentMethod: 'PIX',
+      status: 'CONCLUIDA',
+      notes: `Convertido da proposta ${quote.code}`,
+    });
+
+    setQuotes((prev) =>
+      prev.map((q) =>
+        q.id === quoteId
+          ? { ...q, status: 'APROVADO', convertedToType: 'VENDA', convertedToCode: sale.code }
+          : q
+      )
+    );
+
+    return sale;
+  };
+
+  const updateCommissionRule = (
+    rule: Partial<Pick<CommissionRule, 'basePercent' | 'goalBonusPercent' | 'maxSellerDiscountPercent'>>
+  ): boolean => {
+    const authorized = canManageCommercialGoals(
+      currentUser?.role,
+      hasPermission('administracao', 'canEdit')
+    );
+    if (!authorized) {
+      showToast('Acesso negado: apenas Administrador ou Gerente autorizado pode alterar regras de comissão.', 'alert');
+      return false;
+    }
+    setCommissionRule((prev) => {
+      const updated: CommissionRule = {
+        ...prev,
+        ...rule,
+        updatedBy: currentUser?.name || 'Administrador',
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem('da360_commission_rule', JSON.stringify(updated));
+      return updated;
+    });
+    showToast('Regra de comissão e limite de desconto atualizada.', 'success');
+    return true;
+  };
+
+  const createServiceTicket = (data: {
+    customerId?: string;
+    customerName: string;
+    customerPhone: string;
+    channel: ServiceTicket['channel'];
+    subject: string;
+    initialMessage?: string;
+    aiHandled?: boolean;
+  }): ServiceTicket => {
+    const now = new Date().toISOString();
+    const ticket: ServiceTicket = {
+      id: `tkt-${Date.now()}`,
+      code: `ATD-${Math.floor(1000 + Math.random() * 9000)}`,
+      customerId: data.customerId,
+      customerName: data.customerName,
+      customerPhone: data.customerPhone,
+      channel: data.channel,
+      subject: data.subject,
+      status: data.aiHandled ? 'PENDENTE' : 'EM_ANDAMENTO',
+      assignedUserId: data.aiHandled ? undefined : currentUser?.id,
+      assignedUserName: data.aiHandled ? undefined : currentUser?.name,
+      aiHandled: Boolean(data.aiHandled),
+      transferredToHuman: !data.aiHandled,
+      interactions: [
+        {
+          id: `int-${Date.now()}`,
+          authorName: data.aiHandled ? 'DoctorBot IA' : currentUser?.name || 'Atendente',
+          authorRole: data.aiHandled ? 'IA' : currentUser?.role || 'ATENDENTE_VENDEDOR',
+          message: data.initialMessage || `Atendimento iniciado via ${data.channel}.`,
+          createdAt: now,
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+    setServiceTickets((prev) => {
+      const updated = [ticket, ...prev];
+      localStorage.setItem('da360_service_tickets', JSON.stringify(updated));
+      return updated;
+    });
+    addAuditLog({
+      actorName: currentUser?.name || 'Sistema',
+      actorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+      action: 'CREATE',
+      entity: 'ServiceTicket',
+      entityId: ticket.id,
+      newValuesJson: JSON.stringify({ code: ticket.code, channel: ticket.channel, customer: ticket.customerName }),
+    });
+    showToast(`Atendimento ${ticket.code} registrado!`, 'success');
+    return ticket;
+  };
+
+  const assumeServiceTicket = (ticketId: string) => {
+    const now = new Date().toISOString();
+    setServiceTickets((prev) => {
+      const updated = prev.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              status: 'EM_ANDAMENTO' as const,
+              assignedUserId: currentUser?.id,
+              assignedUserName: currentUser?.name || 'Atendente',
+              transferredToHuman: true,
+              updatedAt: now,
+              interactions: [
+                ...t.interactions,
+                {
+                  id: `int-${Date.now()}`,
+                  authorName: currentUser?.name || 'Atendente',
+                  authorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+                  message: 'Atendimento assumido por atendente humano.',
+                  createdAt: now,
+                },
+              ],
+            }
+          : t
+      );
+      localStorage.setItem('da360_service_tickets', JSON.stringify(updated));
+      return updated;
+    });
+    showToast('Atendimento assumido com sucesso.', 'success');
+  };
+
+  const transferServiceTicket = (ticketId: string, toUserId: string, toUserName: string) => {
+    const now = new Date().toISOString();
+    setServiceTickets((prev) => {
+      const updated = prev.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              status: 'EM_ANDAMENTO' as const,
+              assignedUserId: toUserId,
+              assignedUserName: toUserName,
+              transferredToHuman: true,
+              updatedAt: now,
+              interactions: [
+                ...t.interactions,
+                {
+                  id: `int-${Date.now()}`,
+                  authorName: currentUser?.name || 'Atendente',
+                  authorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+                  message: `Atendimento transferido para ${toUserName}.`,
+                  createdAt: now,
+                },
+              ],
+            }
+          : t
+      );
+      localStorage.setItem('da360_service_tickets', JSON.stringify(updated));
+      return updated;
+    });
+    showToast(`Atendimento transferido para ${toUserName}.`, 'info');
+  };
+
+  const closeServiceTicket = (ticketId: string, resolutionNote?: string) => {
+    const now = new Date().toISOString();
+    setServiceTickets((prev) => {
+      const updated = prev.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              status: 'CONCLUIDO' as const,
+              updatedAt: now,
+              interactions: [
+                ...t.interactions,
+                {
+                  id: `int-${Date.now()}`,
+                  authorName: currentUser?.name || 'Atendente',
+                  authorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+                  message: resolutionNote || 'Atendimento encerrado.',
+                  createdAt: now,
+                },
+              ],
+            }
+          : t
+      );
+      localStorage.setItem('da360_service_tickets', JSON.stringify(updated));
+      return updated;
+    });
+    showToast('Atendimento encerrado.', 'success');
+  };
+
+  const addTicketInteraction = (ticketId: string, message: string) => {
+    if (!message.trim()) return;
+    const now = new Date().toISOString();
+    setServiceTickets((prev) => {
+      const updated = prev.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              updatedAt: now,
+              interactions: [
+                ...t.interactions,
+                {
+                  id: `int-${Date.now()}`,
+                  authorName: currentUser?.name || 'Atendente',
+                  authorRole: currentUser?.role || 'ATENDENTE_VENDEDOR',
+                  message: message.trim(),
+                  createdAt: now,
+                },
+              ],
+            }
+          : t
+      );
+      localStorage.setItem('da360_service_tickets', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const addCustomerReminder = (data: {
+    customerId: string;
+    customerName: string;
+    dueDate: string;
+    note: string;
+  }) => {
+    const reminder: CustomerFollowUpReminder = {
+      id: `rem-${Date.now()}`,
+      customerId: data.customerId,
+      customerName: data.customerName,
+      sellerId: currentUser?.id || 'usr',
+      sellerName: currentUser?.name || 'Vendedor',
+      dueDate: data.dueDate,
+      note: data.note,
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    setCustomerReminders((prev) => {
+      const updated = [reminder, ...prev];
+      localStorage.setItem('da360_customer_reminders', JSON.stringify(updated));
+      return updated;
+    });
+    showToast(`Lembrete de acompanhamento criado para ${data.customerName}.`, 'success');
+  };
+
+  const toggleCustomerReminder = (reminderId: string) => {
+    setCustomerReminders((prev) => {
+      const updated = prev.map((r) =>
+        r.id === reminderId ? { ...r, completed: !r.completed } : r
+      );
+      localStorage.setItem('da360_customer_reminders', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const scheduleCommercialOrder = (data: {
+    customerId: string;
+    purifierId?: string;
+    type: WorkOrder['type'];
+    scheduledDate: string;
+    scheduledTimeWindow: string;
+    technicianId: string;
+    description: string;
+  }): { created: boolean; message: string; orderCode?: string } => {
+    const conflict = workOrders.find(
+      (o) =>
+        o.assignedTechId === data.technicianId &&
+        o.scheduledDate === data.scheduledDate &&
+        o.scheduledTimeWindow === data.scheduledTimeWindow &&
+        o.status !== 'CONCLUIDA' &&
+        o.status !== 'CANCELADA'
+    );
+    if (conflict) {
+      const msg = `Conflito de agenda: o técnico já possui a OS ${conflict.code} em ${data.scheduledDate} (${data.scheduledTimeWindow}).`;
+      showToast(msg, 'alert');
+      return { created: false, message: msg };
+    }
+
+    const customer = customers.find((c) => c.id === data.customerId);
+    const purifier = data.purifierId ? purifiers.find((p) => p.id === data.purifierId) : undefined;
+    const tech = technicians.find((t) => t.id === data.technicianId);
+    const code = `OS-2026-${Math.floor(2000 + Math.random() * 7000)}`;
+
+    addWorkOrder({
+      code,
+      customerId: data.customerId,
+      customerName: customer?.name || 'Cliente',
+      customerPhone: customer?.phone || '',
+      district: customer?.district || 'São Luís',
+      address: `${customer?.street || 'Endereço'}, ${customer?.number || 'S/N'}`,
+      purifierId: purifier?.id,
+      purifierInfo: purifier ? `${purifier.brand} ${purifier.model}` : undefined,
+      type: data.type,
+      status: 'AGENDADA',
+      priority: 'NORMAL',
+      scheduledDate: data.scheduledDate,
+      scheduledTimeWindow: data.scheduledTimeWindow,
+      assignedTechId: tech?.id,
+      assignedTechName: tech?.name,
+      description: data.description,
+      totalAmount: data.type === 'TROCA_REFIL' ? 180 : 0,
+    });
+
+    return { created: true, message: `Agendamento ${code} confirmado.`, orderCode: code };
   };
 
   // 15. CRM e Funil Comercial
@@ -3180,6 +4276,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       filterReplacements,
       triggerWhatsAppReminder,
       generateBatchFilterWorkOrders,
+      predictiveRecommendations,
+      predictiveSummary,
+      reviewPredictiveRecommendation,
+      createPredictiveWorkOrder,
+      recalculatePredictiveMaintenance,
+      inventoryForecastItems,
+      inventoryForecastSummary,
+      stockSupplyConfigs,
+      updateStockSupplyConfig,
+      purchaseRequests,
+      createPurchaseSuggestionRequest,
+      reviewPurchaseRequest,
       workOrders,
       addWorkOrder,
       updateWorkOrderStatus,
@@ -3211,6 +4319,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resolveTechnicianOccurrence,
       technicianActivityLogs,
       stock,
+      stockLocations,
+      stockBalances,
+      stockMovements,
+      stockPolicy,
+      stockAlerts,
+      toggleAllowNegativeStock,
+      registerStockEntryAction,
+      registerStockExitAction,
+      transferStockAction,
+      reserveStockForWorkOrderAction,
+      adjustStockInventoryAction,
       deleteStockItem,
       restoreStockItem,
       addStockItem,
@@ -3233,10 +4352,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateTransactionStatus,
       sales,
       addSale,
+      cancelSale,
+      commercialGoals,
+      createCommercialGoal,
+      updateCommercialGoal,
       quotes,
       addQuote,
       updateQuoteStatus,
       convertQuoteToOrder,
+      convertQuoteToSale,
+      commissionRule,
+      updateCommissionRule,
+      serviceTickets,
+      createServiceTicket,
+      assumeServiceTicket,
+      transferServiceTicket,
+      closeServiceTicket,
+      addTicketInteraction,
+      customerReminders,
+      addCustomerReminder,
+      toggleCustomerReminder,
+      scheduleCommercialOrder,
       crmOpportunities,
       addCRMOpportunity,
       updateCRMOpportunityStage,

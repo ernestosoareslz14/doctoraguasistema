@@ -122,7 +122,7 @@ export const EquipmentsView: React.FC = () => {
         {canCreateEquipment && (
           <button
             onClick={handleOpenNewModal}
-            className="px-4 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>+ Cadastrar Equipamento</span>

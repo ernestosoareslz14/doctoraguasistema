@@ -259,7 +259,7 @@ export const NewEquipmentModal: React.FC = () => {
                 type="text"
                 value={locationInProperty}
                 onChange={e => setLocationInProperty(e.target.value)}
-                placeholder="Ex: Recepção 1º Andar, Copa dos Médicos, Cozinha Gourmet"
+                placeholder="Ex: Recepção 1º Andar, Copa Corporativa, Cozinha Gourmet"
                 className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
               />
             </div>

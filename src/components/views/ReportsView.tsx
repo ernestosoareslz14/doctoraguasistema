@@ -63,7 +63,7 @@ export const ReportsView: React.FC = () => {
       brands[p.brand] = (brands[p.brand] || 0) + 1;
     });
 
-    const colors = ['#0891b2', '#0284c7', '#2563eb', '#7c3aed', '#10b981'];
+    const colors = ['#0891b2', '#004E68', '#2563eb', '#7c3aed', '#10b981'];
     return Object.entries(brands).map(([name, value], idx) => ({
       name,
       value,
@@ -182,7 +182,7 @@ export const ReportsView: React.FC = () => {
             {purifiers.length} instalados
           </div>
           <div className="text-[11px] text-slate-400">
-            Ativos em residências e clínicas de São Luís
+            Ativos em residências e empresas de São Luís
           </div>
         </div>
 

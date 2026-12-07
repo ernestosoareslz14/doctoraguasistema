@@ -19,7 +19,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div className="space-y-1 min-w-0">
         {eyebrow && (
-          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0369A1]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
             {eyebrow}
           </div>
         )}

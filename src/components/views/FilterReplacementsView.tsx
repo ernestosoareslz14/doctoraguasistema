@@ -18,6 +18,11 @@ import {
   Building2,
   User,
   Layers,
+  Info,
+  RefreshCw,
+  ThumbsUp,
+  PauseCircle,
+  XCircle,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -30,7 +35,11 @@ import {
   Cell,
 } from 'recharts';
 import { useApp } from '../../context/AppContext';
-import { FilterReplacementItem, FilterStatus } from '../../types';
+import { FilterStatus } from '../../types';
+import {
+  PredictivePriority,
+  PredictiveRecommendation,
+} from '../../utils/predictiveMaintenance';
 import {
   PageHeader,
   KpiCard,
@@ -54,6 +63,11 @@ const formatCurrency = (val: number) =>
 export const FilterReplacementsView: React.FC = () => {
   const {
     filterReplacements,
+    predictiveRecommendations,
+    predictiveSummary,
+    reviewPredictiveRecommendation,
+    createPredictiveWorkOrder,
+    recalculatePredictiveMaintenance,
     purifiers,
     customers,
     workOrders,
@@ -64,64 +78,110 @@ export const FilterReplacementsView: React.FC = () => {
     searchQuery,
     hasPermission,
     setCurrentModule,
+    showToast,
   } = useApp();
 
   const canCreateOrder = hasPermission('ordens_servico', 'canCreate');
+  const canEditFilters = hasPermission('trocas_filtros', 'canEdit');
   const canSendWhatsApp =
-    hasPermission('ia_whatsapp', 'canCreate') ||
-    hasPermission('trocas_filtros', 'canEdit');
-  const canViewFinancial = hasPermission('financeiro', 'canView') || hasPermission('vendas', 'canView');
+    hasPermission('ia_whatsapp', 'canCreate') || canEditFilters;
+  const canViewFinancial =
+    hasPermission('financeiro', 'canView') || hasPermission('vendas', 'canView');
 
   const [localSearch, setLocalSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | FilterStatus>('ALL');
+  const [priorityFilter, setPriorityFilter] = useState<'ALL' | PredictivePriority>('ALL');
   const [districtFilter, setDistrictFilter] = useState<string>('ALL');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('ALL');
   const [refillFilter, setRefillFilter] = useState<string>('ALL');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'LISTA' | 'CALENDARIO'>('LISTA');
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
   const [selectedForWhatsApp, setSelectedForWhatsApp] = useState<string | null>(null);
-  const [detailItem, setDetailItem] = useState<FilterReplacementItem | null>(null);
+  const [detailPurifierId, setDetailPurifierId] = useState<string | null>(null);
+
+  // Clientes elegíveis à campanha de lembretes (vencidos ou <= 30d COM consentimento registrado)
+  const campaignEligible = useMemo(() => {
+    return predictiveRecommendations.filter((rec) => {
+      if (rec.daysRemaining > 30) return false;
+      const cust = customers.find((c) => c.id === rec.customerId);
+      const hasConsent = cust ? cust.consentCommunication !== false : false;
+      return hasConsent;
+    });
+  }, [predictiveRecommendations, customers]);
+
+  const handleTriggerCampaign = () => {
+    if (campaignEligible.length === 0) {
+      showToast('Nenhum cliente elegível com consentimento registrado para campanha neste momento.', 'info');
+      return;
+    }
+    let dispatched = 0;
+    campaignEligible.forEach((rec) => {
+      const legacy = filterReplacements.find((f) => f.purifierId === rec.purifierId);
+      if (legacy && !legacy.whatsappNotified) {
+        triggerWhatsAppReminder(legacy.id);
+        dispatched += 1;
+      }
+    });
+    showToast(
+      dispatched > 0
+        ? `Campanha preparada e disparada para ${dispatched} cliente(s) com consentimento LGPD.`
+        : `Todos os ${campaignEligible.length} clientes elegíveis com consentimento já foram notificados.`,
+      'success'
+    );
+  };
 
   const effectiveSearch = (localSearch || searchQuery).trim().toLowerCase();
 
   // Listas únicas para filtros
   const districts = useMemo(
-    () => Array.from(new Set(filterReplacements.map((f) => f.customerDistrict).filter(Boolean))).sort(),
-    [filterReplacements]
+    () =>
+      Array.from(
+        new Set(predictiveRecommendations.map((f) => f.customerDistrict).filter(Boolean))
+      ).sort(),
+    [predictiveRecommendations]
   );
 
   const equipments = useMemo(
     () =>
       Array.from(
-        new Set(filterReplacements.map((f) => `${f.purifierBrand} ${f.purifierModel}`).filter(Boolean))
+        new Set(
+          predictiveRecommendations
+            .map((f) => `${f.purifierBrand} ${f.purifierModel}`)
+            .filter(Boolean)
+        )
       ).sort(),
-    [filterReplacements]
+    [predictiveRecommendations]
   );
 
   const refills = useMemo(
-    () => Array.from(new Set(filterReplacements.map((f) => f.refillModel).filter(Boolean))).sort(),
-    [filterReplacements]
+    () =>
+      Array.from(
+        new Set(predictiveRecommendations.map((f) => f.refillModel).filter(Boolean))
+      ).sort(),
+    [predictiveRecommendations]
   );
 
-  // Contagens reais por status
-  const vencidos = filterReplacements.filter((f) => f.status === 'VENCIDO');
-  const proximos = filterReplacements.filter(
+  const vencidos = predictiveRecommendations.filter((f) => f.status === 'VENCIDO');
+  const proximos = predictiveRecommendations.filter(
     (f) =>
       f.status === 'ALERTA_7_DIAS' ||
       f.status === 'ALERTA_15_DIAS' ||
       f.status === 'ALERTA_30_DIAS'
   );
-  const emDia = filterReplacements.filter((f) => f.status === 'EM_DIA');
+  const emDia = predictiveRecommendations.filter((f) => f.status === 'EM_DIA');
 
-  // OS abertas de troca/manutenção preventiva (agendadas)
   const scheduledReplacementOrders = workOrders.filter(
     (o) =>
-      (o.type === 'TROCA_REFIL' || o.type === 'MANUTENCAO_PREVENTIVA') &&
+      (o.type === 'TROCA_REFIL' ||
+        o.type === 'MANUTENCAO_PREVENTIVA' ||
+        o.type === 'HIGIENIZACAO_PREVENTIVA') &&
       o.status !== 'CONCLUIDA' &&
       o.status !== 'CANCELADA'
   );
 
-  // Receita potencial estimada a partir do estoque real de refis
+  // Receita potencial estimada com base nos preços reais do estoque
   const estimatedRevenueData = useMemo(() => {
     const refillStockItems = stock.filter((s) => !s.isDeleted && s.category === 'REFIL');
     let totalPotential = 0;
@@ -133,7 +193,9 @@ export const FilterReplacementsView: React.FC = () => {
         (s) =>
           refLower.includes(s.name.toLowerCase()) ||
           s.name.toLowerCase().includes(refLower) ||
-          s.compatibleModels.some((m) => item.purifierModel.toLowerCase().includes(m.toLowerCase()))
+          s.compatibleModels.some((m) =>
+            item.purifierModel.toLowerCase().includes(m.toLowerCase())
+          )
       );
       if (match && match.salePrice > 0) {
         totalPotential += match.salePrice;
@@ -144,30 +206,29 @@ export const FilterReplacementsView: React.FC = () => {
     return { totalPotential, matchedCount };
   }, [stock, vencidos, proximos]);
 
-  // Gráfico de previsão por janela de vencimento
   const chartData = [
     { name: 'Vencidos', total: vencidos.length, color: '#DC2626' },
     {
       name: 'Até 7 dias',
-      total: filterReplacements.filter((f) => f.status === 'ALERTA_7_DIAS').length,
+      total: predictiveRecommendations.filter((f) => f.status === 'ALERTA_7_DIAS').length,
       color: '#D97706',
     },
     {
       name: 'Até 15 dias',
-      total: filterReplacements.filter((f) => f.status === 'ALERTA_15_DIAS').length,
+      total: predictiveRecommendations.filter((f) => f.status === 'ALERTA_15_DIAS').length,
       color: '#06B6D4',
     },
     {
       name: 'Até 30 dias',
-      total: filterReplacements.filter((f) => f.status === 'ALERTA_30_DIAS').length,
-      color: '#0369A1',
+      total: predictiveRecommendations.filter((f) => f.status === 'ALERTA_30_DIAS').length,
+      color: '#006282',
     },
     { name: 'Em dia', total: emDia.length, color: '#059669' },
   ];
 
-  // Filtragem
+  // Filtragem combinada (cliente, equipamento, bairro, período e prioridade)
   const filtered = useMemo(() => {
-    return filterReplacements.filter((item) => {
+    return predictiveRecommendations.filter((item) => {
       const matchesSearch =
         !effectiveSearch ||
         item.customerName.toLowerCase().includes(effectiveSearch) ||
@@ -177,7 +238,9 @@ export const FilterReplacementsView: React.FC = () => {
         item.refillModel.toLowerCase().includes(effectiveSearch);
 
       const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
-      const matchesDistrict = districtFilter === 'ALL' || item.customerDistrict === districtFilter;
+      const matchesPriority = priorityFilter === 'ALL' || item.priority === priorityFilter;
+      const matchesDistrict =
+        districtFilter === 'ALL' || item.customerDistrict === districtFilter;
       const matchesEquipment =
         equipmentFilter === 'ALL' ||
         `${item.purifierBrand} ${item.purifierModel}` === equipmentFilter;
@@ -186,23 +249,26 @@ export const FilterReplacementsView: React.FC = () => {
       return (
         matchesSearch &&
         matchesStatus &&
+        matchesPriority &&
         matchesDistrict &&
         matchesEquipment &&
         matchesRefill
       );
     });
   }, [
-    filterReplacements,
+    predictiveRecommendations,
     effectiveSearch,
     statusFilter,
+    priorityFilter,
     districtFilter,
     equipmentFilter,
     refillFilter,
   ]);
 
   const previewItem = filterReplacements.find((f) => f.id === selectedForWhatsApp);
-
-  // Dados completos para o Drawer lateral
+  const detailItem = detailPurifierId
+    ? predictiveRecommendations.find((r) => r.purifierId === detailPurifierId) || null
+    : null;
   const detailCustomer = detailItem
     ? customers.find((c) => c.id === detailItem.customerId)
     : undefined;
@@ -210,7 +276,17 @@ export const FilterReplacementsView: React.FC = () => {
     ? purifiers.find((p) => p.id === detailItem.purifierId)
     : undefined;
 
-  const renderStatusBadge = (item: FilterReplacementItem) => {
+  const findFilterReplacementId = (purifierId: string) =>
+    filterReplacements.find((f) => f.purifierId === purifierId)?.id;
+
+  const renderPriorityBadge = (priority: PredictivePriority) => {
+    if (priority === 'CRITICA') return <Badge variant="danger" dot>Crítica</Badge>;
+    if (priority === 'ALTA') return <Badge variant="warning" dot>Alta</Badge>;
+    if (priority === 'MEDIA') return <Badge variant="ocean" dot>Média</Badge>;
+    return <Badge variant="neutral">Baixa</Badge>;
+  };
+
+  const renderStatusBadge = (item: PredictiveRecommendation) => {
     if (item.status === 'VENCIDO') {
       return (
         <Badge variant="danger" dot>
@@ -239,15 +315,20 @@ export const FilterReplacementsView: React.FC = () => {
     );
   };
 
-  const columns: DataTableColumn<FilterReplacementItem>[] = [
+  const columns: DataTableColumn<PredictiveRecommendation>[] = [
     {
       key: 'customer',
       header: 'Cliente / Bairro',
       render: (item) => (
-        <div>
-          <div className="font-semibold text-[#0F172A]">{item.customerName}</div>
-          <div className="text-[12px] text-[#64748B] flex items-center gap-1 mt-0.5">
-            <MapPin className="w-3 h-3 text-[#0369A1] shrink-0" />
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-semibold text-[#0F172A]">{item.customerName}</span>
+            {item.isFrequentDelayer && (
+              <Badge variant="warning">Atraso Recorrente</Badge>
+            )}
+          </div>
+          <div className="text-[12px] text-[#64748B] flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-[#006282] shrink-0" />
             <span>
               {item.customerDistrict} · {item.customerPhone}
             </span>
@@ -257,93 +338,118 @@ export const FilterReplacementsView: React.FC = () => {
     },
     {
       key: 'equipment',
-      header: 'Purificador & Refil',
+      header: 'Equipamento & Ciclo Fabricante',
       render: (item) => (
         <div>
           <div className="font-medium text-[#0F172A]">
             {item.purifierBrand} {item.purifierModel}
           </div>
-          <div className="text-[12px] text-[#0369A1] font-medium mt-0.5">
-            {item.refillModel}
+          <div className="text-[12px] text-[#006282] font-medium mt-0.5">
+            {item.refillModel} · Ciclo {item.recommendedCycleMonths} meses
           </div>
         </div>
       ),
     },
     {
       key: 'dates',
-      header: 'Ciclo de Troca',
+      header: 'Previsão',
       render: (item) => (
         <div className="da-tabular">
           <div className="text-[13px] font-semibold text-[#0F172A]">
-            Próx: {item.scheduledDate}
+            {item.nextReplacementDate}
           </div>
           <div className="text-[12px] text-[#64748B]">
-            Última: {item.lastChangedDate}
+            Última: {item.lastReplacementDate}
           </div>
         </div>
       ),
     },
     {
-      key: 'status',
-      header: 'Status',
-      render: (item) => renderStatusBadge(item),
+      key: 'priority',
+      header: 'Prioridade & Status',
+      render: (item) => (
+        <div className="flex flex-col items-start gap-1">
+          {renderPriorityBadge(item.priority)}
+          {renderStatusBadge(item)}
+        </div>
+      ),
     },
     {
-      key: 'bot',
-      header: 'DoctorBot WhatsApp',
-      render: (item) =>
-        item.whatsappNotified ? (
-          <Badge variant="success">Notificado</Badge>
-        ) : canSendWhatsApp ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedForWhatsApp(item.id);
-            }}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0369A1] hover:text-[#0284C7] hover:underline cursor-pointer"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Disparar aviso</span>
-          </button>
-        ) : (
-          <Badge variant="neutral">Pendente</Badge>
-        ),
+      key: 'suggestion',
+      header: 'Sugestão & OS',
+      render: (item) => (
+        <div className="space-y-1 max-w-[230px]">
+          {item.hasOpenWorkOrder ? (
+            <Badge variant="ocean" dot>
+              OS {item.openWorkOrderCode} aberta
+            </Badge>
+          ) : (
+            <div className="text-[12px] text-[#0F172A] font-medium">
+              {item.suggestedContactWindow}
+            </div>
+          )}
+          <div className="text-[11px] text-[#64748B]">
+            Revisão: {item.review.status.replace(/_/g, ' ')}
+          </div>
+        </div>
+      ),
     },
     {
       key: 'actions',
       header: 'Ações',
       align: 'right',
-      render: (item) => (
-        <DropdownMenu
-          triggerLabel={`Ações para ${item.customerName}`}
-          actions={[
-            {
-              label: 'Ver detalhes e histórico',
-              icon: <Eye className="w-4 h-4 text-[#0369A1]" />,
-              onClick: () => setDetailItem(item),
-            },
-            ...(canSendWhatsApp
-              ? [
-                  {
-                    label: item.whatsappNotified ? 'Reenviar aviso DoctorBot' : 'Disparar DoctorBot',
-                    icon: <MessageSquare className="w-4 h-4 text-[#059669]" />,
-                    onClick: () => setSelectedForWhatsApp(item.id),
-                  },
-                ]
-              : []),
-            ...(canCreateOrder
-              ? [
-                  {
-                    label: 'Despachar Ordem de Serviço',
-                    icon: <Wrench className="w-4 h-4 text-[#0369A1]" />,
-                    onClick: () => setIsNewOrderModalOpen(true),
-                  },
-                ]
-              : []),
-          ]}
-        />
-      ),
+      render: (item) => {
+        const legacyId = findFilterReplacementId(item.purifierId);
+        return (
+          <DropdownMenu
+            triggerLabel={`Ações para ${item.customerName}`}
+            actions={[
+              {
+                label: 'Ver detalhes, histórico e revisar',
+                icon: <Eye className="w-4 h-4 text-[#006282]" />,
+                onClick: () => setDetailPurifierId(item.purifierId),
+              },
+              ...(canCreateOrder
+                ? [
+                    {
+                      label: item.hasOpenWorkOrder
+                        ? `OS ${item.openWorkOrderCode} já aberta`
+                        : 'Gerar OS Preditiva',
+                      icon: <Wrench className="w-4 h-4 text-[#006282]" />,
+                      disabled: item.hasOpenWorkOrder,
+                      onClick: () => createPredictiveWorkOrder(item.purifierId),
+                    },
+                  ]
+                : []),
+              ...(canSendWhatsApp && legacyId
+                ? [
+                    {
+                      label: 'Sugerir contato DoctorBot',
+                      icon: <MessageSquare className="w-4 h-4 text-[#059669]" />,
+                      onClick: () => setSelectedForWhatsApp(legacyId),
+                    },
+                  ]
+                : []),
+              ...(canEditFilters
+                ? [
+                    {
+                      label: 'Aprovar recomendação',
+                      icon: <ThumbsUp className="w-4 h-4 text-[#059669]" />,
+                      onClick: () =>
+                        reviewPredictiveRecommendation(item.purifierId, 'APROVADA'),
+                    },
+                    {
+                      label: 'Adiar recomendação',
+                      icon: <PauseCircle className="w-4 h-4 text-[#D97706]" />,
+                      onClick: () =>
+                        reviewPredictiveRecommendation(item.purifierId, 'ADIADA'),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        );
+      },
     },
   ];
 
@@ -351,19 +457,37 @@ export const FilterReplacementsView: React.FC = () => {
     <div className="space-y-6">
       {/* Cabeçalho com título, descrição e ações principais */}
       <PageHeader
-        eyebrow="Gestão Preditiva · Ciclos de 6 a 12 meses"
-        title="Gestão de Trocas de Refis"
-        description="Central operacional para monitoramento da vida útil dos elementos filtrantes, prevenção de vencimentos e geração automática de ordens de serviço."
+        eyebrow="Manutenção Preditiva Inteligente · Fabricantes & Histórico"
+        title="Gestão Preditiva de Trocas de Refis"
+        description="Previsão automática de substituições baseada na periodicidade recomendada pelos fabricantes e histórico de atendimentos, com revisão humana e prevenção de OS duplicadas."
         actions={
           <>
+            <Button
+              variant="secondary"
+              size="md"
+              icon={<RefreshCw className="w-4 h-4 text-[#006282]" />}
+              onClick={recalculatePredictiveMaintenance}
+            >
+              Recalcular Previsões
+            </Button>
+            {canSendWhatsApp && (
+              <Button
+                variant="secondary"
+                size="md"
+                icon={<Send className="w-4 h-4 text-[#059669]" />}
+                onClick={handleTriggerCampaign}
+              >
+                Campanha LGPD ({campaignEligible.length})
+              </Button>
+            )}
             {canCreateOrder && vencidos.length > 0 && (
               <Button
                 variant="secondary"
                 size="md"
-                icon={<Layers className="w-4 h-4 text-[#0369A1]" />}
+                icon={<Layers className="w-4 h-4 text-[#006282]" />}
                 onClick={generateBatchFilterWorkOrders}
               >
-                Gerar OS em Lote ({vencidos.length})
+                Gerar OS em Lote
               </Button>
             )}
             {canCreateOrder && (
@@ -380,12 +504,20 @@ export const FilterReplacementsView: React.FC = () => {
         }
       />
 
+      {/* Aviso obrigatório de transparência técnica */}
+      <div className="p-3.5 rounded-xl bg-[#E6F4F8] border border-[#B3DCE8] flex items-start gap-2.5 text-[13px] text-[#003B4F]">
+        <Info className="w-4 h-4 text-[#006282] shrink-0 mt-0.5" />
+        <span>
+          <strong>Nota técnica:</strong> As previsões abaixo calculam a data estimada com base na periodicidade recomendada por cada fabricante (6, 9 ou 12 meses) e no histórico real de trocas — não substituem a medição física do elemento filtrante (TDS/vazão) em campo.
+        </span>
+      </div>
+
       {/* Cards de resumo + Receita Potencial */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <KpiCard
-          label="Trocas Vencidas"
-          value={vencidos.length}
-          hint="Prioridade imediata de contato"
+          label="Prioridade Crítica / Vencidos"
+          value={`${predictiveSummary.criticalCount} / ${vencidos.length}`}
+          hint={`${predictiveSummary.frequentDelayersCount} clientes com atraso recorrente`}
           icon={<AlertTriangle className="w-4 h-4" />}
           tone={vencidos.length > 0 ? 'danger' : 'default'}
           onClick={() => {
@@ -407,7 +539,7 @@ export const FilterReplacementsView: React.FC = () => {
         <KpiCard
           label="Equipamentos Em Dia"
           value={emDia.length}
-          hint="Elementos filtrantes dentro do ciclo"
+          hint="Dentro do ciclo do fabricante"
           icon={<CheckCircle2 className="w-4 h-4" />}
           tone="success"
           onClick={() => {
@@ -418,7 +550,7 @@ export const FilterReplacementsView: React.FC = () => {
         <KpiCard
           label="Trocas Agendadas (OS)"
           value={scheduledReplacementOrders.length}
-          hint="Ordens de troca/preventiva abertas"
+          hint="Duplicidade bloqueada automaticamente"
           icon={<Calendar className="w-4 h-4" />}
           tone="ocean"
           onClick={() => setCurrentModule('ordens_servico')}
@@ -446,7 +578,7 @@ export const FilterReplacementsView: React.FC = () => {
       <Card className="space-y-4">
         <CardHeader
           title="Previsão de Substituições por Período"
-          subtitle="Visão consolidada do parque instalado conforme janela de vencimento"
+          subtitle="Distribuição real dos equipamentos conforme periodicidade recomendada pelo fabricante"
           icon={<RotateCw className="w-4 h-4" />}
         />
         <div className="h-56 w-full">
@@ -495,28 +627,46 @@ export const FilterReplacementsView: React.FC = () => {
               setPage(1);
             }}
             options={[
-              { id: 'ALL', label: 'Todos', count: filterReplacements.length },
+              { id: 'ALL', label: 'Todos', count: predictiveRecommendations.length },
               { id: 'VENCIDO', label: 'Vencidos', count: vencidos.length },
               {
                 id: 'ALERTA_7_DIAS',
                 label: 'Até 7 dias',
-                count: filterReplacements.filter((f) => f.status === 'ALERTA_7_DIAS').length,
+                count: predictiveRecommendations.filter((f) => f.status === 'ALERTA_7_DIAS')
+                  .length,
+              },
+              {
+                id: 'ALERTA_15_DIAS',
+                label: 'Até 15 dias',
+                count: predictiveRecommendations.filter((f) => f.status === 'ALERTA_15_DIAS')
+                  .length,
               },
               {
                 id: 'ALERTA_30_DIAS',
                 label: 'Até 30 dias',
-                count: filterReplacements.filter((f) => f.status === 'ALERTA_30_DIAS').length,
+                count: predictiveRecommendations.filter((f) => f.status === 'ALERTA_30_DIAS')
+                  .length,
               },
               { id: 'EM_DIA', label: 'Em Dia', count: emDia.length },
             ]}
           />
 
-          <div className="text-[13px] text-[#64748B] da-tabular">
-            Exibindo <strong className="text-[#0F172A]">{filtered.length}</strong> registros
+          <div className="flex flex-wrap items-center gap-3">
+            <Tabs<'LISTA' | 'CALENDARIO'>
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { id: 'LISTA', label: 'Lista' },
+                { id: 'CALENDARIO', label: 'Calendário de Trocas' },
+              ]}
+            />
+            <div className="text-[13px] text-[#64748B] da-tabular">
+              Exibindo <strong className="text-[#0F172A]">{filtered.length}</strong> previsões
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#E2E8F0]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-[#E2E8F0]">
           <SearchInput
             value={localSearch}
             onChange={(v) => {
@@ -525,6 +675,21 @@ export const FilterReplacementsView: React.FC = () => {
             }}
             placeholder="Filtrar por cliente..."
           />
+
+          <Select
+            aria-label="Filtrar por prioridade"
+            value={priorityFilter}
+            onChange={(e) => {
+              setPriorityFilter(e.target.value as 'ALL' | PredictivePriority);
+              setPage(1);
+            }}
+          >
+            <option value="ALL">Todas as prioridades</option>
+            <option value="CRITICA">Prioridade Crítica</option>
+            <option value="ALTA">Prioridade Alta</option>
+            <option value="MEDIA">Prioridade Média</option>
+            <option value="BAIXA">Prioridade Baixa</option>
+          </Select>
 
           <Select
             aria-label="Filtrar por bairro"
@@ -576,24 +741,98 @@ export const FilterReplacementsView: React.FC = () => {
         </div>
       </Card>
 
-      {/* Tabela Moderna */}
-      <DataTable
-        data={filtered}
-        columns={columns}
-        keyExtractor={(item) => item.id}
-        onRowClick={(item) => setDetailItem(item)}
-        page={page}
-        pageSize={8}
-        onPageChange={setPage}
-        emptyIcon={<RotateCw className="w-6 h-6" />}
-        emptyTitle="Nenhuma troca encontrada"
-        emptyDescription="Não há equipamentos correspondentes aos filtros selecionados."
-      />
+      {/* Tabela Moderna ou Calendário Mensal de Trocas Previstas */}
+      {viewMode === 'CALENDARIO' ? (
+        <Card className="space-y-4">
+          <CardHeader
+            title="Calendário de Trocas Previstas"
+            subtitle="Programação mensal das substituições calculadas por equipamento"
+            icon={<Calendar className="w-4 h-4" />}
+            action={
+              <input
+                type="month"
+                aria-label="Mês do calendário de trocas"
+                value={calendarMonth}
+                onChange={(e) => setCalendarMonth(e.target.value)}
+                className="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs font-medium text-[#0F172A]"
+              />
+            }
+          />
+          {(() => {
+            const monthItems = filtered.filter((item) =>
+              item.nextReplacementDate.startsWith(calendarMonth)
+            );
+            const grouped = monthItems.reduce<Record<string, PredictiveRecommendation[]>>(
+              (acc, it) => {
+                acc[it.nextReplacementDate] = acc[it.nextReplacementDate] || [];
+                acc[it.nextReplacementDate].push(it);
+                return acc;
+              },
+              {}
+            );
+            const sortedDates = Object.keys(grouped).sort();
+            if (sortedDates.length === 0) {
+              return (
+                <div className="py-10 text-center text-sm text-[#64748B]">
+                  Nenhuma troca prevista para {calendarMonth}. Selecione outro mês ou ajuste os filtros.
+                </div>
+              );
+            }
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {sortedDates.map((dateKey) => (
+                  <div
+                    key={dateKey}
+                    className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                      <span className="font-bold text-sm text-[#006282] da-tabular">
+                        {dateKey}
+                      </span>
+                      <Badge variant="ocean">{grouped[dateKey].length} troca(s)</Badge>
+                    </div>
+                    <div className="space-y-2">
+                      {grouped[dateKey].map((rec) => (
+                        <button
+                          key={rec.purifierId}
+                          type="button"
+                          onClick={() => setDetailPurifierId(rec.purifierId)}
+                          className="w-full text-left p-2.5 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#006282] transition-colors cursor-pointer"
+                        >
+                          <div className="font-semibold text-xs text-[#0F172A]">
+                            {rec.customerName}
+                          </div>
+                          <div className="text-[11px] text-[#64748B]">
+                            {rec.purifierBrand} {rec.purifierModel} · {rec.customerDistrict}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </Card>
+      ) : (
+        <DataTable
+          data={filtered}
+          columns={columns}
+          keyExtractor={(item) => item.purifierId}
+          onRowClick={(item) => setDetailPurifierId(item.purifierId)}
+          page={page}
+          pageSize={8}
+          onPageChange={setPage}
+          emptyIcon={<RotateCw className="w-6 h-6" />}
+          emptyTitle="Nenhuma previsão encontrada"
+          emptyDescription="Não há equipamentos correspondentes aos filtros selecionados."
+        />
+      )}
 
-      {/* Painel Lateral (Drawer) para Detalhamento do Cliente, Equipamento e Histórico */}
+      {/* Painel Lateral (Drawer) para Detalhamento, Revisão Humana e Histórico */}
       <Drawer
         open={Boolean(detailItem)}
-        onClose={() => setDetailItem(null)}
+        onClose={() => setDetailPurifierId(null)}
         title={detailItem ? detailItem.customerName : ''}
         subtitle={
           detailItem
@@ -603,14 +842,14 @@ export const FilterReplacementsView: React.FC = () => {
         footer={
           detailItem && (
             <>
-              {canSendWhatsApp && (
+              {canSendWhatsApp && findFilterReplacementId(detailItem.purifierId) && (
                 <Button
                   variant="secondary"
                   icon={<MessageSquare className="w-4 h-4 text-[#059669]" />}
                   onClick={() => {
-                    const id = detailItem.id;
-                    setDetailItem(null);
-                    setSelectedForWhatsApp(id);
+                    const legacyId = findFilterReplacementId(detailItem.purifierId);
+                    setDetailPurifierId(null);
+                    if (legacyId) setSelectedForWhatsApp(legacyId);
                   }}
                 >
                   Disparar DoctorBot
@@ -620,12 +859,15 @@ export const FilterReplacementsView: React.FC = () => {
                 <Button
                   variant="ocean"
                   icon={<Wrench className="w-4 h-4" />}
+                  disabled={detailItem.hasOpenWorkOrder}
                   onClick={() => {
-                    setDetailItem(null);
-                    setIsNewOrderModalOpen(true);
+                    createPredictiveWorkOrder(detailItem.purifierId);
+                    setDetailPurifierId(null);
                   }}
                 >
-                  Despachar OS
+                  {detailItem.hasOpenWorkOrder
+                    ? `OS ${detailItem.openWorkOrderCode} Ativa`
+                    : 'Gerar OS Preditiva'}
                 </Button>
               )}
             </>
@@ -634,30 +876,95 @@ export const FilterReplacementsView: React.FC = () => {
       >
         {detailItem && (
           <div className="space-y-6">
-            {/* Status */}
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div>
-                <div className="text-[12px] font-medium text-[#64748B]">Status do Elemento Filtrante</div>
-                <div className="text-sm font-semibold text-[#0F172A] mt-0.5">
-                  Próxima troca prevista: {detailItem.scheduledDate}
+            {/* Status e Prioridade */}
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {renderPriorityBadge(detailItem.priority)}
+                {renderStatusBadge(detailItem)}
+              </div>
+              <p className="text-[13px] text-[#0F172A] font-medium">
+                {detailItem.suggestedActionSummary}
+              </p>
+              <p className="text-[12px] text-[#64748B]">{detailItem.disclaimer}</p>
+            </div>
+
+            {/* Revisão Humana da Recomendação */}
+            {canEditFilters && (
+              <div className="space-y-2.5">
+                <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  Revisão Humana da Recomendação
+                </h3>
+                <div className="p-4 rounded-xl border border-[#E2E8F0] space-y-3">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#64748B]">Status atual:</span>
+                    <Badge
+                      variant={
+                        detailItem.review.status === 'APROVADA'
+                          ? 'success'
+                          : detailItem.review.status === 'ADIADA'
+                          ? 'warning'
+                          : detailItem.review.status === 'DESCARTADA'
+                          ? 'danger'
+                          : 'neutral'
+                      }
+                    >
+                      {detailItem.review.status.replace(/_/g, ' ')}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<ThumbsUp className="w-3.5 h-3.5 text-[#059669]" />}
+                      onClick={() =>
+                        reviewPredictiveRecommendation(detailItem.purifierId, 'APROVADA')
+                      }
+                    >
+                      Aprovar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<PauseCircle className="w-3.5 h-3.5 text-[#D97706]" />}
+                      onClick={() =>
+                        reviewPredictiveRecommendation(detailItem.purifierId, 'ADIADA')
+                      }
+                    >
+                      Adiar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<XCircle className="w-3.5 h-3.5 text-[#DC2626]" />}
+                      onClick={() =>
+                        reviewPredictiveRecommendation(detailItem.purifierId, 'DESCARTADA')
+                      }
+                    >
+                      Descartar
+                    </Button>
+                  </div>
                 </div>
               </div>
-              {renderStatusBadge(detailItem)}
-            </div>
+            )}
 
             {/* Dados do Cliente */}
             <div className="space-y-3">
               <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
-                Dados do Cliente
+                Perfil do Cliente & Frequência
               </h3>
               <div className="p-4 rounded-xl border border-[#E2E8F0] space-y-2.5 text-sm">
-                <div className="flex items-center gap-2.5 text-[#0F172A] font-semibold">
-                  {detailCustomer?.type === 'PESSOA_JURIDICA' ? (
-                    <Building2 className="w-4 h-4 text-[#0369A1]" />
-                  ) : (
-                    <User className="w-4 h-4 text-[#0369A1]" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 text-[#0F172A] font-semibold">
+                    {detailCustomer?.type === 'PESSOA_JURIDICA' ? (
+                      <Building2 className="w-4 h-4 text-[#006282]" />
+                    ) : (
+                      <User className="w-4 h-4 text-[#006282]" />
+                    )}
+                    <span>{detailItem.customerName}</span>
+                  </div>
+                  {detailItem.isFrequentDelayer && (
+                    <Badge variant="warning">Atraso Recorrente</Badge>
                   )}
-                  <span>{detailItem.customerName}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-[#64748B] text-[13px]">
                   <Phone className="w-4 h-4" />
@@ -677,7 +984,7 @@ export const FilterReplacementsView: React.FC = () => {
             {/* Dados do Equipamento */}
             <div className="space-y-3">
               <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
-                Equipamento & Refil
+                Equipamento & Fabricante
               </h3>
               <div className="p-4 rounded-xl border border-[#E2E8F0] grid grid-cols-2 gap-3 text-[13px]">
                 <div>
@@ -688,20 +995,20 @@ export const FilterReplacementsView: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[#64748B]">Refil Homologado</div>
-                  <div className="font-semibold text-[#0369A1] mt-0.5">
+                  <div className="font-semibold text-[#006282] mt-0.5">
                     {detailItem.refillModel}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#64748B]">Número de Série</div>
+                  <div className="text-[#64748B]">Periodicidade Fabricante</div>
                   <div className="font-medium text-[#0F172A] mt-0.5 da-tabular">
-                    {detailPurifier?.serialNumber || '—'}
+                    {detailItem.recommendedCycleMonths} meses
                   </div>
                 </div>
                 <div>
-                  <div className="text-[#64748B]">Ciclo de Troca</div>
-                  <div className="font-medium text-[#0F172A] mt-0.5 da-tabular">
-                    {detailPurifier?.cycleMonths ? `${detailPurifier.cycleMonths} meses` : '6 meses'}
+                  <div className="text-[#64748B]">Canal Sugerido</div>
+                  <div className="font-medium text-[#0F172A] mt-0.5">
+                    {detailItem.suggestedContactChannel}
                   </div>
                 </div>
               </div>
@@ -714,7 +1021,8 @@ export const FilterReplacementsView: React.FC = () => {
                 <span>Histórico de Substituições</span>
               </h3>
 
-              {detailPurifier?.replacementHistory && detailPurifier.replacementHistory.length > 0 ? (
+              {detailPurifier?.replacementHistory &&
+              detailPurifier.replacementHistory.length > 0 ? (
                 <div className="space-y-2.5">
                   {detailPurifier.replacementHistory.map((hist) => (
                     <div
@@ -722,22 +1030,29 @@ export const FilterReplacementsView: React.FC = () => {
                       className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1 text-[13px]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#0F172A]">{hist.refillModel}</span>
-                        <span className="text-[12px] text-[#64748B] da-tabular">{hist.date}</span>
+                        <span className="font-semibold text-[#0F172A]">
+                          {hist.refillModel}
+                        </span>
+                        <span className="text-[12px] text-[#64748B] da-tabular">
+                          {hist.date}
+                        </span>
                       </div>
                       <div className="text-[12px] text-[#64748B]">
                         Técnico: {hist.technicianName || 'Equipe Doctor Água'}
                         {hist.workOrderCode ? ` · OS ${hist.workOrderCode}` : ''}
                       </div>
                       {hist.observations && (
-                        <p className="text-[12px] text-[#475569] pt-1">{hist.observations}</p>
+                        <p className="text-[12px] text-[#475569] pt-1">
+                          {hist.observations}
+                        </p>
                       )}
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[13px] text-[#64748B]">
-                  Última substituição registrada em <strong className="text-[#0F172A]">{detailItem.lastChangedDate}</strong>.
+                  Última substituição registrada em{' '}
+                  <strong className="text-[#0F172A]">{detailItem.lastReplacementDate}</strong>.
                 </div>
               )}
             </div>
@@ -781,8 +1096,8 @@ export const FilterReplacementsView: React.FC = () => {
                 {previewItem.customerPhone})
               </div>
               <div>
-                Bairro: <strong className="text-[#0F172A]">{previewItem.customerDistrict}</strong> ·
-                Purificador:{' '}
+                Bairro: <strong className="text-[#0F172A]">{previewItem.customerDistrict}</strong>{' '}
+                · Purificador:{' '}
                 <strong className="text-[#0F172A]">
                   {previewItem.purifierBrand} {previewItem.purifierModel}
                 </strong>
@@ -791,7 +1106,7 @@ export const FilterReplacementsView: React.FC = () => {
 
             <div className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl space-y-2 text-[13px] text-[#0F172A] leading-relaxed">
               <div className="font-semibold text-[#065F46] flex items-center gap-1.5">
-                <Droplets className="w-4 h-4 text-[#0369A1]" />
+                <Droplets className="w-4 h-4 text-[#006282]" />
                 Doctor Água — Saúde e Pureza em São Luís
               </div>
               <p>
@@ -810,7 +1125,8 @@ export const FilterReplacementsView: React.FC = () => {
                 substituição do refil <em>{previewItem.refillModel}</em> com assepsia completa.
               </p>
               <p className="text-[#64748B] italic">
-                Responda com o melhor dia e turno (manhã ou tarde) para confirmarmos seu agendamento!
+                Responda com o melhor dia e turno (manhã ou tarde) para confirmarmos seu
+                agendamento!
               </p>
             </div>
           </div>

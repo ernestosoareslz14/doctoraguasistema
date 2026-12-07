@@ -425,7 +425,7 @@ export const NewCustomerModal: React.FC = () => {
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    placeholder={type === 'PESSOA_JURIDICA' ? 'Ex: Clínica São Marcos Medicina Integrada Ltda' : 'Ex: Dra. Camila Vasconcelos Ribeiro'}
+                    placeholder={type === 'PESSOA_JURIDICA' ? 'Ex: Restaurante Maranhense Ltda' : 'Ex: Camila Vasconcelos Ribeiro'}
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 text-slate-900 text-xs"
                     required
                   />
@@ -777,7 +777,7 @@ export const NewCustomerModal: React.FC = () => {
                           type="text"
                           value={cont.name}
                           onChange={e => handleUpdateContact(cont.id, 'name', e.target.value)}
-                          placeholder="Ex: Dra. Adriana Soares"
+                          placeholder="Ex: Adriana Soares"
                           className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
                         />
                       </div>
@@ -799,7 +799,7 @@ export const NewCustomerModal: React.FC = () => {
                           type="text"
                           value={cont.role || ''}
                           onChange={e => handleUpdateContact(cont.id, 'role', e.target.value)}
-                          placeholder="Ex: Diretora Médica"
+                          placeholder="Ex: Gerente Administrativa"
                           className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
                         />
                       </div>

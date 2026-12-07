@@ -20,44 +20,18 @@ const DEFAULT_PASSWORD_HASH = '$2a$12$e8YkZ7kRvy6iVqGZ8aF5O.O0Zg1eA5gJtV7Xk5lU7v
 async function main() {
   console.log('🌊 Iniciando Seed do Banco PostgreSQL 16 — Doctor Água 360 (São Luís–MA)...');
 
-  // Limpeza de tabelas respeitando constraints
-  await prisma.auditLog.deleteMany();
-  await prisma.userPermission.deleteMany();
-  await prisma.rolePermission.deleteMany();
-  await prisma.permission.deleteMany();
-  await prisma.refreshToken.deleteMany();
-  await prisma.workOrderChecklist.deleteMany();
-  await prisma.workOrderMaterial.deleteMany();
-  await prisma.stockMovement.deleteMany();
-  await prisma.stockBalance.deleteMany();
-  await prisma.saleItem.deleteMany();
-  await prisma.sale.deleteMany();
-  await prisma.quoteItem.deleteMany();
-  await prisma.quote.deleteMany();
-  await prisma.financialTransaction.deleteMany();
-  await prisma.subscriptionContract.deleteMany();
-  await prisma.financialAccount.deleteMany();
-  await prisma.filterReplacement.deleteMany();
-  await prisma.workOrder.deleteMany();
-  await prisma.purifierCompatibleRefill.deleteMany();
-  await prisma.purifier.deleteMany();
-  await prisma.purifierModel.deleteMany();
-  await prisma.refillModel.deleteMany();
-  await prisma.stockItem.deleteMany();
-  await prisma.stockLocation.deleteMany();
-  await prisma.technicianLocationLog.deleteMany();
-  await prisma.technicianShift.deleteMany();
-  await prisma.technician.deleteMany();
-  await prisma.customerContact.deleteMany();
-  await prisma.customerAddress.deleteMany();
-  await prisma.customerTicket.deleteMany();
-  await prisma.whatsAppMessage.deleteMany();
-  await prisma.whatsAppConversation.deleteMany();
-  await prisma.cRMFollowUp.deleteMany();
-  await prisma.cRMLead.deleteMany();
-  await prisma.cRMFunnelStage.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.customer.deleteMany();
+  // Proteção obrigatória: nunca apagar dados existentes em ambientes já utilizados
+  const [existingUsers, existingCustomers] = await Promise.all([
+    prisma.user.count(),
+    prisma.customer.count(),
+  ]);
+
+  if (existingUsers > 0 || existingCustomers > 0) {
+    console.log(
+      `ℹ️ Ambiente já populado (${existingUsers} usuários, ${existingCustomers} clientes). Preservando registros existentes sem apagar dados.`
+    );
+    return;
+  }
 
   // ==========================================
   // 1. MÓDULOS E PERMISSÕES DO SISTEMA (RBAC)
@@ -157,8 +131,8 @@ async function main() {
     data: {
       code: 'CLI-00102',
       type: CustomerType.PESSOA_FISICA,
-      name: 'Dra. Camila Ribeiro',
-      tradeName: 'Consultório Dra. Camila Ribeiro',
+      name: 'Camila Ribeiro',
+      tradeName: 'Consultório Camila Ribeiro',
       document: '482.910.333-88',
       email: 'camila.dermato@gmail.com',
       phone: '(98) 98711-5533',
@@ -186,7 +160,7 @@ async function main() {
         create: [
           {
             type: ContactType.WHATSAPP,
-            name: 'Dra. Camila Ribeiro',
+            name: 'Camila Ribeiro',
             phone: '(98) 98711-5533',
             email: 'camila.dermato@gmail.com',
             roleDescription: 'Titular / Médica',
@@ -452,7 +426,7 @@ async function main() {
   // 1. Administrador (Acesso total)
   const adminUser = await prisma.user.create({
     data: {
-      name: 'Dr. Ernesto Silva (Administrador)',
+      name: 'Ernesto Silva',
       email: 'admin@doctoragua.com.br',
       passwordHash: DEFAULT_PASSWORD_HASH,
       phone: '(98) 98800-0001',
@@ -498,7 +472,7 @@ async function main() {
     }
   });
 
-  // 5. Estoquista (Entrada/saída de mercadorias, conferência vans e refis)
+  // 5. Estoquista (Estoque Central e Técnico: transferências, devoluções e movimentações)
   const estoquistaUser = await prisma.user.create({
     data: {
       name: 'Lucas Barbosa (Estoquista)',
@@ -526,7 +500,7 @@ async function main() {
   // 7. Cliente (Portal do cliente: ver seus purificadores e trocas)
   const clienteUser = await prisma.user.create({
     data: {
-      name: 'Dra. Camila Ribeiro (Cliente)',
+      name: 'Camila Ribeiro (Cliente)',
       email: 'cliente@doctoragua.com.br',
       passwordHash: DEFAULT_PASSWORD_HASH,
       phone: '(98) 98711-5533',

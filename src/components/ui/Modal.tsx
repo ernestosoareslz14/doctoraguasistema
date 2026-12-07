@@ -48,7 +48,7 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
-              <div className="w-9 h-9 rounded-lg bg-[#F0F9FF] text-[#0369A1] border border-[#BAE6FD] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#E6F4F8] text-[#006282] border border-[#B3DCE8] flex items-center justify-center shrink-0">
                 {icon}
               </div>
             )}

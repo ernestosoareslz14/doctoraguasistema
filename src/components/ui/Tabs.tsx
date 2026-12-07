@@ -45,7 +45,7 @@ export function Tabs<T extends string>({
             {typeof opt.count === 'number' && (
               <span
                 className={`px-1.5 py-0.2 rounded-md text-[11px] font-semibold da-tabular ${
-                  active ? 'bg-[#F0F9FF] text-[#0369A1]' : 'bg-[#E2E8F0]/70 text-[#64748B]'
+                  active ? 'bg-[#E6F4F8] text-[#006282]' : 'bg-[#E2E8F0]/70 text-[#64748B]'
                 }`}
               >
                 {opt.count}

@@ -32,9 +32,16 @@ import {
   UserCheck,
   Layers,
   ChevronRight,
-  Download
+  Download,
+  FileDown
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import BrandLogo from '../BrandLogo';
+import logoColorida from '../../assets/brand/logo-doctor-agua-colorida.png';
+import {
+  downloadTechnicalReportPdf,
+  printTechnicalReport,
+} from '../../utils/technicalReportPdf';
 import { 
   WorkOrderStatus, 
   WorkOrderType, 
@@ -71,7 +78,8 @@ export const WorkOrdersView: React.FC = () => {
     technicians,
     stock,
     customers,
-    purifiers
+    purifiers,
+    showToast
   } = useApp();
 
   // Filtros
@@ -200,7 +208,7 @@ export const WorkOrdersView: React.FC = () => {
 
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.strokeStyle = '#0284c7';
+    ctx.strokeStyle = '#004E68';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -349,7 +357,7 @@ export const WorkOrdersView: React.FC = () => {
           {hasPermission('ordens_servico', 'canCreate') && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-4 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-2"
+              className="px-4 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl shadow-xs transition-all flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Abrir Nova OS</span>
@@ -943,14 +951,24 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 3: LAUDO DE ÁGUA & DIAGNÓSTICO TDS */}
               {activeTab === 'laudo' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-teal-500/10 border border-cyan-200 rounded-xl space-y-1">
-                    <h4 className="font-bold text-cyan-900 text-xs flex items-center gap-1.5">
-                      <Droplet className="w-4 h-4 text-cyan-600" />
-                      Certificação Hidráulica e Pureza da Água (TDS)
-                    </h4>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Medições obrigatórias efetuadas no ponto de água de São Luís–MA com condutivímetro digital calibrado.
-                    </p>
+                  <div className="p-4 bg-[#E6F4F8] border border-[#B3DCE8] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-[#003B4F] text-xs flex items-center gap-1.5">
+                        <Droplet className="w-4 h-4 text-[#006282]" />
+                        Certificação Hidráulica e Pureza da Água (TDS)
+                      </h4>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        Medições efetuadas no ponto de água com condutivímetro digital calibrado.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsPrintModalOpen(true)}
+                      className="px-3.5 py-2 bg-[#006282] hover:bg-[#004E68] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>Visualizar / Imprimir / PDF</span>
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1436,75 +1454,69 @@ export const WorkOrdersView: React.FC = () => {
       {/* MODAL DE IMPRESSÃO / LAUDO TÉCNICO FORMAL */}
       {isPrintModalOpen && activeOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-6 border border-slate-200">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-6 border border-[#E2E8F0]">
             {/* Cabeçalho do Laudo para Impressão */}
-            <div className="flex items-start justify-between border-b pb-4">
+            <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-4">
               <div>
-                <div className="flex items-center gap-2 text-cyan-700 font-bold text-lg">
-                  <Droplet className="w-5 h-5 text-cyan-600" />
-                  DOCTOR ÁGUA 360°
-                </div>
-                <p className="text-xs text-slate-500">
-                  São Luís–MA · Soluções em Purificação de Água & Saúde
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  CNPJ: 14.882.341/0001-90 · Tel: (98) 98844-0000
+                <BrandLogo background="light" className="h-10 w-auto" />
+                <p className="text-xs text-slate-500 mt-1">
+                  São Luís–MA · Soluções em Purificação de Água
                 </p>
               </div>
 
               <div className="text-right">
                 <span className="da-tabular font-bold text-base text-slate-900 block">{activeOrder.code}</span>
-                <span className="text-[11px] text-slate-500 da-tabular">
+                <span className="text-[11px] text-slate-500 da-tabular block">
                   Emitido em: {new Date().toLocaleDateString('pt-BR')}
                 </span>
-                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 mt-1">
-                  LAUDO TÉCNICO CONFORME
+                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#E6F4F8] text-[#006282] mt-1">
+                  {activeOrder.status.replace(/_/g, ' ')}
                 </span>
               </div>
             </div>
 
             {/* Dados do Cliente */}
-            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
               <div>
                 <span className="text-slate-400 block text-[10px]">Cliente:</span>
                 <span className="font-bold text-slate-800">{activeOrder.customerName}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px]">Endereço / Bairro:</span>
-                <span className="font-medium text-slate-800">{activeOrder.district} · {activeOrder.address}</span>
+                <span className="font-medium text-slate-800">{activeOrder.address || 'Não informado'} · {activeOrder.district}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px]">Equipamento:</span>
-                <span className="font-medium text-slate-800">{activeOrder.purifierInfo || 'Purificador Doctor Água'}</span>
+                <span className="font-medium text-slate-800">{activeOrder.purifierInfo || 'Não vinculado'}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px]">Técnico Responsável:</span>
-                <span className="font-medium text-slate-800">{activeOrder.assignedTechName}</span>
+                <span className="font-medium text-slate-800">{activeOrder.assignedTechName || 'Não atribuído'}</span>
               </div>
             </div>
 
-            {/* Tabela de Resultados do Teste de Água */}
+            {/* Tabela de Resultados do Teste de Água (somente valores reais registrados) */}
             <div className="space-y-2">
               <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">
-                Certificação Físico-Química da Água
+                Medições Técnicas e Qualidade da Água
               </h4>
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   <span className="text-slate-400 text-[10px] block">Pressão Hidráulica</span>
                   <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
-                    {activeOrder.waterPressureBar ?? 2.5} bar
+                    {typeof activeOrder.waterPressureBar === 'number' ? `${activeOrder.waterPressureBar} bar` : 'Não registrado'}
                   </span>
                 </div>
                 <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   <span className="text-slate-400 text-[10px] block">TDS Água da Rede</span>
                   <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
-                    {activeOrder.tdsPpmInput ?? 195} ppm
+                    {typeof activeOrder.tdsPpmInput === 'number' ? `${activeOrder.tdsPpmInput} ppm` : 'Não registrado'}
                   </span>
                 </div>
                 <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
                   <span className="text-emerald-700 text-[10px] block">TDS Pura Filtrada</span>
                   <span className="da-tabular font-bold text-emerald-800 text-sm mt-0.5 block">
-                    {activeOrder.tdsPpmOutput ?? 18} ppm
+                    {typeof activeOrder.tdsPpmOutput === 'number' ? `${activeOrder.tdsPpmOutput} ppm` : 'Não registrado'}
                   </span>
                 </div>
               </div>
@@ -1551,21 +1563,52 @@ export const WorkOrdersView: React.FC = () => {
             </div>
 
             {/* Botões do Modal */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
               <button
                 type="button"
                 onClick={() => setIsPrintModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
               >
                 Voltar
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
+                onClick={async () => {
+                  try {
+                    await printTechnicalReport(activeOrder, logoColorida);
+                  } catch (err) {
+                    showToast(
+                      err instanceof Error
+                        ? `Falha ao abrir impressão: ${err.message}`
+                        : 'Não foi possível preparar a impressão do laudo.',
+                      'alert'
+                    );
+                  }
+                }}
+                className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-4 h-4" />
-                <span>Imprimir / Salvar PDF</span>
+                <Printer className="w-4 h-4 text-[#006282]" />
+                <span>Imprimir</span>
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await downloadTechnicalReportPdf(activeOrder, logoColorida);
+                    showToast(`PDF do laudo ${activeOrder.code} gerado com sucesso!`, 'success');
+                  } catch (err) {
+                    showToast(
+                      err instanceof Error
+                        ? `Erro ao gerar PDF: ${err.message}`
+                        : 'Falha ao gerar o arquivo PDF do laudo técnico.',
+                      'alert'
+                    );
+                  }
+                }}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <FileDown className="w-4 h-4" />
+                <span>Salvar PDF</span>
               </button>
             </div>
           </div>

@@ -84,7 +84,7 @@ erDiagram
 | **2. Gerente (`GERENTE`)** | Gestão de operações, aprovação de OS e compras | Sem permissão de exclusão definitiva de registros contábeis. |
 | **3. Atendente/Vendedor (`ATENDENTE_VENDEDOR`)** | Clientes, CRM, Vendas/PDV, WhatsApp, Abertura de OS | Sem acesso a relatórios de margem líquida e usuários. |
 | **4. Financeiro (`FINANCEIRO`)** | Contas a pagar/receber, conciliação bancária, faturas | Sem acesso à edição de ordens de serviço técnicas. |
-| **5. Estoquista (`ESTOQUISTA`)** | Almoxarifado, entradas/compras, conferência de vans | Restrito aos módulos de Estoque, Peças e Fornecedores. |
+| **5. Estoquista (`ESTOQUISTA`)** | Estoque central, estoque por técnico, transferências e devoluções | Acesso completo ao módulo Estoque & Peças e leitura de OS/técnicos. |
 | **6. Técnico (`TECNICO`)** | App Mobile dos Técnicos, Rotas e Checklist TDS | **Restrito estritamente às suas próprias ordens de serviço.** |
 | **7. Cliente (`CLIENTE`)** | Portal do Cliente exclusivo | **Restrito estritamente aos seus próprios equipamentos e faturas.** |
 

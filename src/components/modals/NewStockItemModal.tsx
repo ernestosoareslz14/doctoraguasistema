@@ -112,6 +112,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 <option value="PURIFICADOR">Purificador Completo</option>
                 <option value="CONEXAO_MANGUEIRA">Mangueira / Conexão</option>
                 <option value="PECA_REPOSICAO">Peça de Reposição</option>
+                <option value="INSUMO">Insumo / Sanitizante</option>
               </select>
             </div>
           </div>

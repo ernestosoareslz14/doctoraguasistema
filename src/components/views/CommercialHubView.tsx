@@ -17,25 +17,53 @@ import {
   X,
   Send,
   Wrench,
-  AlertCircle
+  AlertCircle,
+  Target,
+  Ban,
+  BarChart3
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine
+} from 'recharts';
 import { useApp } from '../../context/AppContext';
 import { SaleItem, PaymentMethod, CommercialQuote } from '../../types';
+import {
+  computeSellerPerformance,
+  filterSalesForSeller,
+} from '../../services/commercialGoalsService';
 
 export const CommercialHubView: React.FC = () => {
   const { 
     sales, 
     addSale, 
+    cancelSale,
+    commercialGoals,
     quotes, 
     addQuote, 
     updateQuoteStatus, 
     convertQuoteToOrder, 
     stock, 
     customers, 
+    users,
+    currentUser,
+    setIsNewOrderModalOpen,
     showToast,
     hasPermission 
   } = useApp();
 
+  const isManagerial =
+    currentUser?.role === 'ADMIN' ||
+    currentUser?.role === 'GERENTE' ||
+    currentUser?.role === 'GESTOR';
+
+  const [selectedSellerFilter, setSelectedSellerFilter] = useState<string>('ALL');
   const [activeTab, setActiveTab] = useState<'VENDAS' | 'ORCAMENTOS'>('VENDAS');
   const [searchTerm, setSearchTerm] = useState('');
   const [isPDVModalOpen, setIsPDVModalOpen] = useState(false);
@@ -66,22 +94,47 @@ export const CommercialHubView: React.FC = () => {
 
   const canCreate = hasPermission('vendas', 'canCreate');
   const canEdit = hasPermission('vendas', 'canEdit');
+  const canCreateOS = hasPermission('ordens_servico', 'canCreate');
 
-  // KPI Calculations
-  const metrics = useMemo(() => {
-    const totalSalesRevenue = sales.reduce((acc, curr) => acc + curr.totalAmount, 0);
-    const activeQuotes = quotes.filter(q => q.status === 'ENVIADO');
-    const potentialQuotesRevenue = activeQuotes.reduce((acc, curr) => acc + (curr.totalValue || curr.totalAmount || 0), 0);
-    const totalItemsInStock = stock.filter(s => !s.isDeleted).reduce((acc, curr) => acc + curr.currentStock, 0);
+  const scopedSellerId = isManagerial ? selectedSellerFilter : currentUser?.id;
 
-    return {
-      totalSalesRevenue,
-      salesCount: sales.length,
-      activeQuotesCount: activeQuotes.length,
-      potentialQuotesRevenue,
-      totalItemsInStock,
-    };
-  }, [sales, quotes, stock]);
+  // Desempenho comercial real (fuso America/Fortaleza, sem canceladas/duplicadas)
+  const performance = useMemo(
+    () =>
+      computeSellerPerformance({
+        sales,
+        goals: commercialGoals,
+        sellerId: scopedSellerId,
+        sellerName: isManagerial ? undefined : currentUser?.name,
+        role: currentUser?.role,
+      }),
+    [sales, commercialGoals, scopedSellerId, isManagerial, currentUser]
+  );
+
+  const visibleSales = useMemo(() => {
+    // Inclui canceladas na tabela apenas para rastreabilidade visual, mas mantendo isolamento de vendedor
+    const base = isManagerial
+      ? selectedSellerFilter === 'ALL'
+        ? sales
+        : sales.filter((s) => s.sellerId === selectedSellerFilter)
+      : sales.filter(
+          (s) =>
+            (currentUser?.id && s.sellerId === currentUser.id) ||
+            (currentUser?.name && s.sellerName === currentUser.name)
+        );
+    return base;
+  }, [sales, isManagerial, selectedSellerFilter, currentUser]);
+
+  const validScopedSales = useMemo(
+    () =>
+      filterSalesForSeller(sales, {
+        userId: currentUser?.id,
+        userName: currentUser?.name,
+        role: currentUser?.role,
+        selectedSellerId: scopedSellerId,
+      }),
+    [sales, currentUser, scopedSellerId]
+  );
 
   // PDV Cart Calculations
   const cartSummary = useMemo(() => {
@@ -195,9 +248,9 @@ export const CommercialHubView: React.FC = () => {
     });
   };
 
-  // Filtered Sales
+  // Filtered Sales (respeitando isolamento do vendedor)
   const filteredSales = useMemo(() => {
-    return sales.filter(s => {
+    return visibleSales.filter(s => {
       if (!searchTerm.trim()) return true;
       const term = searchTerm.toLowerCase();
       const matchCode = s.code.toLowerCase().includes(term);
@@ -205,7 +258,7 @@ export const CommercialHubView: React.FC = () => {
       const matchItem = s.items.some(i => i.name.toLowerCase().includes(term));
       return matchCode || matchClient || matchItem;
     });
-  }, [sales, searchTerm]);
+  }, [visibleSales, searchTerm]);
 
   // Filtered Quotes
   const filteredQuotes = useMemo(() => {
@@ -238,6 +291,24 @@ export const CommercialHubView: React.FC = () => {
 
         {/* Grupo de Ações Primárias */}
         <div className="flex flex-wrap items-center gap-2">
+          {isManagerial && (
+            <select
+              aria-label="Filtrar por vendedor"
+              value={selectedSellerFilter}
+              onChange={(e) => setSelectedSellerFilter(e.target.value)}
+              className="h-9 px-3 text-xs font-medium text-[#0F172A] bg-white border border-[#E2E8F0] rounded-lg focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">Todos os Vendedores</option>
+              {users
+                .filter((u) => u.role === 'ATENDENTE_VENDEDOR' || u.role === 'ATENDENTE' || u.role === 'GERENTE')
+                .map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+            </select>
+          )}
+
           {canCreate && (
             <>
               <button
@@ -245,7 +316,7 @@ export const CommercialHubView: React.FC = () => {
                   setCartItems([]);
                   setIsPDVModalOpen(true);
                 }}
-                className="px-3.5 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Nova Venda (PDV)</span>
@@ -253,76 +324,164 @@ export const CommercialHubView: React.FC = () => {
 
               <button
                 onClick={() => setIsNewQuoteModalOpen(true)}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
-                <FileText className="w-3.5 h-3.5 text-cyan-600" />
+                <FileText className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Novo Orçamento</span>
               </button>
             </>
           )}
+
+          {canCreateOS && (
+            <button
+              onClick={() => setIsNewOrderModalOpen(true)}
+              className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <Wrench className="w-3.5 h-3.5 text-[#006282]" />
+              <span>Nova OS</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. Strip de 4 KPIs Comerciais */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Vendas Realizadas */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[11px] font-medium text-slate-500 block truncate">Total Faturado PDV</span>
-            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
-              R$ {metrics.totalSalesRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+      {/* 2. Cartões de Metas, Produtividade e Desempenho Comercial (Ordem Obrigatória) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 1. Meta Diária */}
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#64748B]">Meta Diária</span>
+            <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
+              <Target className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-semibold text-emerald-600">
-              {metrics.salesCount} vendas realizadas
-            </span>
+          </div>
+          <div className="text-2xl font-bold da-tabular text-[#0F172A]">
+            R$ {performance.dailyTarget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </div>
+          <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#006282] rounded-full transition-all"
+              style={{ width: `${Math.min(100, performance.dailyCompletionPercent)}%` }}
+            />
+          </div>
+          <div className="text-[11px] text-[#64748B] flex items-center justify-between da-tabular">
+            <span>{performance.dailyCompletionPercent}% atingido</span>
+            <span>Falta R$ {performance.dailyRemaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
           </div>
         </div>
 
-        {/* Orçamentos em Aberto */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[11px] font-medium text-slate-500 block truncate">Propostas Enviadas</span>
-            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
-              {metrics.activeQuotesCount} orçamentos
+        {/* 2. Vendido Hoje */}
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#64748B]">Vendido Hoje</span>
+            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+              <DollarSign className="w-4 h-4" />
             </div>
-            <span className="text-[10px] text-slate-400">
-              R$ {metrics.potentialQuotesRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em negociação
-            </span>
+          </div>
+          <div className="text-2xl font-bold da-tabular text-[#059669]">
+            R$ {performance.soldToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </div>
+          <div className="text-[11px] text-[#64748B] da-tabular">
+            Fechamento diário · {performance.todayKey} (America/Fortaleza)
           </div>
         </div>
 
-        {/* Estoque Disponível */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Package className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[11px] font-medium text-slate-500 block truncate">Itens em Depósito</span>
-            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
-              {metrics.totalItemsInStock} unidades
+        {/* 3. Meta Mensal */}
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#64748B]">Meta Mensal ({performance.currentMonthKey})</span>
+            <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
+              <TrendingUp className="w-4 h-4" />
             </div>
-            <span className="text-[10px] text-slate-400">Depósito Matriz São Luís</span>
+          </div>
+          <div className="text-2xl font-bold da-tabular text-[#0F172A]">
+            R$ {performance.monthlyTarget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </div>
+          <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#059669] rounded-full transition-all"
+              style={{ width: `${Math.min(100, performance.monthlyCompletionPercent)}%` }}
+            />
+          </div>
+          <div className="text-[11px] text-[#64748B] flex items-center justify-between da-tabular">
+            <span>{performance.monthlyCompletionPercent}% ({`R$ ${performance.soldThisMonth.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`})</span>
+            <span>Falta R$ {performance.monthlyRemaining.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
           </div>
         </div>
 
-        {/* Ticket Médio */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <ShoppingBag className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[11px] font-medium text-slate-500 block truncate">Ticket Médio</span>
-            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
-              R$ {metrics.salesCount > 0 ? (metrics.totalSalesRevenue / metrics.salesCount).toFixed(2).replace('.', ',') : '0,00'}
+        {/* 4. Vendas Realizadas */}
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#64748B]">Vendas Realizadas</span>
+            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
-            <span className="text-[10px] text-slate-400">por atendimento no balcão</span>
           </div>
+          <div className="text-2xl font-bold da-tabular text-[#0F172A]">
+            {performance.completedSalesCount} vendas
+          </div>
+          <div className="text-[11px] text-[#64748B] da-tabular">
+            {performance.growthPercent !== null
+              ? `${performance.growthPercent >= 0 ? '+' : ''}${performance.growthPercent}% vs mês anterior`
+              : 'Vendas válidas no mês atual'}
+          </div>
+        </div>
+
+        {/* 5. Ticket Médio */}
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#64748B]">Ticket Médio</span>
+            <div className="w-8 h-8 rounded-lg bg-[#FFFBEB] text-[#D97706] flex items-center justify-center">
+              <ShoppingBag className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold da-tabular text-[#0F172A]">
+            R$ {performance.averageTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </div>
+          <div className="text-[11px] text-[#64748B]">
+            Média por venda válida concluída
+          </div>
+        </div>
+      </div>
+
+      {/* Gráfico Recharts: Evolução Diária de Vendas vs Meta Diária */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-[#006282]" />
+            <h2 className="text-sm font-semibold text-[#0F172A]">
+              Evolução Diária de Vendas vs Meta Diária (Últimos 7 dias)
+            </h2>
+          </div>
+          <span className="text-xs text-[#64748B]">
+            Total válido no período: <strong className="text-[#0F172A] da-tabular">{validScopedSales.length} venda(s)</strong>
+          </span>
+        </div>
+        <div className="h-52 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={performance.dailySeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 12 }} />
+              <YAxis tick={{ fill: '#64748B', fontSize: 12 }} />
+              <Tooltip
+                formatter={(v: unknown) => [`R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Vendido']}
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#E2E8F0',
+                  borderRadius: '10px',
+                  fontSize: '12px',
+                }}
+              />
+              {performance.dailyTarget > 0 && (
+                <ReferenceLine
+                  y={performance.dailyTarget}
+                  stroke="#D97706"
+                  strokeDasharray="4 4"
+                  label={{ value: 'Meta Diária', fill: '#D97706', fontSize: 11, position: 'right' }}
+                />
+              )}
+              <Bar dataKey="vendido" fill="#006282" radius={[6, 6, 0, 0]} maxBarSize={48} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
@@ -337,7 +496,7 @@ export const CommercialHubView: React.FC = () => {
                 activeTab === 'VENDAS' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Vendas PDV Balcão ({sales.length})
+              Vendas PDV Balcão ({filteredSales.length})
             </button>
             <button
               onClick={() => setActiveTab('ORCAMENTOS')}
@@ -373,6 +532,7 @@ export const CommercialHubView: React.FC = () => {
                   <th className="py-3 px-4">Forma Pagamento</th>
                   <th className="py-3 px-4 text-right">Total (R$)</th>
                   <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4 text-right">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -402,20 +562,39 @@ export const CommercialHubView: React.FC = () => {
                           {sale.paymentMethod}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right da-tabular font-bold text-sm text-emerald-700">
+                      <td className={`py-3.5 px-4 text-right da-tabular font-bold text-sm ${
+                        sale.status === 'CANCELADO' ? 'text-slate-400 line-through' : 'text-emerald-700'
+                      }`}>
                         R$ {sale.totalAmount.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                          sale.status === 'CANCELADO'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                        }`}>
                           {sale.status}
                         </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        {sale.status !== 'CANCELADO' && canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => cancelSale(sale.id, 'Estorno solicitado no painel comercial')}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Estornar / cancelar venda"
+                          >
+                            <Ban className="w-3 h-3" />
+                            <span>Estornar</span>
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-400 text-xs">
-                      Nenhuma venda localizada no sistema.
+                    <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
+                      Nenhuma venda localizada para o vendedor selecionado.
                     </td>
                   </tr>
                 )}

@@ -16,7 +16,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     'bg-[#0F172A] text-white hover:bg-[#1E293B] border border-[#0F172A] shadow-xs',
   ocean:
-    'bg-[#0369A1] text-white hover:bg-[#0284C7] border border-[#0369A1] shadow-xs',
+    'bg-[#006282] text-white hover:bg-[#004E68] border border-[#006282] shadow-xs',
   secondary:
     'bg-white text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0] shadow-xs',
   outline:

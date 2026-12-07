@@ -11,7 +11,7 @@ interface BadgeProps {
 
 const badgeStyles: Record<BadgeVariant, string> = {
   neutral: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
-  ocean: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
+  ocean: 'bg-[#E6F4F8] text-[#006282] border-[#B3DCE8]',
   turquoise: 'bg-[#ECFEFF] text-[#0E7490] border-[#A5F3FC]',
   success: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
   warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
@@ -21,7 +21,7 @@ const badgeStyles: Record<BadgeVariant, string> = {
 
 const dotColors: Record<BadgeVariant, string> = {
   neutral: 'bg-[#64748B]',
-  ocean: 'bg-[#0369A1]',
+  ocean: 'bg-[#006282]',
   turquoise: 'bg-[#06B6D4]',
   success: 'bg-[#059669]',
   warning: 'bg-[#D97706]',

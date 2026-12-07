@@ -41,7 +41,7 @@ export const CardHeader: React.FC<{
   <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E8F0]/80 ${className}`}>
     <div className="flex items-center gap-3 min-w-0">
       {icon && (
-        <div className="w-9 h-9 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD]/60 text-[#0369A1] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8]/60 text-[#006282] flex items-center justify-center shrink-0">
           {icon}
         </div>
       )}
@@ -69,7 +69,7 @@ export interface KpiCardProps {
 
 const toneIconStyles: Record<NonNullable<KpiCardProps['tone']>, string> = {
   default: 'bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0]',
-  ocean: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
+  ocean: 'bg-[#E6F4F8] text-[#006282] border-[#B3DCE8]',
   success: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
   warning: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
   danger: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',

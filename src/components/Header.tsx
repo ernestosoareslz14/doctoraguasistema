@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SYSTEM_MODULES } from '../data/modules';
+import { RBAC_ROLE_LABELS } from '../data/rbacDefaults';
 import { Role } from '../types';
 
 interface HeaderProps {
@@ -258,7 +259,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
             >
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
                 <span className="font-semibold text-[#0F172A]">Busca Global</span>
-                <span className="text-[11px] text-[#0369A1] bg-[#F0F9FF] px-2 py-0.5 rounded-md font-medium">
+                <span className="text-[11px] text-[#006282] bg-[#E6F4F8] px-2 py-0.5 rounded-md font-medium">
                   {searchResults.totalMatches} resultado(s)
                 </span>
               </div>
@@ -290,7 +291,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                               {c.district} · {c.phone}
                             </div>
                           </div>
-                          <span className="text-[11px] font-medium text-[#0369A1]">
+                          <span className="text-[11px] font-medium text-[#006282]">
                             {c.code || 'Cliente'}
                           </span>
                         </button>
@@ -321,7 +322,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                               {o.district} · {o.type.replace(/_/g, ' ')}
                             </div>
                           </div>
-                          <span className="text-[11px] font-semibold text-[#0369A1] bg-[#F0F9FF] px-2 py-0.5 rounded-md">
+                          <span className="text-[11px] font-semibold text-[#006282] bg-[#E6F4F8] px-2 py-0.5 rounded-md">
                             {o.status}
                           </span>
                         </button>
@@ -403,7 +404,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
             className="h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[13px] font-medium text-[#0F172A] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Selecionar unidade ou região"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#0369A1]" />
+            <MapPin className="w-3.5 h-3.5 text-[#006282]" />
             <span className="max-w-[155px] truncate">{selectedRegion}</span>
             <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
           </button>
@@ -424,12 +425,12 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                   }}
                   className={`w-full text-left px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between cursor-pointer ${
                     selectedRegion === reg
-                      ? 'bg-[#F0F9FF] text-[#0369A1] font-semibold'
+                      ? 'bg-[#E6F4F8] text-[#006282] font-semibold'
                       : 'text-[#0F172A] hover:bg-[#F8FAFC]'
                   }`}
                 >
                   <span>{reg}</span>
-                  {selectedRegion === reg && <CheckCircle2 className="w-3.5 h-3.5 text-[#0369A1]" />}
+                  {selectedRegion === reg && <CheckCircle2 className="w-3.5 h-3.5 text-[#006282]" />}
                 </button>
               ))}
             </div>
@@ -442,7 +443,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
             <button
               type="button"
               onClick={() => toggleMenu('quick')}
-              className="h-9 px-3 rounded-lg bg-[#0369A1] hover:bg-[#0284C7] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-[#006282] hover:bg-[#004E68] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Ações rápidas"
             >
               <Plus className="w-4 h-4" />
@@ -464,7 +465,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <ClipboardList className="w-4 h-4 text-[#0369A1]" />
+                    <ClipboardList className="w-4 h-4 text-[#006282]" />
                     <span>Nova Ordem de Serviço</span>
                   </button>
                 )}
@@ -477,7 +478,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Users className="w-4 h-4 text-[#0369A1]" />
+                    <Users className="w-4 h-4 text-[#006282]" />
                     <span>Novo Cliente</span>
                   </button>
                 )}
@@ -518,7 +519,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
               <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl border border-[#E2E8F0] shadow-xl p-4 space-y-3 z-50">
                 <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
                   <span className="text-[13px] font-semibold text-[#0F172A] flex items-center gap-2">
-                    <Bot className="w-4 h-4 text-[#0369A1]" />
+                    <Bot className="w-4 h-4 text-[#006282]" />
                     Central de Mensagens
                   </span>
                   <span className="text-[11px] font-medium text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-md">
@@ -566,7 +567,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                 <span className="text-[13px] font-semibold text-[#0F172A]">
                   Notificações Operacionais
                 </span>
-                <span className="text-[11px] text-[#0369A1] font-medium">Tempo real</span>
+                <span className="text-[11px] text-[#006282] font-medium">Tempo real</span>
               </div>
 
               {overdueFilters.length > 0 ? (
@@ -603,7 +604,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                   className="w-full text-left p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg hover:bg-[#F1F5F9] transition-colors flex items-center justify-between text-[13px] cursor-pointer"
                 >
                   <span className="font-medium text-[#0F172A]">Ordens de Serviço abertas</span>
-                  <span className="font-semibold text-[#0369A1] da-tabular">{openOrdersCount}</span>
+                  <span className="font-semibold text-[#006282] da-tabular">{openOrdersCount}</span>
                 </button>
               )}
             </div>
@@ -666,9 +667,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                 {currentUser?.name?.split(' ').slice(0, 2).join(' ') || 'Doctor Água'}
               </div>
               <div className="text-[11px] text-[#64748B] leading-tight">
-                {currentUser?.role === 'ATENDENTE_VENDEDOR'
-                  ? 'Vendedor'
-                  : currentUser?.role?.replace('_', ' ') || 'Admin'}
+                {currentUser?.role ? (RBAC_ROLE_LABELS[currentUser.role]?.split(' (')[0] || currentUser.role) : 'Administrador'}
               </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#64748B] hidden sm:block" />
@@ -679,7 +678,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
               <div className="px-2 py-1.5 border-b border-[#E2E8F0]">
                 <div className="font-semibold text-[#0F172A]">{currentUser?.name}</div>
                 <div className="text-[12px] text-[#64748B] truncate">{currentUser?.email}</div>
-                <div className="text-[11px] text-[#0369A1] font-semibold mt-1.5 inline-flex items-center gap-1 bg-[#F0F9FF] px-2 py-0.5 rounded-md border border-[#BAE6FD]">
+                <div className="text-[11px] text-[#006282] font-semibold mt-1.5 inline-flex items-center gap-1 bg-[#E6F4F8] px-2 py-0.5 rounded-md border border-[#B3DCE8]">
                   <ShieldCheck className="w-3 h-3" />
                   <span>{currentUser?.role}</span>
                 </div>
@@ -696,7 +695,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-[#0F172A] flex items-center justify-between cursor-pointer"
                   >
                     <span className="font-medium">Usuários & Permissões</span>
-                    <ShieldCheck className="w-4 h-4 text-[#0369A1]" />
+                    <ShieldCheck className="w-4 h-4 text-[#006282]" />
                   </button>
                 )}
 
@@ -721,7 +720,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
                   className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-[#0F172A] flex items-center justify-between cursor-pointer"
                 >
                   <span>{technicianMode ? 'Sair do Modo Técnico' : 'Modo App Técnico'}</span>
-                  <Smartphone className="w-3.5 h-3.5 text-[#0369A1]" />
+                  <Smartphone className="w-3.5 h-3.5 text-[#006282]" />
                 </button>
               </div>
 

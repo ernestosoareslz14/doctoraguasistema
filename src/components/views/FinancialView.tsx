@@ -29,7 +29,10 @@ export const FinancialView: React.FC = () => {
     updateTransactionStatus, 
     customers, 
     showToast,
-    hasPermission 
+    hasPermission,
+    inventoryForecastSummary,
+    purchaseRequests,
+    setCurrentModule
   } = useApp();
 
   const [filterType, setFilterType] = useState<'TODOS' | 'RECEITA' | 'DESPESA' | 'PENDENTE' | 'PAGO'>('TODOS');
@@ -268,6 +271,32 @@ export const FinancialView: React.FC = () => {
             Locações, vendas e despesas
           </div>
         </div>
+      </div>
+
+      {/* Previsão de Custos de Reposição (Estoque Preditivo) */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#006282]">
+            Previsão de Custos — Aquisição de Materiais (Estimativa)
+          </div>
+          <div className="text-sm text-[#0F172A]">
+            Necessidade estimada de compra: <strong className="da-tabular">{inventoryForecastSummary.totalSuggestedReorderUnits} un</strong> · Custo estimado:{' '}
+            <strong className="da-tabular text-[#006282]">
+              R$ {inventoryForecastSummary.estimatedTotalPurchaseCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </strong>
+            {' '}({purchaseRequests.filter(r => r.status === 'AGUARDANDO_APROVACAO').length} solicitações aguardando aprovação)
+          </div>
+          <p className="text-[11px] text-[#64748B]">
+            Estimativa baseada no estoque preditivo; nenhuma saída financeira é gerada sem aprovação administrativa.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCurrentModule('estoque')}
+          className="px-3.5 py-2 rounded-lg bg-[#E6F4F8] hover:bg-[#B3DCE8]/50 text-[#006282] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+        >
+          Ver Estoque Preditivo →
+        </button>
       </div>
 
       {/* Tabela de Lançamentos com Filtros e Busca */}

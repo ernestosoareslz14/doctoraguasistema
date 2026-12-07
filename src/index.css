@@ -5,9 +5,9 @@
   --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 
-  /* Paleta Corporativa Doctor Água 360 */
-  --color-brand-deep: #0F172A;
-  --color-brand-ocean: #0369A1;
+  /* Paleta Corporativa Doctor Água */
+  --color-brand-deep: #003B4F;
+  --color-brand-ocean: #006282;
   --color-brand-turquoise: #06B6D4;
   --color-surface-bg: #F8FAFC;
   --color-surface-card: #FFFFFF;
@@ -17,8 +17,8 @@
 }
 
 :root {
-  --da-deep-blue: #0F172A;
-  --da-ocean-blue: #0369A1;
+  --da-deep-blue: #003B4F;
+  --da-ocean-blue: #006282;
   --da-turquoise: #06B6D4;
   --da-bg: #F8FAFC;
   --da-surface: #FFFFFF;
@@ -36,9 +36,9 @@
   --da-danger: #DC2626;
   --da-danger-bg: #FEF2F2;
   --da-danger-border: #FECACA;
-  --da-info: #0369A1;
-  --da-info-bg: #F0F9FF;
-  --da-info-border: #BAE6FD;
+  --da-info: #006282;
+  --da-info-bg: #E6F4F8;
+  --da-info-border: #B3DCE8;
 }
 
 @layer base {

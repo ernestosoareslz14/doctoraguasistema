@@ -66,17 +66,17 @@ export const LoginView: React.FC = () => {
   };
 
   const roleProfiles: { role: Role; label: string; name: string; email: string; desc: string; color: string }[] = [
-    { role: 'ADMIN', label: '1. Administrador', name: 'Dr. Ernesto Silva', email: 'admin@doctoragua.com.br', desc: 'Acesso irrestrito a todos os módulos, configurações e auditoria', color: 'from-blue-600 to-indigo-700' },
-    { role: 'GERENTE', label: '2. Gerente', name: 'Juliana Vasconcelos', email: 'gerente@doctoragua.com.br', desc: 'Gestão de operações, aprovações, relatórios e auditoria', color: 'from-cyan-600 to-blue-700' },
-    { role: 'ATENDENTE_VENDEDOR', label: '3. Atendente/Vendedor', name: 'Beatriz Almeida', email: 'atendente@doctoragua.com.br', desc: 'Clientes, CRM, Orçamentos, Vendas/PDV e abertura de OS', color: 'from-emerald-600 to-teal-700' },
-    { role: 'FINANCEIRO', label: '4. Financeiro', name: 'Rodrigo Medeiros', email: 'financeiro@doctoragua.com.br', desc: 'Contas a pagar/receber, conciliação, notas fiscais e DRE', color: 'from-amber-600 to-orange-700' },
-    { role: 'ESTOQUISTA', label: '5. Estoquista', name: 'Lucas Barbosa', email: 'estoque@doctoragua.com.br', desc: 'Entrada/saída, estoque matriz e conferência de vans/técnicos', color: 'from-purple-600 to-indigo-700' },
-    { role: 'TECNICO', label: '6. Técnico', name: 'Carlos Eduardo Mendes', email: 'tecnico@doctoragua.com.br', desc: 'Modo mobile restrito apenas aos próprios atendimentos e rotas', color: 'from-sky-600 to-cyan-700' },
-    { role: 'CLIENTE', label: '7. Cliente', name: 'Dra. Camila Ribeiro', email: 'cliente@doctoragua.com.br', desc: 'Portal do cliente: purificadores, trocas de refil e faturas', color: 'from-rose-600 to-pink-700' },
+    { role: 'ADMIN', label: 'Administrador (Acesso Total)', name: 'Ernesto Silva', email: 'admin@doctoragua.com.br', desc: 'Acesso irrestrito a todos os módulos, metas, configurações e auditoria', color: 'from-blue-600 to-indigo-700' },
+    { role: 'GERENTE', label: 'Gerente (Gestão e Aprovações)', name: 'Juliana Vasconcelos', email: 'gerente@doctoragua.com.br', desc: 'Gestão de operações, aprovações, relatórios e auditoria', color: 'from-cyan-600 to-blue-700' },
+    { role: 'ATENDENTE_VENDEDOR', label: 'Atendente/Vendedor (Clientes, Vendas e OS)', name: 'Beatriz Almeida', email: 'atendente@doctoragua.com.br', desc: 'Clientes, CRM, Orçamentos, Vendas/PDV e abertura de OS', color: 'from-emerald-600 to-teal-700' },
+    { role: 'FINANCEIRO', label: 'Financeiro (Contas e Faturamento)', name: 'Rodrigo Medeiros', email: 'financeiro@doctoragua.com.br', desc: 'Contas a pagar/receber, conciliação, notas fiscais e DRE', color: 'from-amber-600 to-orange-700' },
+    { role: 'ESTOQUISTA', label: 'Estoquista (Estoque Central e Técnico)', name: 'Lucas Barbosa', email: 'estoque@doctoragua.com.br', desc: 'Estoque central, estoque por técnico, transferências, devoluções e movimentações', color: 'from-purple-600 to-indigo-700' },
+    { role: 'TECNICO', label: 'Técnico (Ordens de Serviço e Manutenções)', name: 'Carlos Eduardo Mendes', email: 'tecnico@doctoragua.com.br', desc: 'Ordens de Serviço atribuídas, check-in e laudos técnicos em campo', color: 'from-sky-600 to-cyan-700' },
+    { role: 'CLIENTE', label: 'Cliente (Portal do Cliente)', name: 'Camila Ribeiro', email: 'cliente@doctoragua.com.br', desc: 'Portal do cliente: purificadores, trocas de refil e acompanhamento de OS', color: 'from-rose-600 to-pink-700' },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0F172A] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 selection:bg-[#06B6D4] selection:text-white">
+    <div className="min-h-screen bg-[#003B4F] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 selection:bg-[#006282] selection:text-white">
       <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         {/* Painel Esquerdo: Identidade e Seletor Rápido de Perfis (Demonstração) */}
@@ -255,7 +255,7 @@ export const LoginView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading || lockoutCountdown !== null}
-                className="w-full h-11 px-4 bg-[#0369A1] hover:bg-[#0284C7] text-white font-semibold text-sm rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-11 px-4 bg-[#006282] hover:bg-[#004E68] text-white font-semibold text-sm rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isLoading ? (
                   <>

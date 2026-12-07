@@ -44,7 +44,7 @@ import { WORK_ORDER_TYPE_LABELS, WORK_ORDER_STATUS_LABELS } from '../../utils/wo
 const createNumberedStopIcon = (num: number, status: string) => {
   const isCompleted = status === 'CONCLUIDA';
   const isEnRoute = status === 'EM_DESLOCAMENTO' || status === 'EM_ATENDIMENTO';
-  const bg = isCompleted ? '#10b981' : isEnRoute ? '#0284c7' : '#f59e0b';
+  const bg = isCompleted ? '#10b981' : isEnRoute ? '#004E68' : '#f59e0b';
 
   return L.divIcon({
     className: 'custom-stop-pin',
@@ -207,7 +207,7 @@ export const MapView: React.FC = () => {
           {hasPermission('ordens_servico', 'canCreate') && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>+ Novo Atendimento</span>
@@ -741,7 +741,7 @@ export const MapView: React.FC = () => {
                   {polylineCoordinates.length > 1 && (
                     <Polyline
                       positions={polylineCoordinates}
-                      pathOptions={{ color: '#0284c7', weight: 4, dashArray: '6, 8', opacity: 0.8 }}
+                      pathOptions={{ color: '#004E68', weight: 4, dashArray: '6, 8', opacity: 0.8 }}
                     />
                   )}
 
@@ -978,7 +978,7 @@ export const MapView: React.FC = () => {
                   setMotoToEdit(null);
                   setIsNewMotoModalOpen(true);
                 }}
-                className="px-3.5 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+ Nova Moto</span>

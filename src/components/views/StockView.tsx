@@ -17,17 +17,37 @@ import {
   Clock,
   User,
   History,
-  FileSpreadsheet
+  FileSpreadsheet,
+  ArrowRightLeft,
+  ClipboardCheck,
+  Store,
+  Truck,
+  BookmarkCheck,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { StockItem, Role } from '../../types';
 import { DeleteStockItemModal } from '../modals/DeleteStockItemModal';
 import { StockItemDetailModal } from '../modals/StockItemDetailModal';
 import { NewStockItemModal } from '../modals/NewStockItemModal';
+import { StockMovementModal, StockOperationMode } from '../modals/StockMovementModal';
+import { InventoryForecastPanel } from './InventoryForecastPanel';
+import {
+  ensureDefaultLocations,
+  getItemLocationSummary,
+} from '../../services/stockControlService';
 
 export const StockView: React.FC = () => {
   const { 
-    stock, 
+    stock,
+    stockLocations,
+    stockBalances,
+    stockMovements,
+    stockPolicy,
+    stockAlerts,
+    technicians,
+    toggleAllowNegativeStock,
     searchQuery, 
     showToast, 
     currentUser, 
@@ -36,16 +56,21 @@ export const StockView: React.FC = () => {
     restoreStockItem, 
     addStockItem,
     auditLogs,
-    quickLoginAs
+    quickLoginAs,
+    inventoryForecastSummary
   } = useApp();
 
   const [categoryFilter, setCategoryFilter] = useState<string>('TODAS');
-  const [activeTab, setActiveTab] = useState<'ATIVOS' | 'DESATIVADOS'>('ATIVOS');
+  const [activeTab, setActiveTab] = useState<'ATIVOS' | 'LOCAIS' | 'MOVIMENTACOES' | 'PREDITIVO' | 'DESATIVADOS'>('ATIVOS');
 
   // Modais
   const [itemToDelete, setItemToDelete] = useState<StockItem | null>(null);
   const [itemForDetail, setItemForDetail] = useState<StockItem | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState<boolean>(false);
+  const [movementModalOpen, setMovementModalOpen] = useState<boolean>(false);
+  const [movementMode, setMovementMode] = useState<StockOperationMode>('TRANSFERENCIA');
+  const [movementItemId, setMovementItemId] = useState<string | undefined>(undefined);
+  const [movementFromLocId, setMovementFromLocId] = useState<string | undefined>(undefined);
 
   // Verificação de permissão estrita RBAC para exclusão de produtos
   // Exclusivamente para ADMIN e ESTOQUISTA
@@ -55,12 +80,40 @@ export const StockView: React.FC = () => {
   const canCreateStock = (currentUser?.role === 'ADMIN' || currentUser?.role === 'ESTOQUISTA' || currentUser?.role === 'GERENTE') &&
     hasPermission('estoque', 'canCreate');
 
-  const categories = ['TODAS', 'REFIL', 'PURIFICADOR', 'CONEXAO_MANGUEIRA', 'PECA_REPOSICAO'];
+  const canOperateStock = (currentUser?.role === 'ADMIN' || currentUser?.role === 'ESTOQUISTA' || currentUser?.role === 'GERENTE') &&
+    (hasPermission('estoque', 'canEdit') || hasPermission('estoque', 'canCreate'));
+
+  const isAdminOrManager = currentUser?.role === 'ADMIN' || currentUser?.role === 'GERENTE';
+
+  const categories = ['TODAS', 'REFIL', 'PURIFICADOR', 'CONEXAO_MANGUEIRA', 'PECA_REPOSICAO', 'INSUMO'];
+  const locations = ensureDefaultLocations(stockLocations, technicians);
 
   // Contagem de itens ativos e desativados
   const activeItems = stock.filter(item => !item.isDeleted);
   const deactivatedItems = stock.filter(item => !!item.isDeleted);
-  const lowStockCount = activeItems.filter(s => s.currentStock <= s.minStockAlert).length;
+  const lowStockCount = stockAlerts.length;
+
+  const totalStoreUnits = activeItems.reduce((acc, item) => {
+    const summary = getItemLocationSummary(item.id, stockBalances, locations);
+    return acc + (stockBalances.some(b => b.stockItemId === item.id) ? summary.storeQty : item.currentStock);
+  }, 0);
+
+  const totalTechUnits = activeItems.reduce((acc, item) => {
+    const summary = getItemLocationSummary(item.id, stockBalances, locations);
+    return acc + summary.techniciansQty;
+  }, 0);
+
+  const totalReservedUnits = activeItems.reduce((acc, item) => {
+    const summary = getItemLocationSummary(item.id, stockBalances, locations);
+    return acc + summary.reservedQty;
+  }, 0);
+
+  const openMovementModal = (mode: StockOperationMode, itemId?: string, fromLocId?: string) => {
+    setMovementMode(mode);
+    setMovementItemId(itemId);
+    setMovementFromLocId(fromLocId);
+    setMovementModalOpen(true);
+  };
 
   // Filtragem de acordo com a aba ativa e categoria/pesquisa
   const itemsToDisplay = (activeTab === 'ATIVOS' || !canDeleteStock) ? activeItems : deactivatedItems;
@@ -107,15 +160,93 @@ export const StockView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canOperateStock && (
+            <>
+              <button
+                onClick={() => openMovementModal('TRANSFERENCIA')}
+                className="px-3.5 py-2 text-xs font-semibold text-[#006282] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              >
+                <ArrowRightLeft className="w-3.5 h-3.5" />
+                <span>Movimentar / Transferir</span>
+              </button>
+              <button
+                onClick={() => openMovementModal('AJUSTE')}
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>Inventário</span>
+              </button>
+            </>
+          )}
           {canCreateStock && (
             <button
               onClick={() => setIsNewModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004d66] rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Cadastrar Novo Item</span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* KPIs Multi-Local: Loja vs Técnicos vs Reservado */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase">Estoque da Loja</span>
+            <p className="text-2xl font-bold text-slate-900 da-tabular mt-0.5">{totalStoreUnits}</p>
+            <span className="text-[11px] text-slate-500">Depósito Matriz São Luís</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-cyan-50 text-[#006282] flex items-center justify-center">
+            <Store className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase">Com Técnicos</span>
+            <p className="text-2xl font-bold text-[#006282] da-tabular mt-0.5">{totalTechUnits}</p>
+            <span className="text-[11px] text-slate-500">{locations.filter(l => l.type === 'VEICULO_TECNICO').length} estoque(s) individuais</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+            <Truck className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase">Reservado p/ OS</span>
+            <p className="text-2xl font-bold text-amber-700 da-tabular mt-0.5">{totalReservedUnits}</p>
+            <span className="text-[11px] text-slate-500">Alocado em atendimentos</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+            <BookmarkCheck className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase">Alertas Mínimo</span>
+            <p className={`text-2xl font-bold da-tabular mt-0.5 ${lowStockCount > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+              {lowStockCount}
+            </p>
+            <button
+              type="button"
+              onClick={() => isAdminOrManager && toggleAllowNegativeStock(!stockPolicy.allowNegativeStock)}
+              className="text-[10px] font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 mt-0.5"
+              title="Regra administrativa para estoque negativo"
+            >
+              {stockPolicy.allowNegativeStock ? (
+                <><Unlock className="w-3 h-3 text-amber-600" /> Negativo: Permitido (Admin)</>
+              ) : (
+                <><Lock className="w-3 h-3 text-emerald-600" /> Negativo: Bloqueado</>
+              )}
+            </button>
+          </div>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lowStockCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+            <AlertTriangle className="w-5 h-5" />
+          </div>
         </div>
       </div>
 
@@ -217,27 +348,75 @@ export const StockView: React.FC = () => {
 
       {/* Abas e Filtros de Visualização */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        {/* Seletor de Ativos vs Desativados (Exclusivo para ADMIN e ESTOQUISTA) */}
-        <div className="flex items-center gap-2">
-          {canDeleteStock ? (
-            <div className="flex items-center p-1 bg-slate-200/80 rounded-xl">
-              <button
-                onClick={() => setActiveTab('ATIVOS')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 ${
-                  activeTab === 'ATIVOS'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <span>Itens Ativos</span>
-                <span className="px-1.5 py-0.2 bg-slate-100 rounded text-[10px] da-tabular text-slate-700">
-                  {activeItems.length}
-                </span>
-              </button>
+        {/* Seletor de Abas de Estoque */}
+        <div className="flex items-center gap-2 overflow-x-auto max-w-full">
+          <div className="flex items-center p-1 bg-slate-200/80 rounded-xl">
+            <button
+              onClick={() => setActiveTab('ATIVOS')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'ATIVOS'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span>Catálogo & Saldos</span>
+              <span className="px-1.5 py-0.2 bg-slate-100 rounded text-[10px] da-tabular text-slate-700">
+                {activeItems.length}
+              </span>
+            </button>
 
+            <button
+              onClick={() => setActiveTab('LOCAIS')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'LOCAIS'
+                  ? 'bg-white text-[#006282] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Truck className="w-3.5 h-3.5" />
+              <span>Loja & Técnicos</span>
+              <span className="px-1.5 py-0.2 bg-slate-100 rounded text-[10px] da-tabular text-slate-700">
+                {locations.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('MOVIMENTACOES')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'MOVIMENTACOES'
+                  ? 'bg-white text-[#006282] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>Movimentações</span>
+              <span className="px-1.5 py-0.2 bg-slate-100 rounded text-[10px] da-tabular text-slate-700">
+                {stockMovements.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('PREDITIVO')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'PREDITIVO'
+                  ? 'bg-[#006282] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span>Estoque Preditivo</span>
+              {inventoryForecastSummary.criticalRiskCount > 0 && (
+                <span className={`px-1.5 py-0.2 rounded text-[10px] da-tabular ${
+                  activeTab === 'PREDITIVO' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-800'
+                }`}>
+                  {inventoryForecastSummary.criticalRiskCount}
+                </span>
+              )}
+            </button>
+
+            {canDeleteStock && (
               <button
                 onClick={() => setActiveTab('DESATIVADOS')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
                   activeTab === 'DESATIVADOS'
                     ? 'bg-rose-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -245,7 +424,7 @@ export const StockView: React.FC = () => {
                 title="Itens com exclusão lógica (soft delete) - Visível apenas para Administrador e Estoquista"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Desativados / Lixeira</span>
+                <span>Lixeira</span>
                 {deactivatedItems.length > 0 && (
                   <span className={`px-1.5 py-0.2 rounded text-[10px] da-tabular ${
                     activeTab === 'DESATIVADOS' ? 'bg-rose-700 text-white' : 'bg-rose-100 text-rose-800'
@@ -254,16 +433,12 @@ export const StockView: React.FC = () => {
                   </span>
                 )}
               </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
-              <Package className="w-3.5 h-3.5 text-cyan-600" />
-              <span>Itens Ativos em Catálogo ({activeItems.length})</span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Filtro por Categoria */}
+        {(activeTab === 'ATIVOS' || activeTab === 'DESATIVADOS') && (
         <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl overflow-x-auto max-w-full">
           {categories.map(cat => (
             <button
@@ -275,16 +450,161 @@ export const StockView: React.FC = () => {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {cat === 'TODAS' && 'Todas as Categorias'}
+              {cat === 'TODAS' && 'Todas'}
               {cat === 'REFIL' && 'Refis & Filtros'}
-              {cat === 'PURIFICADOR' && 'Purificadores Novos'}
-              {cat === 'CONEXAO_MANGUEIRA' && 'Mangueiras & Conexões'}
-              {cat === 'PECA_REPOSICAO' && 'Peças & Válvulas'}
+              {cat === 'PURIFICADOR' && 'Purificadores'}
+              {cat === 'CONEXAO_MANGUEIRA' && 'Conexões'}
+              {cat === 'PECA_REPOSICAO' && 'Peças'}
+              {cat === 'INSUMO' && 'Insumos'}
             </button>
           ))}
         </div>
+        )}
       </div>
 
+      {activeTab === 'PREDITIVO' ? (
+        <InventoryForecastPanel />
+      ) : activeTab === 'LOCAIS' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {locations.map(loc => {
+            const locBalances = stockBalances.filter(b => b.stockLocationId === loc.id && b.quantity !== 0);
+            const totalUnits = locBalances.reduce((acc, b) => acc + b.quantity, 0);
+            return (
+              <div key={loc.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                      loc.type === 'VEICULO_TECNICO' ? 'bg-sky-50 text-sky-700' : 'bg-cyan-50 text-[#006282]'
+                    }`}>
+                      {loc.type === 'VEICULO_TECNICO' ? <Truck className="w-4 h-4" /> : <Store className="w-4 h-4" />}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-slate-900">{loc.name}</div>
+                      <div className="text-[11px] text-slate-500 da-tabular">
+                        {loc.code} · {loc.type === 'VEICULO_TECNICO' ? 'Estoque Individual do Técnico' : 'Estoque Central / Loja'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-lg font-bold text-slate-900 da-tabular">{totalUnits}</span>
+                    <div className="text-[10px] text-slate-500">un. alocadas</div>
+                  </div>
+                </div>
+
+                {locBalances.length === 0 ? (
+                  <p className="text-xs text-slate-400 py-3 border-t border-slate-100">
+                    Nenhum item com saldo neste local. Use "Movimentar / Transferir" para abastecer.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100 border-t border-slate-100 text-xs">
+                    {locBalances.map(bal => {
+                      const item = stock.find(s => s.id === bal.stockItemId);
+                      return (
+                        <div key={bal.id} className="py-2 flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-semibold text-slate-800">{item?.name || bal.stockItemId}</div>
+                            <div className="text-[10px] text-slate-500 da-tabular">{item?.sku}</div>
+                          </div>
+                          <div className="flex items-center gap-3 da-tabular">
+                            <span className="font-bold text-slate-900">{bal.quantity} un.</span>
+                            {bal.reservedQty > 0 && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">
+                                {bal.reservedQty} res.
+                              </span>
+                            )}
+                            {canOperateStock && (
+                              <button
+                                onClick={() => openMovementModal('TRANSFERENCIA', bal.stockItemId, loc.id)}
+                                className="text-[11px] font-semibold text-[#006282] hover:underline"
+                              >
+                                Transferir
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : activeTab === 'MOVIMENTACOES' ? (
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Histórico Rastreável de Movimentações</h3>
+              <p className="text-xs text-slate-500">Entradas, saídas, transferências loja ↔ técnicos, reservas, baixas de OS e ajustes.</p>
+            </div>
+            {canOperateStock && (
+              <button
+                onClick={() => openMovementModal('TRANSFERENCIA')}
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-[#006282] rounded-lg hover:bg-[#004d66]"
+              >
+                Nova Movimentação
+              </button>
+            )}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+                  <th className="py-3 px-4">Data / Hora</th>
+                  <th className="py-3 px-4">Tipo</th>
+                  <th className="py-3 px-4">Produto</th>
+                  <th className="py-3 px-4">Origem → Destino</th>
+                  <th className="py-3 px-4 text-center">Qtd</th>
+                  <th className="py-3 px-4">Doc / OS & Justificativa</th>
+                  <th className="py-3 px-4">Responsável</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {stockMovements.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-slate-400">
+                      Nenhuma movimentação registrada ainda.
+                    </td>
+                  </tr>
+                ) : (
+                  stockMovements.map(mv => (
+                    <tr key={mv.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 da-tabular text-[11px] text-slate-600 whitespace-nowrap">
+                        {new Date(mv.createdAt).toLocaleString('pt-BR')}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800 whitespace-nowrap">
+                          {mv.type}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-slate-900">{mv.stockItemName || mv.stockItemId}</div>
+                        {mv.stockItemSku && <div className="text-[10px] text-slate-500 da-tabular">{mv.stockItemSku}</div>}
+                      </td>
+                      <td className="py-3 px-4 text-[11px] text-slate-600">
+                        {mv.fromLocationName || 'Externo'} → {mv.toLocationName || 'Consumo/Saída'}
+                      </td>
+                      <td className="py-3 px-4 text-center font-bold da-tabular text-slate-900">
+                        {mv.quantity}
+                      </td>
+                      <td className="py-3 px-4 text-[11px] text-slate-600 max-w-xs">
+                        {mv.documentRef && (
+                          <span className="font-semibold text-[#006282] mr-1.5 da-tabular">[{mv.documentRef}]</span>
+                        )}
+                        <span>{mv.reason}</span>
+                      </td>
+                      <td className="py-3 px-4 text-[11px] text-slate-700 font-medium">
+                        {mv.performedByUserName}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* Tabela de Produtos */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
@@ -294,7 +614,8 @@ export const StockView: React.FC = () => {
                 <th className="py-3.5 px-4">SKU / Produto</th>
                 <th className="py-3.5 px-4">Modelos Compatíveis</th>
                 <th className="py-3.5 px-4">Localização Matriz</th>
-                <th className="py-3.5 px-4 text-center">Saldo Atual</th>
+                <th className="py-3.5 px-4 text-center">Loja / Técnicos</th>
+                <th className="py-3.5 px-4 text-center">Saldo Total</th>
                 <th className="py-3.5 px-4 text-center">Estoque Mínimo</th>
                 <th className="py-3.5 px-4 text-right">Preço de Venda</th>
                 <th className="py-3.5 px-4 text-center">Status</th>
@@ -304,7 +625,7 @@ export const StockView: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={9} className="py-12 text-center text-slate-400">
                     <Package className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                     <p className="font-semibold text-slate-600">Nenhum produto encontrado</p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
@@ -317,6 +638,10 @@ export const StockView: React.FC = () => {
               ) : (
                 filtered.map(item => {
                   const isLow = item.currentStock <= item.minStockAlert;
+                  const locSummary = getItemLocationSummary(item.id, stockBalances, locations);
+                  const hasLocationData = stockBalances.some(b => b.stockItemId === item.id);
+                  const storeQty = hasLocationData ? locSummary.storeQty : item.currentStock;
+                  const techQty = locSummary.techniciansQty;
                   return (
                     <tr 
                       key={item.id} 
@@ -354,7 +679,19 @@ export const StockView: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Saldo Atual */}
+                      {/* Loja / Técnicos */}
+                      <td className="py-3.5 px-4 text-center da-tabular text-[11px]">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <span className="px-1.5 py-0.5 rounded bg-cyan-50 text-[#006282] font-semibold" title="Estoque na Loja">
+                            L: {storeQty}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold" title="Estoque com Técnicos">
+                            T: {techQty}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Saldo Total */}
                       <td className="py-3.5 px-4 text-center da-tabular font-bold text-sm">
                         <span className={isLow && !item.isDeleted ? 'text-rose-600' : 'text-slate-900'}>
                           {item.currentStock}
@@ -394,6 +731,17 @@ export const StockView: React.FC = () => {
                       {/* AÇÕES: Botão Excluir Item Oculto para Perfis Não Autorizados */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {/* Botão Transferir / Movimentar rápido */}
+                          {canOperateStock && !item.isDeleted && (
+                            <button
+                              onClick={() => openMovementModal('TRANSFERENCIA', item.id)}
+                              className="p-1.5 text-[#006282] hover:bg-cyan-50 rounded-lg transition-colors"
+                              title="Transferir / Movimentar item"
+                            >
+                              <ArrowRightLeft className="w-4 h-4" />
+                            </button>
+                          )}
+
                           {/* Botão Ver Detalhes (visível para todos) */}
                           <button
                             onClick={() => setItemForDetail(item)}
@@ -438,6 +786,8 @@ export const StockView: React.FC = () => {
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* Painel de Auditoria Recente de Estoque */}
       {stockAuditLogs.length > 0 && (
@@ -505,6 +855,14 @@ export const StockView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         onAddStockItem={(newItem) => addStockItem(newItem)}
+      />
+
+      <StockMovementModal
+        isOpen={movementModalOpen}
+        onClose={() => setMovementModalOpen(false)}
+        initialMode={movementMode}
+        initialStockItemId={movementItemId}
+        initialFromLocationId={movementFromLocId}
       />
     </div>
   );

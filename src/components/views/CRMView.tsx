@@ -42,7 +42,9 @@ export const CRMView: React.FC = () => {
     crmOpportunities, 
     addCRMOpportunity, 
     updateCRMOpportunityStage, 
-    deleteCRMOpportunity, 
+    deleteCRMOpportunity,
+    predictiveRecommendations,
+    setCurrentModule, 
     showToast,
     hasPermission 
   } = useApp();
@@ -268,6 +270,81 @@ export const CRMView: React.FC = () => {
         />
       </div>
 
+      {/* Sugestões Preditivas de Pós-Venda & Renovação */}
+      {predictiveRecommendations.filter(r => r.priority === 'CRITICA' || r.priority === 'ALTA' || r.priority === 'MEDIA').length > 0 && (
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#0F172A]">
+                Contatos Sugeridos pela Manutenção Preditiva
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Clientes com troca de refil vencida ou próxima do ciclo recomendado — converta em atendimento ou renovação.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCurrentModule('trocas_filtros')}
+              className="text-xs font-semibold text-[#006282] hover:underline self-start sm:self-auto cursor-pointer"
+            >
+              Abrir Central Preditiva →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {predictiveRecommendations
+              .filter(r => r.priority === 'CRITICA' || r.priority === 'ALTA' || r.priority === 'MEDIA')
+              .slice(0, 3)
+              .map(rec => (
+                <div
+                  key={rec.purifierId}
+                  className="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#0F172A] truncate">
+                        {rec.customerName}
+                      </span>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                        rec.priority === 'CRITICA'
+                          ? 'bg-[#FEF2F2] text-[#DC2626]'
+                          : rec.priority === 'ALTA'
+                          ? 'bg-[#FFFBEB] text-[#D97706]'
+                          : 'bg-[#E6F4F8] text-[#006282]'
+                      }`}>
+                        {rec.priority}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#64748B] mt-0.5">
+                      {rec.purifierBrand} {rec.purifierModel} · {rec.customerDistrict}
+                    </div>
+                    <div className="text-[11px] text-[#0F172A] mt-1">
+                      {rec.suggestedContactWindow}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addCRMOpportunity({
+                        customerName: rec.customerName,
+                        phone: rec.customerPhone,
+                        district: rec.customerDistrict,
+                        expectedValue: 180,
+                        stage: 'PROPOSTA',
+                        source: 'Manutenção Preditiva',
+                        purifierModel: `${rec.purifierBrand} ${rec.purifierModel}`,
+                        notes: rec.suggestedActionSummary,
+                      })
+                    }
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#006282] hover:bg-[#004E68] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    + Enviar para o Funil
+                  </button>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
       {/* 4. Kanban Pipeline com 5 Estágios */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 items-start overflow-x-auto pb-4">
         {STAGES.map((stage, colIndex) => {
@@ -411,7 +488,7 @@ export const CRMView: React.FC = () => {
                   required
                   value={formData.customerName}
                   onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                  placeholder="Ex: Clínica São Marcos ou Dra. Ana"
+                  placeholder="Ex: Condomínio Atlântico ou Ana Paula"
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
                 />
               </div>

@@ -46,6 +46,10 @@ export const DashboardView: React.FC = () => {
     sales,
     quotes,
     crmOpportunities,
+    predictiveSummary,
+    predictiveRecommendations,
+    inventoryForecastSummary,
+    purchaseRequests,
     currentUser,
     hasPermission,
     setCurrentModule,
@@ -66,6 +70,7 @@ export const DashboardView: React.FC = () => {
   const canViewSales = hasPermission('vendas', 'canView');
   const canViewCRM = hasPermission('crm', 'canView');
   const canViewTechs = hasPermission('tecnicos', 'canView');
+  const canViewStock = hasPermission('estoque', 'canView');
 
   // Filtro auxiliar por período com base nas datas reais dos registros
   const isWithinPeriod = (dateStr?: string) => {
@@ -156,7 +161,7 @@ export const DashboardView: React.FC = () => {
     { name: 'Vencidos', total: vencidos.length, color: '#DC2626' },
     { name: 'Até 7 dias', total: alerta7.length, color: '#D97706' },
     { name: 'Até 15 dias', total: alerta15.length, color: '#06B6D4' },
-    { name: 'Até 30 dias', total: alerta30.length, color: '#0369A1' },
+    { name: 'Até 30 dias', total: alerta30.length, color: '#006282' },
     { name: 'Em dia', total: emDia.length, color: '#059669' },
   ];
 
@@ -210,7 +215,7 @@ export const DashboardView: React.FC = () => {
       {/* Cabeçalho Executivo */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0369A1]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
             Central de Inteligência Operacional & Comercial
           </div>
           <h1 className="da-title-main">
@@ -238,7 +243,7 @@ export const DashboardView: React.FC = () => {
               <Button
                 variant="secondary"
                 size="sm"
-                icon={<Droplets className="w-4 h-4 text-[#0369A1]" />}
+                icon={<Droplets className="w-4 h-4 text-[#006282]" />}
                 onClick={() => {
                   setEquipmentToEdit(null);
                   setIsNewEquipmentModalOpen(true);
@@ -370,8 +375,101 @@ export const DashboardView: React.FC = () => {
               onClick={() => setCurrentModule('tecnicos')}
             />
           )}
+
+          {canViewStock && (
+            <KpiCard
+              label="Risco de Estoque (Crítico)"
+              value={inventoryForecastSummary.criticalRiskCount}
+              hint={`${inventoryForecastSummary.totalSuggestedReorderUnits} un sugeridas · ${purchaseRequests.filter((r) => r.status === 'AGUARDANDO_APROVACAO').length} aguardando aprovação`}
+              icon={<AlertTriangle className="w-4 h-4" />}
+              tone={inventoryForecastSummary.criticalRiskCount > 0 ? 'warning' : 'success'}
+              onClick={() => setCurrentModule('estoque')}
+            />
+          )}
         </div>
       )}
+
+      {/* Bloco de Manutenção Preditiva Inteligente */}
+      <Card className="space-y-4">
+        <CardHeader
+          title="Manutenção Preditiva Inteligente"
+          subtitle="Previsões baseadas na periodicidade recomendada pelos fabricantes e histórico de trocas (sujeitas à revisão humana)"
+          icon={<RotateCw className="w-4 h-4" />}
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCurrentModule('trocas_filtros')}
+            >
+              Revisar Recomendações
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          }
+        />
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA]">
+            <div className="text-[12px] font-semibold text-[#DC2626]">Prioridade Crítica</div>
+            <div className="text-2xl font-bold text-[#991B1B] da-tabular mt-1">
+              {predictiveSummary.criticalCount}
+            </div>
+            <div className="text-[12px] text-[#B91C1C] mt-0.5">Contato imediato</div>
+          </div>
+          <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+            <div className="text-[12px] font-semibold text-[#D97706]">Prioridade Alta</div>
+            <div className="text-2xl font-bold text-[#B45309] da-tabular mt-1">
+              {predictiveSummary.highCount}
+            </div>
+            <div className="text-[12px] text-[#B45309] mt-0.5">Vencidos ou até 7 dias</div>
+          </div>
+          <div className="p-3.5 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8]">
+            <div className="text-[12px] font-semibold text-[#006282]">Atrasos Recorrentes</div>
+            <div className="text-2xl font-bold text-[#003B4F] da-tabular mt-1">
+              {predictiveSummary.frequentDelayersCount}
+            </div>
+            <div className="text-[12px] text-[#006282] mt-0.5">Clientes que atrasam ciclos</div>
+          </div>
+          <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="text-[12px] font-semibold text-[#64748B]">OS Preventivas Ativas</div>
+            <div className="text-2xl font-bold text-[#0F172A] da-tabular mt-1">
+              {predictiveSummary.withOpenWorkOrderCount}
+            </div>
+            <div className="text-[12px] text-[#64748B] mt-0.5">
+              {predictiveSummary.pendingReviewCount} aguardando revisão
+            </div>
+          </div>
+        </div>
+
+        {predictiveRecommendations.filter((r) => r.priority === 'CRITICA' || r.priority === 'ALTA').length > 0 && (
+          <div className="divide-y divide-[#E2E8F0] pt-1">
+            {predictiveRecommendations
+              .filter((r) => r.priority === 'CRITICA' || r.priority === 'ALTA')
+              .slice(0, 3)
+              .map((rec) => (
+                <div
+                  key={rec.purifierId}
+                  onClick={() => setCurrentModule('trocas_filtros')}
+                  className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-[#F8FAFC] px-2 -mx-2 rounded-lg transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0F172A] truncate">
+                      {rec.customerName} — {rec.purifierBrand} {rec.purifierModel}
+                    </div>
+                    <div className="text-[12px] text-[#64748B] truncate">
+                      {rec.suggestedActionSummary}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {rec.isFrequentDelayer && <Badge variant="warning">Atraso Recorrente</Badge>}
+                    <Badge variant={rec.priority === 'CRITICA' ? 'danger' : 'warning'} dot>
+                      {rec.priority}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+          </div>
+        )}
+      </Card>
 
       {/* Gráficos e Saúde Preventiva */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -444,7 +542,7 @@ export const DashboardView: React.FC = () => {
             </div>
             <div className="p-3 rounded-lg bg-[#ECFEFF] border border-[#A5F3FC]">
               <div className="text-[11px] font-semibold uppercase text-[#0E7490]">15 a 30 dias</div>
-              <div className="text-xl font-bold text-[#0369A1] da-tabular mt-0.5">
+              <div className="text-xl font-bold text-[#006282] da-tabular mt-0.5">
                 {alerta15.length + alerta30.length}
               </div>
             </div>
@@ -476,7 +574,7 @@ export const DashboardView: React.FC = () => {
                   className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]/80 text-[13px]"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <MapPin className="w-3.5 h-3.5 text-[#0369A1] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#006282] shrink-0" />
                     <span className="font-semibold text-[#0F172A] truncate">{d.district}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 da-tabular">
@@ -506,7 +604,7 @@ export const DashboardView: React.FC = () => {
                     </div>
                     <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#0369A1] rounded-full"
+                        className="h-full bg-[#006282] rounded-full"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
@@ -551,7 +649,7 @@ export const DashboardView: React.FC = () => {
                   className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors"
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#0369A1] border border-[#BAE6FD] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] border border-[#B3DCE8] flex items-center justify-center shrink-0">
                       {order.priority === 'URGENTE' ? (
                         <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
                       ) : (

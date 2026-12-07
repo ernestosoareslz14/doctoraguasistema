@@ -23,10 +23,13 @@ import {
   Sliders,
   Check,
   X,
-  Database
+  Database,
+  Target
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { User, Role, ModulePermission } from '../../types';
+import { CommercialGoalsAdminPanel } from './CommercialGoalsAdminPanel';
+import { RBAC_ROLE_LABELS, RBAC_ROLE_OPTIONS } from '../../data/rbacDefaults';
 
 export const AdministrationView: React.FC = () => {
   const { 
@@ -47,7 +50,7 @@ export const AdministrationView: React.FC = () => {
     showToast
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'usuarios' | 'permissoes' | 'auditoria' | 'seguranca'>('usuarios');
+  const [activeTab, setActiveTab] = useState<'usuarios' | 'permissoes' | 'metas' | 'auditoria' | 'seguranca'>('usuarios');
   
   // Filtros de Usuários
   const [searchTerm, setSearchTerm] = useState('');
@@ -136,17 +139,7 @@ export const AdministrationView: React.FC = () => {
     { id: 'administracao', label: 'Administração & Segurança', desc: 'Controle de usuários, permissões e auditoria' },
   ];
 
-  const roleLabels: Record<Role, string> = {
-    ADMIN: 'Administrador (Total)',
-    GERENTE: 'Gerente Operacional',
-    ATENDENTE_VENDEDOR: 'Atendente / Vendedor',
-    FINANCEIRO: 'Financeiro / ERP',
-    ESTOQUISTA: 'Estoquista / Almoxarifado',
-    TECNICO: 'Técnico de Campo',
-    CLIENTE: 'Cliente (Portal)',
-    GESTOR: 'Gerente Operacional',
-    ATENDENTE: 'Atendente / Vendedor',
-  };
+  const roleLabels: Record<Role, string> = RBAC_ROLE_LABELS;
 
   const roleColors: Record<Role, string> = {
     ADMIN: 'bg-indigo-50 text-indigo-700 border-indigo-200',
@@ -165,7 +158,7 @@ export const AdministrationView: React.FC = () => {
       {/* Cabeçalho da Visão */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0369A1]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
             Segurança, Acessos & Auditoria
           </div>
           <h1 className="da-title-main">
@@ -183,14 +176,14 @@ export const AdministrationView: React.FC = () => {
               onClick={() => setCurrentModule('antigravity_export')}
               className="h-9 px-3.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] font-semibold text-[13px] rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
             >
-              <Database className="w-4 h-4 text-[#0369A1]" />
+              <Database className="w-4 h-4 text-[#006282]" />
               <span>Infraestrutura & DB</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setIsAddUserModalOpen(true)}
-            className="h-9 px-4 bg-[#0369A1] hover:bg-[#0284C7] text-white font-semibold text-sm rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
+            className="h-9 px-4 bg-[#006282] hover:bg-[#004E68] text-white font-semibold text-sm rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Usuário</span>
@@ -222,6 +215,18 @@ export const AdministrationView: React.FC = () => {
         >
           <ShieldCheck className="w-4 h-4" />
           <span>Matriz de Perfis e Permissões</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('metas')}
+          className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
+            activeTab === 'metas'
+              ? 'border-[#006282] text-[#006282]'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Target className="w-4 h-4" />
+          <span>Metas Comerciais</span>
         </button>
 
         <button
@@ -293,13 +298,11 @@ export const AdministrationView: React.FC = () => {
                 className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Todos os Perfis</option>
-                <option value="ADMIN">Administrador</option>
-                <option value="GERENTE">Gerente</option>
-                <option value="ATENDENTE_VENDEDOR">Atendente/Vendedor</option>
-                <option value="FINANCEIRO">Financeiro</option>
-                <option value="ESTOQUISTA">Estoquista</option>
-                <option value="TECNICO">Técnico</option>
-                <option value="CLIENTE">Cliente</option>
+                {RBAC_ROLE_OPTIONS.map((opt) => (
+                  <option key={opt.role} value={opt.role}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
 
               {/* Filtro Status */}
@@ -469,13 +472,11 @@ export const AdministrationView: React.FC = () => {
                   onChange={(e) => setSelectedRoleForMatrix(e.target.value as Role)}
                   className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
                 >
-                  <option value="ADMIN">1. Administrador</option>
-                  <option value="GERENTE">2. Gerente</option>
-                  <option value="ATENDENTE_VENDEDOR">3. Atendente/Vendedor</option>
-                  <option value="FINANCEIRO">4. Financeiro</option>
-                  <option value="ESTOQUISTA">5. Estoquista</option>
-                  <option value="TECNICO">6. Técnico</option>
-                  <option value="CLIENTE">7. Cliente</option>
+                  {RBAC_ROLE_OPTIONS.map((opt) => (
+                    <option key={opt.role} value={opt.role}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -759,6 +760,9 @@ export const AdministrationView: React.FC = () => {
         </div>
       )}
 
+      {/* ABA: METAS COMERCIAIS */}
+      {activeTab === 'metas' && <CommercialGoalsAdminPanel />}
+
       {/* MODAL: NOVO USUÁRIO */}
       {isAddUserModalOpen && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
@@ -816,13 +820,11 @@ export const AdministrationView: React.FC = () => {
                   onChange={(e) => setNewUserRole(e.target.value as Role)}
                   className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-medium"
                 >
-                  <option value="ADMIN">1. Administrador (Acesso total)</option>
-                  <option value="GERENTE">2. Gerente (Gestão & Aprovações)</option>
-                  <option value="ATENDENTE_VENDEDOR">3. Atendente/Vendedor (Clientes & OS)</option>
-                  <option value="FINANCEIRO">4. Financeiro (Contas & Faturamento)</option>
-                  <option value="ESTOQUISTA">5. Estoquista (Matriz & Vans)</option>
-                  <option value="TECNICO">6. Técnico (Mobile restrito)</option>
-                  <option value="CLIENTE">7. Cliente (Portal do Cliente)</option>
+                  {RBAC_ROLE_OPTIONS.map((opt) => (
+                    <option key={opt.role} value={opt.role}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -900,13 +902,11 @@ export const AdministrationView: React.FC = () => {
                   onChange={(e) => setUserToEdit({ ...userToEdit, role: e.target.value as Role })}
                   className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-medium"
                 >
-                  <option value="ADMIN">1. Administrador</option>
-                  <option value="GERENTE">2. Gerente</option>
-                  <option value="ATENDENTE_VENDEDOR">3. Atendente/Vendedor</option>
-                  <option value="FINANCEIRO">4. Financeiro</option>
-                  <option value="ESTOQUISTA">5. Estoquista</option>
-                  <option value="TECNICO">6. Técnico</option>
-                  <option value="CLIENTE">7. Cliente</option>
+                  {RBAC_ROLE_OPTIONS.map((opt) => (
+                    <option key={opt.role} value={opt.role}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
