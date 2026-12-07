@@ -1,6 +1,6 @@
 node_modules/
 build/
-dist/
+# dist/ é versionada (build de produção usado no servidor)
 coverage/
 .DS_Store
 *.log
