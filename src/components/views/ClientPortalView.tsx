@@ -100,7 +100,7 @@ export const ClientPortalView: React.FC = () => {
 
         <div className="relative z-10 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/30 text-cyan-300 font-mono text-[10px] font-bold border border-cyan-400/40 uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/30 text-cyan-300 da-tabular text-[10px] font-bold border border-cyan-400/40 uppercase tracking-wider">
               Área Exclusiva do Cliente
             </span>
             <span className="text-[11px] text-slate-300">São Luís – MA</span>
@@ -148,10 +148,10 @@ export const ClientPortalView: React.FC = () => {
               const isExpired = p.filterStatus === 'VENCIDO';
 
               return (
-                <div key={p.id} className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4 hover:border-cyan-400/50 transition-all">
+                <div key={p.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 hover:border-cyan-400/50 transition-all">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-[10px] font-bold text-cyan-700 uppercase tracking-wider font-mono">
+                      <div className="text-[10px] font-bold text-cyan-700 uppercase tracking-wider da-tabular">
                         {p.brand} · {p.voltage}
                       </div>
                       <h3 className="text-base font-bold text-slate-900">{p.model}</h3>
@@ -179,7 +179,7 @@ export const ClientPortalView: React.FC = () => {
                     </div>
                     <div className="flex justify-between items-center text-slate-600">
                       <span>Próxima Troca Programada:</span>
-                      <span className="font-bold text-cyan-800 font-mono">{p.nextReplacementDate}</span>
+                      <span className="font-bold text-cyan-800 da-tabular">{p.nextReplacementDate}</span>
                     </div>
                     <div className="flex justify-between items-center text-slate-600">
                       <span>Ciclo Preventivo de Troca:</span>
@@ -188,7 +188,7 @@ export const ClientPortalView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-400 font-mono">Nº Série: {p.serialNumber}</span>
+                    <span className="text-[11px] text-slate-400 da-tabular">Nº Série: {p.serialNumber}</span>
                     <button
                       onClick={() => {
                         setSelectedPurifierId(p.id);
@@ -205,7 +205,7 @@ export const ClientPortalView: React.FC = () => {
               );
             })
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 text-center space-y-2 col-span-2">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 text-center space-y-2 col-span-2">
               <Droplets className="w-8 h-8 text-cyan-600 mx-auto" />
               <div className="text-sm font-bold text-slate-900">Purificador Soft Star 220V</div>
               <p className="text-xs text-slate-500">
@@ -217,7 +217,7 @@ export const ClientPortalView: React.FC = () => {
       </div>
 
       {/* Histórico de Atendimentos & Laudos de Qualidade da Água */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <Wrench className="w-4 h-4 text-cyan-600" />
           <span>Histórico de Visitas e Laudos de Água (TDS ppm)</span>
@@ -229,7 +229,7 @@ export const ClientPortalView: React.FC = () => {
               <div key={order.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-cyan-800">{order.code}</span>
+                    <span className="da-tabular font-bold text-cyan-800">{order.code}</span>
                     <span className="text-slate-400">·</span>
                     <span className="font-semibold text-slate-900">{order.type.replace('_', ' ')}</span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -245,7 +245,7 @@ export const ClientPortalView: React.FC = () => {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="text-xs font-bold text-slate-900 font-mono">
+                  <div className="text-xs font-bold text-slate-900 da-tabular">
                     R$ {order.totalAmount.toFixed(2).replace('.', ',')}
                   </div>
                   <button
@@ -267,13 +267,13 @@ export const ClientPortalView: React.FC = () => {
       </div>
 
       {/* Faturas e Boletos Disponíveis */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <FileText className="w-4 h-4 text-cyan-600" />
           <span>Faturas & Boletos Disponíveis</span>
         </h2>
 
-        <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 bg-slate-50 rounded-xl border border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 text-xs">
             <div className="font-bold text-slate-900 flex items-center gap-2">
               <span>Fatura Mensalidade Purificador Soft Star (Novembro/2026)</span>

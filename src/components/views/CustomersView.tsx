@@ -103,13 +103,13 @@ export const CustomersView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
             <Users className="w-4 h-4 text-cyan-600" />
             Central de Clientes & Purificadores Instalados · São Luís–MA
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Clientes, Contratos & Parque Instalado
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -134,7 +134,7 @@ export const CustomersView: React.FC = () => {
           {canCreateCustomer && (
             <button
               onClick={() => setIsNewCustomerModalOpen(true)}
-              className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl shadow-md shadow-cyan-600/20 transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>+ Cadastrar Cliente</span>
@@ -144,7 +144,7 @@ export const CustomersView: React.FC = () => {
       </div>
 
       {/* Barra de Filtros e Busca Multi-Parâmetro */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="md:col-span-2 relative">
@@ -206,7 +206,7 @@ export const CustomersView: React.FC = () => {
           return (
             <div 
               key={cust.id} 
-              className="bg-white rounded-2xl border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4 group"
+              className="bg-white rounded-xl border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4 group"
             >
               <div className="space-y-3">
                 {/* Header do Card */}
@@ -228,7 +228,7 @@ export const CustomersView: React.FC = () => {
                           {cust.tradeName}
                         </p>
                       )}
-                      <p className="font-mono text-[11px] text-slate-500 mt-0.5">
+                      <p className="da-tabular text-[11px] text-slate-500 mt-0.5">
                         {cust.document}
                       </p>
                     </div>
@@ -258,7 +258,7 @@ export const CustomersView: React.FC = () => {
 
                   <div className="flex items-center gap-1.5 text-slate-700 pt-0.5">
                     <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span className="font-mono">{cust.phone}</span>
+                    <span className="da-tabular">{cust.phone}</span>
                   </div>
                 </div>
 
@@ -334,11 +334,11 @@ export const CustomersView: React.FC = () => {
       {/* MODAL DETALHADO DO CLIENTE (FICHA COMPLETA COM MULTI-ENDEREÇO E EQUIPAMENTOS) */}
       {detailCustomer && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="bg-white rounded-xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
             {/* Header da Ficha */}
             <div className="p-6 bg-gradient-to-r from-slate-900 to-[#0e2238] text-white flex items-start justify-between">
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-xl shrink-0 shadow-lg ${
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl shrink-0 shadow-lg ${
                   detailCustomer.type === 'PESSOA_JURIDICA' ? 'bg-cyan-600 text-white' : 'bg-teal-500 text-white'
                 }`}>
                   {detailCustomer.type === 'PESSOA_JURIDICA' ? <Building2 className="w-6 h-6" /> : <User className="w-6 h-6" />}
@@ -346,7 +346,7 @@ export const CustomersView: React.FC = () => {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-cyan-300 font-semibold">{detailCustomer.code || detailCustomer.id}</span>
+                    <span className="da-tabular text-xs text-cyan-300 font-semibold">{detailCustomer.code || detailCustomer.id}</span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">
                       {detailCustomer.type === 'PESSOA_JURIDICA' ? 'Pessoa Jurídica' : 'Pessoa Física'}
                     </span>
@@ -361,7 +361,7 @@ export const CustomersView: React.FC = () => {
                   {detailCustomer.tradeName && (
                     <p className="text-xs text-cyan-200 font-medium">{detailCustomer.tradeName}</p>
                   )}
-                  <p className="font-mono text-xs text-slate-300 mt-0.5">
+                  <p className="da-tabular text-xs text-slate-300 mt-0.5">
                     Documento: <strong>{detailCustomer.document}</strong> • WhatsApp: <strong>{detailCustomer.phone}</strong>
                   </p>
                 </div>
@@ -445,7 +445,7 @@ export const CustomersView: React.FC = () => {
                   </div>
 
                   {getCustomerPurifiers(detailCustomer.id).length === 0 ? (
-                    <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-3">
+                    <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 space-y-3">
                       <Droplets className="w-10 h-10 text-slate-300 mx-auto" />
                       <p className="text-slate-600 font-medium text-xs">Nenhum purificador cadastrado ainda para este cliente.</p>
                       {canCreateEquipment && (
@@ -469,9 +469,9 @@ export const CustomersView: React.FC = () => {
                           >
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
                               <div>
-                                <span className="font-mono text-[10px] text-cyan-700 font-bold uppercase">{pur.brand}</span>
+                                <span className="da-tabular text-[10px] text-cyan-700 font-bold uppercase">{pur.brand}</span>
                                 <h4 className="font-bold text-slate-900 text-sm">{pur.model}</h4>
-                                <p className="font-mono text-[11px] text-slate-500">
+                                <p className="da-tabular text-[11px] text-slate-500">
                                   Nº Série: <strong>{pur.serialNumber}</strong> • Tensão: <strong>{pur.voltage}</strong> • Local: <strong>{pur.locationInProperty || 'Principal'}</strong>
                                 </p>
                               </div>
@@ -520,7 +520,7 @@ export const CustomersView: React.FC = () => {
 
                             {/* Ações Rápidas do Purificador */}
                             <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                              <span className="text-[10px] text-slate-400 font-mono">
+                              <span className="text-[10px] text-slate-400 da-tabular">
                                 Histórico: {pur.replacementHistory?.length || 0} troca(s) registrada(s)
                               </span>
 
@@ -648,7 +648,7 @@ export const CustomersView: React.FC = () => {
                                 {purifiersAtThisAddress.map(p => (
                                   <span key={p.id} className="px-2.5 py-1 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-900 text-[11px] font-medium flex items-center gap-1">
                                     <span>{p.brand} {p.model}</span>
-                                    <span className="text-[10px] font-mono text-slate-500">({p.serialNumber})</span>
+                                    <span className="text-[10px] da-tabular text-slate-500">({p.serialNumber})</span>
                                   </span>
                                 ))}
                               </div>
@@ -700,7 +700,7 @@ export const CustomersView: React.FC = () => {
 
                         <div className="pt-1 text-xs space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-emerald-700 font-bold">{cont.phone}</span>
+                            <span className="da-tabular text-emerald-700 font-bold">{cont.phone}</span>
                             <a
                               href={`https://wa.me/55${cont.phone.replace(/\D/g, '')}`}
                               target="_blank"
@@ -728,7 +728,7 @@ export const CustomersView: React.FC = () => {
                   setDetailCustomer(null);
                   setIsNewOrderModalOpen(true);
                 }}
-                className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#0369A1] hover:bg-[#0284C7] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 Abrir OS para este Cliente
@@ -749,7 +749,7 @@ export const CustomersView: React.FC = () => {
       {/* QUICK REFILL REPLACEMENT MODAL */}
       {replacementModalPurifier && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">

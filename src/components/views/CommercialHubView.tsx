@@ -226,9 +226,9 @@ export const CommercialHubView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase">Frente de Caixa (PDV) & Propostas</span>
+            <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Frente de Caixa (PDV) & Propostas</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Gestão Comercial 360
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -266,13 +266,13 @@ export const CommercialHubView: React.FC = () => {
       {/* 2. Strip de 4 KPIs Comerciais */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Vendas Realizadas */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <span className="text-[11px] font-medium text-slate-500 block truncate">Total Faturado PDV</span>
-            <div className="text-xl font-bold font-mono text-slate-900 truncate">
+            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
               R$ {metrics.totalSalesRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </div>
             <span className="text-[10px] font-semibold text-emerald-600">
@@ -282,13 +282,13 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* Orçamentos em Aberto */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <span className="text-[11px] font-medium text-slate-500 block truncate">Propostas Enviadas</span>
-            <div className="text-xl font-bold font-mono text-slate-900 truncate">
+            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
               {metrics.activeQuotesCount} orçamentos
             </div>
             <span className="text-[10px] text-slate-400">
@@ -298,13 +298,13 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* Estoque Disponível */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <span className="text-[11px] font-medium text-slate-500 block truncate">Itens em Depósito</span>
-            <div className="text-xl font-bold font-mono text-slate-900 truncate">
+            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
               {metrics.totalItemsInStock} unidades
             </div>
             <span className="text-[10px] text-slate-400">Depósito Matriz São Luís</span>
@@ -312,13 +312,13 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* Ticket Médio */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <ShoppingBag className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <span className="text-[11px] font-medium text-slate-500 block truncate">Ticket Médio</span>
-            <div className="text-xl font-bold font-mono text-slate-900 truncate">
+            <div className="text-xl font-bold da-tabular text-slate-900 truncate">
               R$ {metrics.salesCount > 0 ? (metrics.totalSalesRevenue / metrics.salesCount).toFixed(2).replace('.', ',') : '0,00'}
             </div>
             <span className="text-[10px] text-slate-400">por atendimento no balcão</span>
@@ -327,7 +327,7 @@ export const CommercialHubView: React.FC = () => {
       </div>
 
       {/* 3. Navegação por Abas: Vendas (PDV) vs Orçamentos */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
         {/* Barra de Abas e Busca */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold self-start">
@@ -380,8 +380,8 @@ export const CommercialHubView: React.FC = () => {
                   filteredSales.map(sale => (
                     <tr key={sale.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-mono font-bold text-slate-900">{sale.code}</div>
-                        <span className="text-[10px] text-slate-400 font-mono">{sale.date}</span>
+                        <div className="da-tabular font-bold text-slate-900">{sale.code}</div>
+                        <span className="text-[10px] text-slate-400 da-tabular">{sale.date}</span>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-800">{sale.customerName}</div>
@@ -391,18 +391,18 @@ export const CommercialHubView: React.FC = () => {
                         <div className="space-y-0.5">
                           {sale.items.map((it, idx) => (
                             <div key={idx} className="text-slate-700 text-[11px] flex items-center gap-1.5">
-                              <span className="font-mono font-bold text-cyan-800">{it.quantity}x</span>
+                              <span className="da-tabular font-bold text-cyan-800">{it.quantity}x</span>
                               <span>{it.name}</span>
                             </div>
                           ))}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-600">
+                      <td className="py-3.5 px-4 da-tabular text-slate-600">
                         <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-[10px]">
                           {sale.paymentMethod}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-sm text-emerald-700">
+                      <td className="py-3.5 px-4 text-right da-tabular font-bold text-sm text-emerald-700">
                         R$ {sale.totalAmount.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-center">
@@ -444,12 +444,12 @@ export const CommercialHubView: React.FC = () => {
                   filteredQuotes.map(quote => (
                     <tr key={quote.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-mono font-bold text-slate-900">{quote.code}</div>
-                        <span className="text-[10px] text-slate-400 font-mono">Val: {quote.validUntil}</span>
+                        <div className="da-tabular font-bold text-slate-900">{quote.code}</div>
+                        <span className="text-[10px] text-slate-400 da-tabular">Val: {quote.validUntil}</span>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-800">{quote.customerName}</div>
-                        <span className="text-[10px] text-slate-400 font-mono">{quote.customerPhone}</span>
+                        <span className="text-[10px] text-slate-400 da-tabular">{quote.customerPhone}</span>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-slate-900">{quote.purifierModel}</div>
@@ -462,7 +462,7 @@ export const CommercialHubView: React.FC = () => {
                           {quote.type === 'LOCACAO_MENSAL' ? 'Locação Mensal' : 'Venda Direta'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-sm text-slate-900">
+                      <td className="py-3.5 px-4 text-right da-tabular font-bold text-sm text-slate-900">
                         {quote.type === 'LOCACAO_MENSAL' ? (
                           <>
                             <span>R$ {quote.monthlyRentalValue?.toFixed(2)}/mês</span>
@@ -503,7 +503,7 @@ export const CommercialHubView: React.FC = () => {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[10px] text-slate-400 font-mono">Processado</span>
+                          <span className="text-[10px] text-slate-400 da-tabular">Processado</span>
                         )}
                       </td>
                     </tr>
@@ -571,7 +571,7 @@ export const CommercialHubView: React.FC = () => {
               </div>
 
               {/* Seletor de Itens do Estoque */}
-              <div className="space-y-2 p-3 bg-slate-50 rounded-2xl border border-slate-200/80">
+              <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-[#E2E8F0]">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900">Adicionar Produtos do Estoque</span>
                   <span className="text-[11px] text-slate-500">Apenas itens disponíveis</span>
@@ -586,7 +586,7 @@ export const CommercialHubView: React.FC = () => {
                       <div key={item.id} className="p-2.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="font-semibold text-slate-900 truncate">{item.name}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-slate-400 da-tabular">
                             SKU: {item.sku} · Disp: <strong className="text-cyan-700">{item.currentStock}</strong> un · R$ {item.salePrice.toFixed(2)}
                           </div>
                         </div>
@@ -603,7 +603,7 @@ export const CommercialHubView: React.FC = () => {
                               -
                             </button>
                           )}
-                          <span className="font-mono font-bold text-xs min-w-4 text-center">{qty}</span>
+                          <span className="da-tabular font-bold text-xs min-w-4 text-center">{qty}</span>
                           <button
                             type="button"
                             disabled={qty >= item.currentStock}
@@ -632,7 +632,7 @@ export const CommercialHubView: React.FC = () => {
                 <div className="p-3 bg-cyan-50/60 rounded-xl border border-cyan-200/80 space-y-1.5">
                   <div className="flex justify-between text-slate-600">
                     <span>Subtotal:</span>
-                    <span className="font-mono font-bold">R$ {cartSummary.subtotal.toFixed(2)}</span>
+                    <span className="da-tabular font-bold">R$ {cartSummary.subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between items-center text-slate-600">
                     <span>Desconto (R$):</span>
@@ -641,12 +641,12 @@ export const CommercialHubView: React.FC = () => {
                       step="0.01"
                       value={pdvDiscount}
                       onChange={(e) => setPdvDiscount(e.target.value)}
-                      className="w-24 px-2 py-1 text-right font-mono bg-white border border-slate-200 rounded-lg text-xs"
+                      className="w-24 px-2 py-1 text-right da-tabular bg-white border border-slate-200 rounded-lg text-xs"
                     />
                   </div>
                   <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-1 border-t border-cyan-200">
                     <span>Total Final:</span>
-                    <span className="font-mono text-cyan-900">R$ {cartSummary.finalTotal.toFixed(2)}</span>
+                    <span className="da-tabular text-cyan-900">R$ {cartSummary.finalTotal.toFixed(2)}</span>
                   </div>
                 </div>
               )}
@@ -742,7 +742,7 @@ export const CommercialHubView: React.FC = () => {
                     value={quoteData.customerPhone}
                     onChange={(e) => setQuoteData({ ...quoteData, customerPhone: e.target.value })}
                     placeholder="(98) 98800-0000"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                   />
                 </div>
 
@@ -796,7 +796,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.monthlyRentalValue}
                       onChange={(e) => setQuoteData({ ...quoteData, monthlyRentalValue: e.target.value })}
                       placeholder="120.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono font-bold"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
                     />
                   </div>
 
@@ -808,7 +808,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.installationFee}
                       onChange={(e) => setQuoteData({ ...quoteData, installationFee: e.target.value })}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                     />
                   </div>
                 </div>
@@ -822,7 +822,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.equipmentValue}
                       onChange={(e) => setQuoteData({ ...quoteData, equipmentValue: e.target.value })}
                       placeholder="1890.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono font-bold"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
                     />
                   </div>
 
@@ -834,7 +834,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.installationFee}
                       onChange={(e) => setQuoteData({ ...quoteData, installationFee: e.target.value })}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                     />
                   </div>
                 </div>
@@ -846,7 +846,7 @@ export const CommercialHubView: React.FC = () => {
                   type="date"
                   value={quoteData.validUntil}
                   onChange={(e) => setQuoteData({ ...quoteData, validUntil: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                 />
               </div>
 

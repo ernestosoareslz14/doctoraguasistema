@@ -166,9 +166,9 @@ export const CRMView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase">Pipeline Comercial & Conversão de Locações</span>
+            <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Pipeline Comercial & Conversão de Locações</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Funil Comercial & Pós-Venda
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -192,14 +192,14 @@ export const CRMView: React.FC = () => {
       {/* 2. Strip de 4 KPIs do Funil */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Pipeline Total */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Valor Total em Pipeline</span>
             <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold">
               $
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-slate-900">
+          <div className="text-2xl font-bold da-tabular text-slate-900">
             R$ {metrics.totalPipelineValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <div className="text-[11px] text-slate-400">
@@ -208,14 +208,14 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* MRR Potencial */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Receita Recorrente (MRR)</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-emerald-700">
+          <div className="text-2xl font-bold da-tabular text-emerald-700">
             R$ {metrics.totalMRR.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/mês
           </div>
           <div className="text-[11px] text-slate-400">
@@ -224,14 +224,14 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* Contratos Fechados */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Contratos Ganhos</span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-purple-700">
+          <div className="text-2xl font-bold da-tabular text-purple-700">
             {metrics.wonCount} clientes
           </div>
           <div className="text-[11px] text-slate-400">
@@ -240,14 +240,14 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* Taxa de Conversão */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Taxa de Conversão</span>
             <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">
               %
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-amber-700">
+          <div className="text-2xl font-bold da-tabular text-amber-700">
             {metrics.winRate.toFixed(1)}%
           </div>
           <div className="text-[11px] text-slate-400">
@@ -257,7 +257,7 @@ export const CRMView: React.FC = () => {
       </div>
 
       {/* 3. Barra de Busca */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3">
+      <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3">
         <Search className="w-4 h-4 text-slate-400 ml-2" />
         <input
           type="text"
@@ -277,13 +277,13 @@ export const CRMView: React.FC = () => {
           return (
             <div 
               key={stage.id} 
-              className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3.5 space-y-3 min-w-[240px]"
+              className="bg-slate-50/80 rounded-xl border border-[#E2E8F0] p-3.5 space-y-3 min-w-[240px]"
             >
               {/* Header da Coluna */}
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <div>
                   <h3 className="font-bold text-slate-900 text-xs">{stage.label}</h3>
-                  <span className="text-[10px] font-mono text-slate-500">
+                  <span className="text-[10px] da-tabular text-slate-500">
                     R$ {stageValue.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}
                   </span>
                 </div>
@@ -327,7 +327,7 @@ export const CRMView: React.FC = () => {
                       )}
 
                       <div className="pt-1 flex items-center justify-between border-t border-slate-100">
-                        <div className="font-mono text-xs font-bold text-cyan-900">
+                        <div className="da-tabular text-xs font-bold text-cyan-900">
                           R$ {(opp.expectedValue || opp.estimatedValue || 0).toFixed(0)}
                           {opp.monthlyRecurringValue && (
                             <span className="text-[10px] font-normal text-slate-400"> (R$ {opp.monthlyRecurringValue}/mês)</span>
@@ -435,7 +435,7 @@ export const CRMView: React.FC = () => {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="(98) 98800-0000"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                   />
                 </div>
               </div>
@@ -508,7 +508,7 @@ export const CRMView: React.FC = () => {
                     step="0.01"
                     value={formData.expectedValue}
                     onChange={(e) => setFormData({ ...formData, expectedValue: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
                   />
                 </div>
 
@@ -519,7 +519,7 @@ export const CRMView: React.FC = () => {
                     step="0.01"
                     value={formData.monthlyRecurringValue}
                     onChange={(e) => setFormData({ ...formData, monthlyRecurringValue: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                   />
                 </div>
               </div>

@@ -1,33 +1,45 @@
-import React, { useState } from 'react';
-import { 
-  Menu, 
-  Search, 
-  Plus, 
-  Bell, 
-  MapPin, 
-  HelpCircle, 
-  ChevronDown, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Menu,
+  Search,
+  Plus,
+  Bell,
+  MapPin,
+  HelpCircle,
+  ChevronDown,
+  ChevronRight,
   MessageSquare,
   CheckCircle2,
   AlertTriangle,
   Smartphone,
-  ExternalLink,
   ShieldCheck,
   LogOut,
   RefreshCw,
-  UserCheck
+  Users,
+  Droplets,
+  ClipboardList,
+  Bot,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SYSTEM_MODULES } from '../data/modules';
 import { Role } from '../types';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
 }
 
+const REGIONS = [
+  'São Luís – MA (Matriz)',
+  'Renascença & Calhau',
+  'Cohama & Turu',
+  'São José de Ribamar',
+];
+
 export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
-  const { 
-    searchQuery, 
-    setSearchQuery, 
+  const {
+    searchQuery,
+    setSearchQuery,
     filterReplacements,
     customers,
     workOrders,
@@ -36,213 +48,341 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
     hasPermission,
     technicianMode,
     setTechnicianMode,
+    currentModule,
     setCurrentModule,
     currentUser,
     logout,
     renewSession,
     quickLoginAs,
-    showToast
+    setIsNewOrderModalOpen,
+    setIsNewCustomerModalOpen,
+    setIsNewEquipmentModalOpen,
+    setEquipmentToEdit,
+    showToast,
   } = useApp();
 
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [selectedRegion, setSelectedRegion] = useState(REGIONS[0]);
+  const [openMenu, setOpenMenu] = useState<
+    null | 'region' | 'quick' | 'messages' | 'notif' | 'help' | 'profile'
+  >(null);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-  const overdueFilters = filterReplacements.filter(f => f.status === 'VENCIDO');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
-  // Permissões de Leitura por Módulo
+  // Atalho Ctrl+K / Cmd+K para busca global e Escape para fechar menus
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setIsSearchFocused(true);
+      }
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        setIsSearchFocused(false);
+      }
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+        setIsSearchFocused(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, []);
+
+  const activeModuleMeta = SYSTEM_MODULES.find((m) => m.id === currentModule);
+  const overdueFilters = filterReplacements.filter((f) => f.status === 'VENCIDO');
+  const openOrdersCount = workOrders.filter(
+    (o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA'
+  ).length;
+
+  // Permissões RBAC
   const canViewCustomers = hasPermission('clientes', 'canView');
   const canViewOrders = hasPermission('ordens_servico', 'canView');
   const canViewEquipments = hasPermission('equipamentos', 'canView');
   const canViewStock = hasPermission('estoque', 'canView');
 
-  // Resultados de Pesquisa Global Respeitando Rigorosamente o RBAC (Nenhum dado financeiro ou bloqueado vaza!)
+  const canCreateOrder = hasPermission('ordens_servico', 'canCreate');
+  const canCreateCustomer = hasPermission('clientes', 'canCreate');
+  const canCreateEquipment = hasPermission('equipamentos', 'canCreate');
+  const hasQuickActions = canCreateOrder || canCreateCustomer || canCreateEquipment;
+
   const query = searchQuery.trim().toLowerCase();
   const searchResults = React.useMemo(() => {
     if (query.length < 2) return null;
 
-    const matchedCustomers = canViewCustomers ? customers.filter(c => 
-      c.name.toLowerCase().includes(query) ||
-      c.document.includes(query) ||
-      c.phone.includes(query) ||
-      c.district.toLowerCase().includes(query)
-    ).slice(0, 3) : [];
+    const matchedCustomers = canViewCustomers
+      ? customers
+          .filter(
+            (c) =>
+              c.name.toLowerCase().includes(query) ||
+              c.document.includes(query) ||
+              c.phone.includes(query) ||
+              c.district.toLowerCase().includes(query)
+          )
+          .slice(0, 3)
+      : [];
 
-    const matchedOrders = canViewOrders ? workOrders.filter(o => 
-      o.code.toLowerCase().includes(query) ||
-      o.customerName.toLowerCase().includes(query) ||
-      o.district.toLowerCase().includes(query)
-    ).slice(0, 3) : [];
+    const matchedOrders = canViewOrders
+      ? workOrders
+          .filter(
+            (o) =>
+              o.code.toLowerCase().includes(query) ||
+              o.customerName.toLowerCase().includes(query) ||
+              o.district.toLowerCase().includes(query)
+          )
+          .slice(0, 3)
+      : [];
 
-    const matchedPurifiers = canViewEquipments ? purifiers.filter(p => 
-      p.model.toLowerCase().includes(query) ||
-      p.brand.toLowerCase().includes(query) ||
-      p.serialNumber.toLowerCase().includes(query) ||
-      p.customerName.toLowerCase().includes(query)
-    ).slice(0, 3) : [];
+    const matchedPurifiers = canViewEquipments
+      ? purifiers
+          .filter(
+            (p) =>
+              p.model.toLowerCase().includes(query) ||
+              p.brand.toLowerCase().includes(query) ||
+              p.serialNumber.toLowerCase().includes(query) ||
+              p.customerName.toLowerCase().includes(query)
+          )
+          .slice(0, 3)
+      : [];
 
-    const matchedStock = canViewStock ? stock.filter(s => 
-      !s.isDeleted && (
-        s.name.toLowerCase().includes(query) ||
-        s.sku.toLowerCase().includes(query)
-      )
-    ).slice(0, 3) : [];
-
-    const totalMatches = matchedCustomers.length + matchedOrders.length + matchedPurifiers.length + matchedStock.length;
+    const matchedStock = canViewStock
+      ? stock
+          .filter(
+            (s) =>
+              !s.isDeleted &&
+              (s.name.toLowerCase().includes(query) || s.sku.toLowerCase().includes(query))
+          )
+          .slice(0, 3)
+      : [];
 
     return {
       customers: matchedCustomers,
       orders: matchedOrders,
       purifiers: matchedPurifiers,
       stock: matchedStock,
-      totalMatches
+      totalMatches:
+        matchedCustomers.length +
+        matchedOrders.length +
+        matchedPurifiers.length +
+        matchedStock.length,
     };
-  }, [query, canViewCustomers, canViewOrders, canViewEquipments, canViewStock, customers, workOrders, purifiers, stock]);
+  }, [
+    query,
+    canViewCustomers,
+    canViewOrders,
+    canViewEquipments,
+    canViewStock,
+    customers,
+    workOrders,
+    purifiers,
+    stock,
+  ]);
+
+  const toggleMenu = (
+    name: 'region' | 'quick' | 'messages' | 'notif' | 'help' | 'profile'
+  ) => {
+    setOpenMenu((prev) => (prev === name ? null : name));
+  };
 
   return (
-    <header className="h-18 px-4 sm:px-6 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between gap-4 shadow-xs">
-      {/* Zona 1: Toggle Mobile + Busca Ampla Estilo Referência com Proteção RBAC */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl relative">
+    <header
+      ref={headerRef}
+      className="h-16 px-4 sm:px-6 bg-white border-b border-[#E2E8F0] sticky top-0 z-30 flex items-center justify-between gap-3"
+    >
+      {/* Esquerda: Menu Mobile + Breadcrumb + Busca Global */}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
+          type="button"
           onClick={onToggleSidebar}
-          className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          className="lg:hidden p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer shrink-0"
           aria-label="Abrir menu lateral"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Input de Busca Amplo e Arredondado conforme referência */}
-        <div className="relative w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {/* Breadcrumb de Navegação */}
+        <nav aria-label="Breadcrumb" className="hidden xl:flex items-center gap-1.5 text-[13px] shrink-0 mr-2">
+          <span className="text-[#64748B] font-medium">
+            {technicianMode ? 'Campo' : activeModuleMeta?.category || 'Operação'}
+          </span>
+          <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <span className="font-semibold text-[#0F172A]">
+            {technicianMode ? 'App do Técnico' : activeModuleMeta?.name || 'Dashboard'}
+          </span>
+        </nav>
+
+        {/* Busca Inteligente Global */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
+            ref={searchInputRef}
             type="text"
             value={searchQuery}
             onFocus={() => setIsSearchFocused(true)}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar cliente, OS, equipamento, refil..."
-            className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50/90 border border-slate-200/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-slate-800 placeholder:text-slate-400"
+            placeholder="Buscar cliente, OS, purificador, peça..."
+            className="w-full h-9 pl-9 pr-16 text-[13px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#06B6D4]/20 focus:border-[#06B6D4] transition-all text-[#0F172A] placeholder:text-[#94A3B8]"
           />
-          {searchQuery && (
-            <button 
+
+          {searchQuery ? (
+            <button
+              type="button"
               onClick={() => {
                 setSearchQuery('');
                 setIsSearchFocused(false);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+              aria-label="Limpar busca"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] p-0.5 cursor-pointer"
             >
-              ✕
+              <X className="w-3.5 h-3.5" />
             </button>
+          ) : (
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+              Ctrl K
+            </kbd>
           )}
 
-          {/* Dropdown de Resultados da Busca com Bloqueio de Módulos Não Autorizados */}
+          {/* Dropdown de Resultados RBAC */}
           {isSearchFocused && searchResults && (
-            <div 
-              onMouseDown={(e) => e.preventDefault()} 
-              className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-50 text-xs space-y-3 max-h-96 overflow-y-auto animate-in fade-in slide-in-from-top-1"
+            <div
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-3 z-50 text-[13px] space-y-3 max-h-96 overflow-y-auto"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="font-bold text-slate-900">Resultados da Pesquisa</span>
-                <span className="text-[10px] text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded font-mono">
-                  Perfil: {currentUser?.role}
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                <span className="font-semibold text-[#0F172A]">Busca Global</span>
+                <span className="text-[11px] text-[#0369A1] bg-[#F0F9FF] px-2 py-0.5 rounded-md font-medium">
+                  {searchResults.totalMatches} resultado(s)
                 </span>
               </div>
 
               {searchResults.totalMatches === 0 ? (
-                <div className="py-4 text-center text-slate-400 text-xs">
+                <div className="py-5 text-center text-[#64748B] text-[13px]">
                   Nenhum registro encontrado nos seus módulos autorizados.
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {/* Clientes */}
                   {searchResults.customers.length > 0 && (
                     <div className="space-y-1">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 px-1">Clientes</span>
-                      {searchResults.customers.map(c => (
-                        <div
+                      <span className="text-[11px] uppercase font-semibold tracking-wider text-[#64748B] px-1.5">
+                        Clientes
+                      </span>
+                      {searchResults.customers.map((c) => (
+                        <button
                           key={c.id}
+                          type="button"
                           onClick={() => {
                             setCurrentModule('clientes');
                             setIsSearchFocused(false);
                           }}
-                          className="p-2 rounded-xl hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
+                          className="w-full p-2 rounded-lg hover:bg-[#F8FAFC] text-left flex items-center justify-between transition-colors cursor-pointer"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">{c.name}</div>
-                            <div className="text-[11px] text-slate-500">{c.district} · {c.phone}</div>
+                            <div className="font-semibold text-[#0F172A]">{c.name}</div>
+                            <div className="text-[12px] text-[#64748B]">
+                              {c.district} · {c.phone}
+                            </div>
                           </div>
-                          <span className="text-[10px] font-mono text-cyan-700">{c.code || 'Cliente'}</span>
-                        </div>
+                          <span className="text-[11px] font-medium text-[#0369A1]">
+                            {c.code || 'Cliente'}
+                          </span>
+                        </button>
                       ))}
                     </div>
                   )}
 
-                  {/* Ordens de Serviço */}
                   {searchResults.orders.length > 0 && (
-                    <div className="space-y-1 border-t border-slate-100 pt-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 px-1">Ordens de Serviço</span>
-                      {searchResults.orders.map(o => (
-                        <div
+                    <div className="space-y-1 border-t border-[#E2E8F0] pt-2">
+                      <span className="text-[11px] uppercase font-semibold tracking-wider text-[#64748B] px-1.5">
+                        Ordens de Serviço
+                      </span>
+                      {searchResults.orders.map((o) => (
+                        <button
                           key={o.id}
+                          type="button"
                           onClick={() => {
                             setCurrentModule('ordens_servico');
                             setIsSearchFocused(false);
                           }}
-                          className="p-2 rounded-xl hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
+                          className="w-full p-2 rounded-lg hover:bg-[#F8FAFC] text-left flex items-center justify-between transition-colors cursor-pointer"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">{o.code} — {o.customerName}</div>
-                            <div className="text-[11px] text-slate-500">{o.district} · {o.type.replace(/_/g, ' ')}</div>
+                            <div className="font-semibold text-[#0F172A]">
+                              {o.code} — {o.customerName}
+                            </div>
+                            <div className="text-[12px] text-[#64748B]">
+                              {o.district} · {o.type.replace(/_/g, ' ')}
+                            </div>
                           </div>
-                          <span className="text-[10px] font-bold text-cyan-800 bg-cyan-50 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] font-semibold text-[#0369A1] bg-[#F0F9FF] px-2 py-0.5 rounded-md">
                             {o.status}
                           </span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
 
-                  {/* Equipamentos */}
                   {searchResults.purifiers.length > 0 && (
-                    <div className="space-y-1 border-t border-slate-100 pt-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 px-1">Purificadores</span>
-                      {searchResults.purifiers.map(p => (
-                        <div
+                    <div className="space-y-1 border-t border-[#E2E8F0] pt-2">
+                      <span className="text-[11px] uppercase font-semibold tracking-wider text-[#64748B] px-1.5">
+                        Purificadores
+                      </span>
+                      {searchResults.purifiers.map((p) => (
+                        <button
                           key={p.id}
+                          type="button"
                           onClick={() => {
                             setCurrentModule('equipamentos');
                             setIsSearchFocused(false);
                           }}
-                          className="p-2 rounded-xl hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
+                          className="w-full p-2 rounded-lg hover:bg-[#F8FAFC] text-left flex items-center justify-between transition-colors cursor-pointer"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">{p.brand} {p.model}</div>
-                            <div className="text-[11px] text-slate-500">Série: {p.serialNumber} · Cliente: {p.customerName}</div>
+                            <div className="font-semibold text-[#0F172A]">
+                              {p.brand} {p.model}
+                            </div>
+                            <div className="text-[12px] text-[#64748B]">
+                              Série {p.serialNumber} · {p.customerName}
+                            </div>
                           </div>
-                          <span className="text-[10px] font-semibold text-slate-600">{p.filterStatus}</span>
-                        </div>
+                          <span className="text-[11px] font-medium text-[#64748B]">
+                            {p.filterStatus}
+                          </span>
+                        </button>
                       ))}
                     </div>
                   )}
 
-                  {/* Estoque */}
                   {searchResults.stock.length > 0 && (
-                    <div className="space-y-1 border-t border-slate-100 pt-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 px-1">Estoque & Peças</span>
-                      {searchResults.stock.map(s => (
-                        <div
+                    <div className="space-y-1 border-t border-[#E2E8F0] pt-2">
+                      <span className="text-[11px] uppercase font-semibold tracking-wider text-[#64748B] px-1.5">
+                        Estoque & Peças
+                      </span>
+                      {searchResults.stock.map((s) => (
+                        <button
                           key={s.id}
+                          type="button"
                           onClick={() => {
                             setCurrentModule('estoque');
                             setIsSearchFocused(false);
                           }}
-                          className="p-2 rounded-xl hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
+                          className="w-full p-2 rounded-lg hover:bg-[#F8FAFC] text-left flex items-center justify-between transition-colors cursor-pointer"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">{s.name}</div>
-                            <div className="text-[11px] text-slate-500">SKU: {s.sku}</div>
+                            <div className="font-semibold text-[#0F172A]">{s.name}</div>
+                            <div className="text-[12px] text-[#64748B]">SKU: {s.sku}</div>
                           </div>
-                          <span className="font-mono font-bold text-slate-800">{s.currentStock} un</span>
-                        </div>
+                          <span className="font-semibold text-[#0F172A] da-tabular">
+                            {s.currentStock} un
+                          </span>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -253,197 +393,386 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
         </div>
       </div>
 
-      {/* Zona 2: Localização São Luís + Ações e Perfil */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        {/* Badge da Cidade (Conforme Referência Visual) */}
-        <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-slate-100/90 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200/80 text-xs font-semibold cursor-pointer">
-          <MapPin className="w-3.5 h-3.5 text-cyan-600" />
-          <span>São Luís – MA</span>
-          <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5" />
-        </div>
-
-        {/* Botão de Atalho WhatsApp DoctorBot */}
-        <button
-          onClick={() => setCurrentModule('ia_whatsapp')}
-          className="p-2 text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors relative"
-          title="DoctorBot IA & WhatsApp"
-        >
-          <MessageSquare className="w-4 h-4 text-emerald-600" />
-          <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5" />
-        </button>
-
-        {/* Notificações de Trocas e OS */}
-        <div className="relative">
+      {/* Direita: Região + Ações Rápidas + Mensagens + Notificações + Ajuda + Perfil */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Seletor de Unidade / Região */}
+        <div className="relative hidden md:block">
           <button
-            onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="p-2 text-slate-600 hover:text-cyan-700 hover:bg-slate-100 rounded-xl transition-colors relative"
-            title="Notificações Operacionais"
+            type="button"
+            onClick={() => toggleMenu('region')}
+            className="h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[13px] font-medium text-[#0F172A] flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Selecionar unidade ou região"
           >
-            <Bell className="w-4 h-4" />
-            {overdueFilters.length > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5" />
-            )}
+            <MapPin className="w-3.5 h-3.5 text-[#0369A1]" />
+            <span className="max-w-[155px] truncate">{selectedRegion}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
           </button>
 
-          {/* Dropdown de Notificações */}
-          {isNotifOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 space-y-3 z-50 text-xs animate-in fade-in slide-in-from-top-2">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <span className="font-bold text-slate-900">Notificações Operacionais</span>
-                <span className="text-[10px] text-cyan-600 font-medium">Doctor Água SLZ</span>
+          {openMenu === 'region' && (
+            <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-[#E2E8F0] shadow-lg p-1.5 z-50">
+              <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                Unidade / Região Operacional
               </div>
-
-              {overdueFilters.length > 0 ? (
-                <div 
+              {REGIONS.map((reg) => (
+                <button
+                  key={reg}
+                  type="button"
                   onClick={() => {
-                    setCurrentModule('trocas_filtros');
-                    setIsNotifOpen(false);
+                    setSelectedRegion(reg);
+                    setOpenMenu(null);
+                    showToast(`Região ativa: ${reg}`, 'info');
                   }}
-                  className="p-2.5 bg-rose-50 border border-rose-100 rounded-xl cursor-pointer hover:bg-rose-100/60 transition-colors space-y-1"
+                  className={`w-full text-left px-2.5 py-2 rounded-lg text-[13px] flex items-center justify-between cursor-pointer ${
+                    selectedRegion === reg
+                      ? 'bg-[#F0F9FF] text-[#0369A1] font-semibold'
+                      : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                  }`}
                 >
-                  <div className="font-semibold text-rose-800 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-                    <span>{overdueFilters.length} Refis Vencidos em São Luís</span>
-                  </div>
-                  <p className="text-[11px] text-rose-700">
-                    Clientes no Renascença e Calhau precisam de substituição urgente.
-                  </p>
-                </div>
-              ) : (
-                <div className="p-3 bg-emerald-50 text-emerald-800 rounded-xl flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Todos os refis estão no prazo regular!</span>
-                </div>
-              )}
-
-              <button
-                onClick={() => {
-                  setCurrentModule('ordens_servico');
-                  setIsNotifOpen(false);
-                }}
-                className="w-full text-center text-cyan-700 font-semibold text-[11px] hover:underline pt-1"
-              >
-                Ver todas as Ordens de Serviço
-              </button>
+                  <span>{reg}</span>
+                  {selectedRegion === reg && <CheckCircle2 className="w-3.5 h-3.5 text-[#0369A1]" />}
+                </button>
+              ))}
             </div>
           )}
         </div>
 
-        {/* Ajuda / Documentação */}
-        <button
-          onClick={() => setCurrentModule('antigravity_export')}
-          className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
-          title="Documentação e Schema PostgreSQL 16"
-        >
-          <HelpCircle className="w-4 h-4" />
-        </button>
+        {/* Atalhos para Ações Rápidas */}
+        {hasQuickActions && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('quick')}
+              className="h-9 px-3 rounded-lg bg-[#0369A1] hover:bg-[#0284C7] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Ações rápidas"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Novo</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-80 hidden sm:inline" />
+            </button>
 
-        {/* Perfil do Usuário Dinâmico com Badge de Cargo */}
+            {openMenu === 'quick' && (
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-[#E2E8F0] shadow-lg p-1.5 z-50">
+                <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  Ações Rápidas
+                </div>
+                {canCreateOrder && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNewOrderModalOpen(true);
+                      setOpenMenu(null);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <ClipboardList className="w-4 h-4 text-[#0369A1]" />
+                    <span>Nova Ordem de Serviço</span>
+                  </button>
+                )}
+                {canCreateCustomer && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNewCustomerModalOpen(true);
+                      setOpenMenu(null);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Users className="w-4 h-4 text-[#0369A1]" />
+                    <span>Novo Cliente</span>
+                  </button>
+                )}
+                {canCreateEquipment && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEquipmentToEdit(null);
+                      setIsNewEquipmentModalOpen(true);
+                      setOpenMenu(null);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Droplets className="w-4 h-4 text-[#06B6D4]" />
+                    <span>Novo Purificador</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Central de Mensagens (DoctorBot / WhatsApp) */}
+        {hasPermission('ia_whatsapp', 'canView') && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('messages')}
+              className="w-9 h-9 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] flex items-center justify-center relative transition-colors cursor-pointer"
+              title="Central de Mensagens"
+              aria-label="Central de Mensagens"
+            >
+              <MessageSquare className="w-[18px] h-[18px]" />
+              <span className="w-2 h-2 rounded-full bg-[#059669] absolute top-2 right-2" />
+            </button>
+
+            {openMenu === 'messages' && (
+              <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl border border-[#E2E8F0] shadow-xl p-4 space-y-3 z-50">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                  <span className="text-[13px] font-semibold text-[#0F172A] flex items-center gap-2">
+                    <Bot className="w-4 h-4 text-[#0369A1]" />
+                    Central de Mensagens
+                  </span>
+                  <span className="text-[11px] font-medium text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-md">
+                    DoctorBot Online
+                  </span>
+                </div>
+                <p className="text-[12px] text-[#64748B] leading-relaxed">
+                  {overdueFilters.length > 0
+                    ? `${overdueFilters.length} clientes com troca de refil pendente aguardam disparo ou confirmação via WhatsApp.`
+                    : 'Todos os lembretes preventivos estão em dia.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentModule('ia_whatsapp');
+                    setOpenMenu(null);
+                  }}
+                  className="w-full py-2 px-3 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+                >
+                  Abrir Central DoctorBot IA
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Central de Notificações */}
         <div className="relative">
           <button
-            onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-            className="flex items-center gap-2.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all text-left cursor-pointer"
+            type="button"
+            onClick={() => toggleMenu('notif')}
+            className="w-9 h-9 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] flex items-center justify-center relative transition-colors cursor-pointer"
+            title="Central de Notificações"
+            aria-label="Central de Notificações"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-600 to-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
-              {currentUser ? currentUser.name.charAt(0) : 'DA'}
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-xs font-bold text-slate-800 leading-tight">
-                {currentUser?.name || 'Doctor Água'}
-              </div>
-              <div className="text-[10px] text-cyan-700 font-semibold uppercase tracking-wider">
-                {currentUser?.role.replace('_', ' ') || 'Administrador'}
-              </div>
-            </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+            <Bell className="w-[18px] h-[18px]" />
+            {(overdueFilters.length > 0 || openOrdersCount > 0) && (
+              <span className="w-2 h-2 rounded-full bg-[#DC2626] absolute top-2 right-2" />
+            )}
           </button>
 
-          {/* Dropdown do Usuário e Sessão */}
-          {isProfileMenuOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 space-y-2 z-50 text-xs animate-in fade-in slide-in-from-top-2">
-              <div className="px-2 py-1.5 border-b border-slate-100">
-                <div className="font-bold text-slate-900">{currentUser?.name}</div>
-                <div className="text-[11px] text-slate-500 truncate">{currentUser?.email}</div>
-                <div className="text-[10px] text-cyan-700 font-semibold mt-1 inline-flex items-center gap-1 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+          {openMenu === 'notif' && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-4 space-y-3 z-50">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <span className="text-[13px] font-semibold text-[#0F172A]">
+                  Notificações Operacionais
+                </span>
+                <span className="text-[11px] text-[#0369A1] font-medium">Tempo real</span>
+              </div>
+
+              {overdueFilters.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentModule('trocas_filtros');
+                    setOpenMenu(null);
+                  }}
+                  className="w-full text-left p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg hover:bg-[#FEE2E2]/60 transition-colors space-y-1 cursor-pointer"
+                >
+                  <div className="text-[13px] font-semibold text-[#991B1B] flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+                    <span>{overdueFilters.length} Refis Vencidos</span>
+                  </div>
+                  <p className="text-[12px] text-[#B91C1C]">
+                    Clique para abrir a fila preditiva de substituições.
+                  </p>
+                </button>
+              ) : (
+                <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] rounded-lg flex items-center gap-2 text-[13px]">
+                  <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                  <span>Nenhum refil vencido no momento.</span>
+                </div>
+              )}
+
+              {canViewOrders && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentModule('ordens_servico');
+                    setOpenMenu(null);
+                  }}
+                  className="w-full text-left p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg hover:bg-[#F1F5F9] transition-colors flex items-center justify-between text-[13px] cursor-pointer"
+                >
+                  <span className="font-medium text-[#0F172A]">Ordens de Serviço abertas</span>
+                  <span className="font-semibold text-[#0369A1] da-tabular">{openOrdersCount}</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Central de Ajuda */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => toggleMenu('help')}
+            className="w-9 h-9 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] flex items-center justify-center transition-colors cursor-pointer"
+            title="Central de Ajuda"
+            aria-label="Central de Ajuda"
+          >
+            <HelpCircle className="w-[18px] h-[18px]" />
+          </button>
+
+          {openMenu === 'help' && (
+            <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl border border-[#E2E8F0] shadow-xl p-4 space-y-3 z-50 text-[13px]">
+              <div className="font-semibold text-[#0F172A] pb-2 border-b border-[#E2E8F0]">
+                Central de Ajuda
+              </div>
+              <div className="space-y-2 text-[12px] text-[#64748B]">
+                <div className="flex items-center justify-between">
+                  <span>Busca global rápida</span>
+                  <kbd className="px-1.5 py-0.5 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] font-medium">
+                    Ctrl + K
+                  </kbd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Fechar painéis / janelas</span>
+                  <kbd className="px-1.5 py-0.5 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] font-medium">
+                    Esc
+                  </kbd>
+                </div>
+              </div>
+              <p className="text-[12px] text-[#64748B] pt-1 border-t border-[#E2E8F0]">
+                Suporte operacional Doctor Água 360 · Unidade São Luís–MA.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Divisor vertical */}
+        <div className="h-6 w-px bg-[#E2E8F0] mx-1 hidden sm:block" />
+
+        {/* Avatar e Menu do Usuário */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => toggleMenu('profile')}
+            className="flex items-center gap-2.5 p-1 sm:px-2 sm:py-1 rounded-lg hover:bg-[#F1F5F9] transition-colors text-left cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white font-semibold text-xs flex items-center justify-center shrink-0">
+              {currentUser ? currentUser.name.charAt(0) : 'DA'}
+            </div>
+            <div className="hidden lg:block">
+              <div className="text-[13px] font-semibold text-[#0F172A] leading-tight">
+                {currentUser?.name?.split(' ').slice(0, 2).join(' ') || 'Doctor Água'}
+              </div>
+              <div className="text-[11px] text-[#64748B] leading-tight">
+                {currentUser?.role === 'ATENDENTE_VENDEDOR'
+                  ? 'Vendedor'
+                  : currentUser?.role?.replace('_', ' ') || 'Admin'}
+              </div>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-[#64748B] hidden sm:block" />
+          </button>
+
+          {openMenu === 'profile' && (
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-3 space-y-2.5 z-50 text-[13px]">
+              <div className="px-2 py-1.5 border-b border-[#E2E8F0]">
+                <div className="font-semibold text-[#0F172A]">{currentUser?.name}</div>
+                <div className="text-[12px] text-[#64748B] truncate">{currentUser?.email}</div>
+                <div className="text-[11px] text-[#0369A1] font-semibold mt-1.5 inline-flex items-center gap-1 bg-[#F0F9FF] px-2 py-0.5 rounded-md border border-[#BAE6FD]">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>Perfil: {currentUser?.role}</span>
+                  <span>{currentUser?.role}</span>
                 </div>
               </div>
 
-              {/* Ações Rápidas de Navegação */}
-              <div className="space-y-0.5 pt-1">
+              <div className="space-y-0.5">
                 {hasPermission('administracao', 'canView') && (
                   <button
+                    type="button"
                     onClick={() => {
                       setCurrentModule('administracao');
-                      setIsProfileMenuOpen(false);
+                      setOpenMenu(null);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-[#0F172A] flex items-center justify-between cursor-pointer"
                   >
-                    <span className="font-medium">Gestão de Usuários & RBAC</span>
-                    <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
+                    <span className="font-medium">Usuários & Permissões</span>
+                    <ShieldCheck className="w-4 h-4 text-[#0369A1]" />
                   </button>
                 )}
 
                 <button
+                  type="button"
                   onClick={() => {
                     renewSession();
-                    setIsProfileMenuOpen(false);
+                    setOpenMenu(null);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center justify-between"
+                  className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-[#0F172A] flex items-center justify-between cursor-pointer"
                 >
-                  <span>Renovar Sessão JWT (+8h)</span>
-                  <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Renovar Sessão (+8h)</span>
+                  <RefreshCw className="w-3.5 h-3.5 text-[#64748B]" />
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setTechnicianMode(!technicianMode);
-                    setIsProfileMenuOpen(false);
+                    setOpenMenu(null);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center justify-between"
+                  className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-[#0F172A] flex items-center justify-between cursor-pointer"
                 >
-                  <span>{technicianMode ? 'Sair do Modo Técnico' : 'Simular Celular Técnico'}</span>
-                  <Smartphone className="w-3.5 h-3.5 text-cyan-600" />
+                  <span>{technicianMode ? 'Sair do Modo Técnico' : 'Modo App Técnico'}</span>
+                  <Smartphone className="w-3.5 h-3.5 text-[#0369A1]" />
                 </button>
               </div>
 
-              {/* Seletor Rápido de Perfis (Demonstração dos 7 Perfis) */}
-              <div className="pt-2 border-t border-slate-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-1">
-                  Trocar Perfil de Demonstração
+              <div className="pt-2 border-t border-[#E2E8F0]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] px-2 pb-1.5">
+                  Trocar Perfil (Demo)
                 </div>
                 <div className="grid grid-cols-2 gap-1 px-1">
-                  {(['ADMIN', 'GERENTE', 'ATENDENTE_VENDEDOR', 'FINANCEIRO', 'ESTOQUISTA', 'TECNICO', 'CLIENTE'] as Role[]).map((r) => (
+                  {(
+                    [
+                      'ADMIN',
+                      'GERENTE',
+                      'ATENDENTE_VENDEDOR',
+                      'FINANCEIRO',
+                      'ESTOQUISTA',
+                      'TECNICO',
+                      'CLIENTE',
+                    ] as Role[]
+                  ).map((r) => (
                     <button
                       key={r}
+                      type="button"
                       onClick={() => {
                         quickLoginAs(r);
-                        setIsProfileMenuOpen(false);
+                        setOpenMenu(null);
                       }}
-                      className={`text-[10px] px-2 py-1 rounded text-left truncate transition-colors ${
-                        currentUser?.role === r 
-                          ? 'bg-cyan-600 text-white font-bold' 
-                          : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      className={`text-[11px] px-2 py-1 rounded-md text-left truncate transition-colors cursor-pointer ${
+                        currentUser?.role === r
+                          ? 'bg-[#0F172A] text-white font-semibold'
+                          : 'bg-[#F8FAFC] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                       }`}
                     >
-                      {r === 'ATENDENTE_VENDEDOR' ? 'Vendedor' : r.charAt(0) + r.slice(1).toLowerCase()}
+                      {r === 'ATENDENTE_VENDEDOR'
+                        ? 'Vendedor'
+                        : r.charAt(0) + r.slice(1).toLowerCase()}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Botão Sair */}
-              <div className="pt-2 border-t border-slate-100">
+              <div className="pt-2 border-t border-[#E2E8F0]">
                 <button
+                  type="button"
                   onClick={() => {
                     logout();
-                    setIsProfileMenuOpen(false);
+                    setOpenMenu(null);
                   }}
-                  className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-50 text-rose-700 font-bold flex items-center justify-between"
+                  className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#FEF2F2] text-[#DC2626] font-semibold flex items-center justify-between cursor-pointer"
                 >
                   <span>Sair do Sistema</span>
-                  <LogOut className="w-3.5 h-3.5 text-rose-600" />
+                  <LogOut className="w-4 h-4" />
                 </button>
               </div>
             </div>

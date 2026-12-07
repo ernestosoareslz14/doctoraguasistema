@@ -172,9 +172,9 @@ export const FinancialView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase">Gestão Financeira & ERP Integrado</span>
+            <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Gestão Financeira & ERP Integrado</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Financeiro & Faturamento
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -206,14 +206,14 @@ export const FinancialView: React.FC = () => {
       {/* Grid de 4 Cards de Resumo Financeiro */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Entradas Realizadas */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Receitas Recebidas</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <ArrowUp className="w-4 h-4 stroke-[2.5]" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-emerald-700">
+          <div className="text-2xl font-bold da-tabular text-emerald-700">
             R$ {metrics.totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <div className="text-[11px] text-slate-400">
@@ -222,14 +222,14 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Saídas Realizadas */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Despesas Pagas</span>
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
               <ArrowDown className="w-4 h-4 stroke-[2.5]" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-rose-700">
+          <div className="text-2xl font-bold da-tabular text-rose-700">
             R$ {metrics.totalExpense.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <div className="text-[11px] text-slate-400">
@@ -238,14 +238,14 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Saldo Líquido Operacional */}
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80 p-5 rounded-2xl shadow-xs space-y-2">
+        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80 p-5 rounded-xl shadow-xs space-y-2">
           <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold">
             <span>Saldo Realizado</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
               ✓
             </div>
           </div>
-          <div className="text-2xl font-extrabold font-mono text-emerald-950">
+          <div className="text-2xl font-extrabold da-tabular text-emerald-950">
             R$ {metrics.netBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <div className="text-[11px] text-emerald-700 font-medium">
@@ -254,14 +254,14 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Total de Contratos e Transações */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Lançamentos no Período</span>
             <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-slate-900">
+          <div className="text-2xl font-bold da-tabular text-slate-900">
             {financialTransactions.length} lançamentos
           </div>
           <div className="text-[11px] text-slate-400">
@@ -271,7 +271,7 @@ export const FinancialView: React.FC = () => {
       </div>
 
       {/* Tabela de Lançamentos com Filtros e Busca */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
         {/* Barra Superior de Filtros */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Busca */}
@@ -325,8 +325,8 @@ export const FinancialView: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-900">{tx.description}</div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="font-mono text-[10px] text-cyan-700 font-medium">{tx.id}</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">
+                          <span className="da-tabular text-[10px] text-cyan-700 font-medium">{tx.id}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 da-tabular">
                             {tx.category.replace('_', ' ')}
                           </span>
                         </div>
@@ -336,18 +336,18 @@ export const FinancialView: React.FC = () => {
                           {tx.customerName || tx.supplierName || 'Geral'}
                         </div>
                         {tx.documentNumber && (
-                          <span className="text-[10px] text-slate-400 font-mono">Doc: {tx.documentNumber}</span>
+                          <span className="text-[10px] text-slate-400 da-tabular">Doc: {tx.documentNumber}</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-600">
+                      <td className="py-3.5 px-4 da-tabular text-slate-600">
                         {tx.dueDate}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600">
-                        <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-[10px] font-mono">
+                        <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-[10px] da-tabular">
                           {tx.paymentMethod}
                         </span>
                       </td>
-                      <td className={`py-3.5 px-4 text-right font-mono font-bold text-sm ${
+                      <td className={`py-3.5 px-4 text-right da-tabular font-bold text-sm ${
                         isReceita ? 'text-emerald-700' : 'text-rose-700'
                       }`}>
                         {isReceita ? '+' : '-'} R$ {tx.amount.toFixed(2)}
@@ -374,7 +374,7 @@ export const FinancialView: React.FC = () => {
                             <span>Baixar</span>
                           </button>
                         ) : (
-                          <span className="text-[10px] text-slate-400 font-mono">Liquidado</span>
+                          <span className="text-[10px] text-slate-400 da-tabular">Liquidado</span>
                         )}
                       </td>
                     </tr>
@@ -469,7 +469,7 @@ export const FinancialView: React.FC = () => {
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                     placeholder="0,00"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono font-bold"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
                   />
                 </div>
 
@@ -479,7 +479,7 @@ export const FinancialView: React.FC = () => {
                     type="date"
                     value={formData.dueDate}
                     onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none font-mono"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
                   />
                 </div>
               </div>

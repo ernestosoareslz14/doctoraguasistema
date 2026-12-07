@@ -105,13 +105,13 @@ export const EquipmentsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Banner Superior */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
             <Droplets className="w-4 h-4 text-cyan-600" />
             Parque Instalado Doctor Água · São Luís–MA
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Equipamentos e Purificadores Ativos
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -122,7 +122,7 @@ export const EquipmentsView: React.FC = () => {
         {canCreateEquipment && (
           <button
             onClick={handleOpenNewModal}
-            className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl shadow-md shadow-cyan-600/20 transition-all flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>+ Cadastrar Equipamento</span>
@@ -212,7 +212,7 @@ export const EquipmentsView: React.FC = () => {
       </div>
 
       {/* Barra de Busca e Filtros */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="md:col-span-2 relative">
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
@@ -248,20 +248,20 @@ export const EquipmentsView: React.FC = () => {
           return (
             <div 
               key={p.id} 
-              className="bg-white rounded-2xl border border-slate-200 hover:border-cyan-300 hover:shadow-lg transition-all p-5 flex flex-col justify-between space-y-4 group"
+              className="bg-white rounded-xl border border-slate-200 hover:border-cyan-300 hover:shadow-lg transition-all p-5 flex flex-col justify-between space-y-4 group"
             >
               <div className="space-y-3">
                 {/* Header do Card */}
                 <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
                   <div>
-                    <span className="font-mono text-[10px] font-bold text-cyan-700 uppercase tracking-wider">
+                    <span className="da-tabular text-[10px] font-bold text-cyan-700 uppercase tracking-wider">
                       {p.brand}
                     </span>
                     <h3 className="font-bold text-slate-900 text-sm group-hover:text-cyan-700 transition-colors">
                       {p.model}
                     </h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="font-mono text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                      <span className="da-tabular text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                         {p.serialNumber}
                       </span>
                       <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
@@ -408,7 +408,7 @@ export const EquipmentsView: React.FC = () => {
       {/* MODAL DE HISTÓRICO DE TROCAS DO EQUIPAMENTO */}
       {historyModalPurifier && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center">
@@ -416,7 +416,7 @@ export const EquipmentsView: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm">Histórico de Trocas de Refis</h3>
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-[11px] text-slate-500 da-tabular">
                     {historyModalPurifier.brand} {historyModalPurifier.model} • SN: {historyModalPurifier.serialNumber}
                   </p>
                 </div>
@@ -456,7 +456,7 @@ export const EquipmentsView: React.FC = () => {
                           {new Date(rec.date).toLocaleDateString('pt-BR')}
                         </span>
                         {rec.workOrderCode && (
-                          <span className="font-mono text-[10px] text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded font-bold">
+                          <span className="da-tabular text-[10px] text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded font-bold">
                             {rec.workOrderCode}
                           </span>
                         )}
@@ -499,7 +499,7 @@ export const EquipmentsView: React.FC = () => {
       {/* QUICK REFILL DIALOG */}
       {quickRefillPurifier && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">

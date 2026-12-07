@@ -213,13 +213,13 @@ export const TechniciansView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Executivo com Indicadores de Jornada */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
             <Wrench className="w-3.5 h-3.5 text-cyan-600" />
             Controle Operacional & Equipe de Campo · São Luís–MA
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Gestão de Técnicos, Jornadas e Rastreamento GPS
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -249,7 +249,7 @@ export const TechniciansView: React.FC = () => {
       </div>
 
       {/* 2. Banner de Conformidade Legal e Privacidade (Regra Obrigatória) */}
-      <div className="bg-gradient-to-r from-blue-900 to-cyan-950 text-white rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-cyan-800/40">
+      <div className="bg-gradient-to-r from-blue-900 to-cyan-950 text-white rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-cyan-800/40">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300">
             <ShieldCheck className="w-5 h-5" />
@@ -269,12 +269,12 @@ export const TechniciansView: React.FC = () => {
 
         <div className="flex items-center gap-3 shrink-0 text-xs">
           <div className="bg-black/25 px-3 py-2 rounded-xl border border-white/10 text-center">
-            <div className="text-[10px] text-cyan-300 uppercase font-mono">Em Jornada Ativa</div>
-            <div className="text-lg font-bold font-mono text-emerald-400">{activeTechniciansInWorkday.length}</div>
+            <div className="text-[10px] text-cyan-300 uppercase da-tabular">Em Jornada Ativa</div>
+            <div className="text-lg font-bold da-tabular text-emerald-400">{activeTechniciansInWorkday.length}</div>
           </div>
           <div className="bg-black/25 px-3 py-2 rounded-xl border border-white/10 text-center">
-            <div className="text-[10px] text-cyan-300 uppercase font-mono">Pausa / Fora</div>
-            <div className="text-lg font-bold font-mono text-slate-300">{techniciansOffDuty.length}</div>
+            <div className="text-[10px] text-cyan-300 uppercase da-tabular">Pausa / Fora</div>
+            <div className="text-lg font-bold da-tabular text-slate-300">{techniciansOffDuty.length}</div>
           </div>
         </div>
       </div>
@@ -363,10 +363,10 @@ export const TechniciansView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Coluna Esquerda: Status da Equipe e Privacidade (1 col) */}
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Técnicos em Campo</h3>
-                <span className="text-[10px] text-slate-500 font-mono">São Luís/MA</span>
+                <span className="text-[10px] text-slate-500 da-tabular">São Luís/MA</span>
               </div>
 
               <div className="space-y-2.5">
@@ -409,7 +409,7 @@ export const TechniciansView: React.FC = () => {
                         <span className="text-slate-600">
                           Bairro: <strong>{tech.currentDistrict}</strong>
                         </span>
-                        <div className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
+                        <div className="flex items-center gap-1 da-tabular text-[10px] text-slate-500">
                           <Battery className="w-3 h-3 text-emerald-600" />
                           <span>{tech.batteryLevel || 85}%</span>
                         </div>
@@ -452,7 +452,7 @@ export const TechniciansView: React.FC = () => {
             </div>
 
             {/* Guia de Legenda do Mapa */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs text-xs space-y-2">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs text-xs space-y-2">
               <div className="font-bold text-slate-800">Legenda de Cores no Mapa</div>
               <div className="space-y-1.5 text-[11px] text-slate-600">
                 <div className="flex items-center gap-2">
@@ -477,14 +477,14 @@ export const TechniciansView: React.FC = () => {
 
           {/* Coluna Direita: Mapa Leaflet Interativo de São Luís (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">Mapa de Cobertura Geográfica — São Luís / MA</h2>
                   <p className="text-[11px] text-slate-500">Rastreamento restrito a profissionais com jornada aberta e termo aceito</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
+                  <span className="text-[10px] da-tabular bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     OpenStreetMap Ativo
                   </span>
@@ -513,7 +513,7 @@ export const TechniciansView: React.FC = () => {
                       <Popup>
                         <div className="p-1 space-y-2 text-xs min-w-[200px]">
                           <div className="border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-bold text-cyan-600 uppercase font-mono">Técnico em Campo</span>
+                            <span className="text-[10px] font-bold text-cyan-600 uppercase da-tabular">Técnico em Campo</span>
                             <div className="font-bold text-slate-900 text-sm">{tech.name}</div>
                             <div className="text-[11px] text-slate-500">{tech.vehicle}</div>
                           </div>
@@ -551,7 +551,7 @@ export const TechniciansView: React.FC = () => {
                       <Popup>
                         <div className="p-1 space-y-1.5 text-xs">
                           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
-                            <span className="font-mono font-bold text-cyan-800">{order.code}</span>
+                            <span className="da-tabular font-bold text-cyan-800">{order.code}</span>
                             <span className="text-[10px] font-semibold px-1.5 py-0.2 bg-slate-100 rounded">
                               {order.status}
                             </span>
@@ -575,7 +575,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 5. CONTEÚDO DA ABA 2: CONTROLE DE PONTO & JORNADAS */}
       {activeTab === 'jornadas' && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Registro de Jornadas & Ponto Eletrônico</h2>
@@ -585,7 +585,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200/80">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
                 <tr>
                   <th className="py-3 px-4">Técnico</th>
                   <th className="py-3 px-4">Data</th>
@@ -609,8 +609,8 @@ export const TechniciansView: React.FC = () => {
                         <div className="font-bold text-slate-900">{session.technicianName}</div>
                         <div className="text-[11px] text-slate-500">{tech?.vehicle || 'Veículo Doctor Água'}</div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-700">{session.date}</td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-800">
+                      <td className="py-3 px-4 da-tabular text-slate-700">{session.date}</td>
+                      <td className="py-3 px-4 da-tabular font-bold text-slate-800">
                         {new Date(session.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </td>
                       <td className="py-3 px-4">
@@ -627,14 +627,14 @@ export const TechniciansView: React.FC = () => {
                           <span className="text-slate-400 text-[11px]">Nenhum intervalo</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-700">
+                      <td className="py-3 px-4 da-tabular text-slate-700">
                         {session.endedAt ? (
                           new Date(session.endedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
                         ) : (
-                          <span className="text-cyan-700 font-semibold font-mono">Em andamento</span>
+                          <span className="text-cyan-700 font-semibold da-tabular">Em andamento</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-800">
+                      <td className="py-3 px-4 da-tabular font-bold text-slate-800">
                         {session.totalWorkedMinutes ? (
                           `${Math.floor(session.totalWorkedMinutes / 60)}h ${session.totalWorkedMinutes % 60}m`
                         ) : (
@@ -646,7 +646,7 @@ export const TechniciansView: React.FC = () => {
                           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           <span>Consentimento Válido</span>
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-slate-400 da-tabular">
                           {new Date(session.gpsConsentTimestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </td>
@@ -682,7 +682,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 6. CONTEÚDO DA ABA 3: CHECK-INS & TRILHA DE CAMPO */}
       {activeTab === 'checkins' && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Trilha de Check-in, Check-out e Atividades</h2>
@@ -692,7 +692,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200/80">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
                 <tr>
                   <th className="py-3 px-4">Horário</th>
                   <th className="py-3 px-4">Técnico</th>
@@ -706,7 +706,7 @@ export const TechniciansView: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {technicianActivityLogs.map(log => (
                   <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">
+                    <td className="py-3 px-4 da-tabular text-slate-700 whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </td>
                     <td className="py-3 px-4 font-bold text-slate-900">{log.technicianName}</td>
@@ -732,7 +732,7 @@ export const TechniciansView: React.FC = () => {
                     <td className="py-3 px-4">
                       {log.workOrderCode ? (
                         <div>
-                          <span className="font-mono font-bold text-cyan-700">{log.workOrderCode}</span>
+                          <span className="da-tabular font-bold text-cyan-700">{log.workOrderCode}</span>
                           <div className="text-[11px] text-slate-600 truncate max-w-[180px]">{log.customerName}</div>
                         </div>
                       ) : (
@@ -746,7 +746,7 @@ export const TechniciansView: React.FC = () => {
                       </div>
                       {log.address && <div className="text-[10px] text-slate-500 truncate max-w-[160px]">{log.address}</div>}
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
+                    <td className="py-3 px-4 da-tabular text-[11px] text-slate-600">
                       {log.latitude && log.longitude ? (
                         <span>[{log.latitude.toFixed(4)}, {log.longitude.toFixed(4)}]</span>
                       ) : (
@@ -756,7 +756,7 @@ export const TechniciansView: React.FC = () => {
                     <td className="py-3 px-4 text-[11px] text-slate-600 max-w-xs">
                       <div>{log.notes || 'Registro regular do sistema.'}</div>
                       {log.accuracyMeters && (
-                        <span className="text-[10px] text-slate-400 font-mono">Precisão: ~{log.accuracyMeters}m</span>
+                        <span className="text-[10px] text-slate-400 da-tabular">Precisão: ~{log.accuracyMeters}m</span>
                       )}
                     </td>
                   </tr>
@@ -772,45 +772,45 @@ export const TechniciansView: React.FC = () => {
         <div className="space-y-6">
           {/* Grid de 4 Cards Grandes de Indicadores Globais */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Resolução 1ª Visita (Fix Rate)</span>
                 <Award className="w-4 h-4 text-emerald-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-emerald-700">93.8%</div>
+              <div className="text-2xl font-bold da-tabular text-emerald-700">93.8%</div>
               <p className="text-[11px] text-slate-500">Sem retrabalho ou retorno por falta de peças</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Tempo Médio Atendimento (TMA)</span>
                 <Clock className="w-4 h-4 text-cyan-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-cyan-800">38 min</div>
+              <div className="text-2xl font-bold da-tabular text-cyan-800">38 min</div>
               <p className="text-[11px] text-slate-500">Tempo de execução no purificador do cliente</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Índice de Pontualidade</span>
                 <CheckSquare className="w-4 h-4 text-blue-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-blue-700">97.8%</div>
+              <div className="text-2xl font-bold da-tabular text-blue-700">97.8%</div>
               <p className="text-[11px] text-slate-500">Chegadas dentro da janela de horário agendada</p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>NPS / Avaliação Média</span>
                 <Flame className="w-4 h-4 text-amber-500" />
               </div>
-              <div className="text-2xl font-bold font-mono text-amber-600">★ 4.92 / 5.0</div>
+              <div className="text-2xl font-bold da-tabular text-amber-600">★ 4.92 / 5.0</div>
               <p className="text-[11px] text-slate-500">Baseado em 142 pesquisas pós-serviço em São Luís</p>
             </div>
           </div>
 
           {/* Tabela de Produtividade Individual por Técnico */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
             <div className="p-5 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900">Desempenho Individual da Equipe</h2>
               <p className="text-xs text-slate-500 mt-0.5">Métricas consolidadas de eficiência, tempo em trânsito e qualidade técnica</p>
@@ -818,7 +818,7 @@ export const TechniciansView: React.FC = () => {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200/80">
+                <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
                   <tr>
                     <th className="py-3 px-4">Técnico</th>
                     <th className="py-3 px-4">OS Hoje</th>
@@ -837,30 +837,30 @@ export const TechniciansView: React.FC = () => {
                         <div className="font-bold text-slate-900">{tech.name}</div>
                         <div className="text-[11px] text-slate-500">{tech.vehicle}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-800">
+                      <td className="py-3.5 px-4 da-tabular font-bold text-slate-800">
                         {tech.completedOrdersToday} / {tech.assignedOrdersToday}
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-emerald-700">{tech.firstTimeFixRate || 92}%</span>
+                          <span className="da-tabular font-bold text-emerald-700">{tech.firstTimeFixRate || 92}%</span>
                           <div className="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                             <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${tech.firstTimeFixRate || 92}%` }}></div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-700">
+                      <td className="py-3.5 px-4 da-tabular text-slate-700">
                         {tech.avgServiceTimeMinutes || 38} min
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-700">
+                      <td className="py-3.5 px-4 da-tabular text-slate-700">
                         {tech.avgTransitTimeMinutes || 20} min
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-blue-700">
+                      <td className="py-3.5 px-4 da-tabular font-bold text-blue-700">
                         {tech.punctualityRate || 96}%
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-amber-600">
+                      <td className="py-3.5 px-4 da-tabular font-bold text-amber-600">
                         ★ {tech.rating.toFixed(2)}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-800">
+                      <td className="py-3.5 px-4 da-tabular text-slate-800">
                         {tech.totalHoursWorkedMonth || 160}h
                       </td>
                     </tr>
@@ -874,7 +874,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 8. CONTEÚDO DA ABA 5: OCORRÊNCIAS & ATRASOS */}
       {activeTab === 'ocorrencias' && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Ocorrências, Trânsito e Justificativas de Campo</h2>
@@ -892,7 +892,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200/80">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
                 <tr>
                   <th className="py-3 px-4">Horário</th>
                   <th className="py-3 px-4">Técnico</th>
@@ -908,7 +908,7 @@ export const TechniciansView: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {technicianOccurrences.map(occ => (
                   <tr key={occ.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-slate-700 whitespace-nowrap">
+                    <td className="py-3.5 px-4 da-tabular text-slate-700 whitespace-nowrap">
                       {new Date(occ.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-900">{occ.technicianName}</td>
@@ -917,11 +917,11 @@ export const TechniciansView: React.FC = () => {
                         {occ.type.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-cyan-700">
+                    <td className="py-3.5 px-4 da-tabular font-bold text-cyan-700">
                       {occ.workOrderCode || '—'}
                     </td>
                     <td className="py-3.5 px-4 text-slate-700">{occ.district || 'São Luís'}</td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-amber-700">
+                    <td className="py-3.5 px-4 da-tabular font-bold text-amber-700">
                       +{occ.delayMinutesEstimated || 0} min
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 max-w-sm">
@@ -961,12 +961,12 @@ export const TechniciansView: React.FC = () => {
             const linkedUser = users.find(u => u.id === tech.userId || u.email === tech.userEmail);
 
             return (
-              <div key={tech.id} className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4 flex flex-col justify-between">
+              <div key={tech.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="font-bold text-slate-900 text-base">{tech.name}</h3>
-                      <div className="text-xs text-slate-500 font-mono mt-0.5">{tech.phone}</div>
+                      <div className="text-xs text-slate-500 da-tabular mt-0.5">{tech.phone}</div>
                     </div>
 
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-100 text-cyan-800">
@@ -977,11 +977,11 @@ export const TechniciansView: React.FC = () => {
                   <div className="p-3 bg-slate-50 rounded-xl space-y-2 text-xs">
                     <div className="flex items-center justify-between text-slate-600">
                       <span>CPF:</span>
-                      <strong className="font-mono text-slate-800">{tech.cpf || '812.449.012-33'}</strong>
+                      <strong className="da-tabular text-slate-800">{tech.cpf || '812.449.012-33'}</strong>
                     </div>
                     <div className="flex items-center justify-between text-slate-600">
                       <span>CNH:</span>
-                      <strong className="font-mono text-slate-800">{tech.cnh || '04882190332'}</strong>
+                      <strong className="da-tabular text-slate-800">{tech.cnh || '04882190332'}</strong>
                     </div>
                     <div className="flex items-center justify-between text-slate-600">
                       <span>Veículo:</span>
@@ -998,13 +998,13 @@ export const TechniciansView: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 text-center text-xs">
                     <div className="p-2.5 rounded-xl border border-slate-100 bg-white">
                       <span className="text-slate-400 block text-[10px]">OS Hoje</span>
-                      <span className="font-mono font-bold text-slate-800 text-base">
+                      <span className="da-tabular font-bold text-slate-800 text-base">
                         {tech.completedOrdersToday} / {tech.assignedOrdersToday}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-xl border border-slate-100 bg-white">
                       <span className="text-slate-400 block text-[10px]">Avaliação</span>
-                      <span className="font-mono font-bold text-amber-600 text-base">
+                      <span className="da-tabular font-bold text-amber-600 text-base">
                         ★ {tech.rating.toFixed(2)}
                       </span>
                     </div>
@@ -1030,7 +1030,7 @@ export const TechniciansView: React.FC = () => {
       {/* MODAL: CADASTRAR TÉCNICO & VINCULAR A USUÁRIO */}
       {isNewTechModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center">
@@ -1156,7 +1156,7 @@ export const TechniciansView: React.FC = () => {
       {/* MODAL: REGISTRAR OCORRÊNCIA / ATRASO */}
       {isOccurrenceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -1224,7 +1224,7 @@ export const TechniciansView: React.FC = () => {
                     step="5"
                     value={occDelay}
                     onChange={e => setOccDelay(parseInt(e.target.value))}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl font-mono focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl da-tabular focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
               </div>

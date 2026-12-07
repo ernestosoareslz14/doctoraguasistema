@@ -159,7 +159,7 @@ export const TechnicianMobileView: React.FC = () => {
   return (
     <div className="max-w-md mx-auto space-y-4 pb-16 font-sans">
       {/* 1. Barra Superior Mobile com Seletor de Perfil do Técnico */}
-      <div className="bg-slate-900 text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-3">
+      <div className="bg-slate-900 text-white p-4 rounded-xl shadow-lg border border-slate-800 space-y-3">
         <div className="flex items-center justify-between">
           <button
             onClick={() => setTechnicianMode(false)}
@@ -173,7 +173,7 @@ export const TechnicianMobileView: React.FC = () => {
           <select
             value={currentTech.id}
             onChange={e => setActiveTechnicianId(e.target.value)}
-            className="bg-slate-800 text-[11px] text-slate-200 border border-slate-700 rounded-lg px-2 py-1 font-mono focus:ring-1 focus:ring-cyan-500"
+            className="bg-slate-800 text-[11px] text-slate-200 border border-slate-700 rounded-lg px-2 py-1 da-tabular focus:ring-1 focus:ring-cyan-500"
           >
             {technicians.map(t => (
               <option key={t.id} value={t.id}>{t.name}</option>
@@ -183,13 +183,13 @@ export const TechnicianMobileView: React.FC = () => {
 
         <div className="flex items-center justify-between pt-1">
           <div>
-            <div className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">TÉCNICO DE CAMPO</div>
+            <div className="text-[10px] text-slate-400 da-tabular uppercase tracking-wider">TÉCNICO DE CAMPO</div>
             <div className="text-base font-bold text-white">{currentTech.name}</div>
             <div className="text-xs text-cyan-300 font-medium">{currentTech.vehicle}</div>
           </div>
 
           <div className="text-right">
-            <div className="text-xl font-bold font-mono text-cyan-400">
+            <div className="text-xl font-bold da-tabular text-cyan-400">
               {currentTech.completedOrdersToday} / {currentTech.assignedOrdersToday}
             </div>
             <div className="text-[10px] text-slate-400">OS Concluídas Hoje</div>
@@ -198,7 +198,7 @@ export const TechnicianMobileView: React.FC = () => {
       </div>
 
       {/* 2. Cartão de Controle da Jornada & Ponto com Aviso Legal LGPD */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-sm space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-700" />
@@ -217,7 +217,7 @@ export const TechnicianMobileView: React.FC = () => {
         </div>
 
         {/* Indicador de Status do GPS e Privacidade */}
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+        <div className="p-3 rounded-xl bg-slate-50 border border-[#E2E8F0] space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               {isWorkdayActive ? (
@@ -233,7 +233,7 @@ export const TechnicianMobileView: React.FC = () => {
               )}
             </div>
 
-            <div className="text-[10px] text-slate-500 font-mono">
+            <div className="text-[10px] text-slate-500 da-tabular">
               Bairro: {currentTech.currentDistrict}
             </div>
           </div>
@@ -301,11 +301,11 @@ export const TechnicianMobileView: React.FC = () => {
 
       {/* 3. Cartão da Ordem de Serviço em Atendimento */}
       {activeOrder ? (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden space-y-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-md overflow-hidden space-y-4">
           {/* Header da OS */}
           <div className="bg-gradient-to-r from-cyan-900 to-slate-900 text-white p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-cyan-300">{activeOrder.code}</span>
+              <span className="da-tabular text-xs font-bold text-cyan-300">{activeOrder.code}</span>
               <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
                 {activeOrder.status.replace(/_/g, ' ')}
               </span>
@@ -346,7 +346,7 @@ export const TechnicianMobileView: React.FC = () => {
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-800">Ciclo Operacional de Campo:</span>
-                <span className="font-mono text-cyan-700 font-semibold">{activeOrder.scheduledTimeWindow}</span>
+                <span className="da-tabular text-cyan-700 font-semibold">{activeOrder.scheduledTimeWindow}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -385,7 +385,7 @@ export const TechnicianMobileView: React.FC = () => {
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Check-in registrado via GPS</span>
                   </div>
-                  <span className="font-mono font-bold">
+                  <span className="da-tabular font-bold">
                     {new Date(activeOrder.checkInAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -397,7 +397,7 @@ export const TechnicianMobileView: React.FC = () => {
           <div className="px-4 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-800">Conformidade e Laudo Multi-Camadas:</span>
-              <span className={`font-bold font-mono px-2 py-0.5 rounded ${
+              <span className={`font-bold da-tabular px-2 py-0.5 rounded ${
                 totalVerificationsCount === 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
               }`}>
                 {totalVerificationsCount} de 4 Verificações
@@ -422,13 +422,13 @@ export const TechnicianMobileView: React.FC = () => {
 
           {/* Laudo de Qualidade da Água (TDS Meter + Pressão) */}
           <div className="px-4 space-y-4 text-xs">
-            <div className="p-3.5 bg-cyan-50/50 border border-cyan-200 rounded-2xl space-y-3">
+            <div className="p-3.5 bg-cyan-50/50 border border-cyan-200 rounded-xl space-y-3">
               <div className="font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Droplets className="w-4 h-4 text-cyan-600" />
                   Laudo Técnico de Pureza da Água (TDS Meter)
                 </span>
-                <span className="text-[10px] text-cyan-700 font-mono font-bold">SLZ–MA</span>
+                <span className="text-[10px] text-cyan-700 da-tabular font-bold">SLZ–MA</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -439,7 +439,7 @@ export const TechnicianMobileView: React.FC = () => {
                     step="0.1"
                     value={pressure}
                     onChange={e => setPressure(parseFloat(e.target.value))}
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-center font-mono font-bold text-slate-800 focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-center da-tabular font-bold text-slate-800 focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
                 <div>
@@ -448,7 +448,7 @@ export const TechnicianMobileView: React.FC = () => {
                     type="number"
                     value={tdsIn}
                     onChange={e => setTdsIn(parseInt(e.target.value))}
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-center font-mono font-bold text-slate-800 focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-center da-tabular font-bold text-slate-800 focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
                 <div>
@@ -457,7 +457,7 @@ export const TechnicianMobileView: React.FC = () => {
                     type="number"
                     value={tdsOut}
                     onChange={e => setTdsOut(parseInt(e.target.value))}
-                    className="w-full p-2 bg-white border border-emerald-300 rounded-lg text-center font-mono font-bold text-emerald-700 focus:ring-1 focus:ring-emerald-500"
+                    className="w-full p-2 bg-white border border-emerald-300 rounded-lg text-center da-tabular font-bold text-emerald-700 focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -520,7 +520,7 @@ export const TechnicianMobileView: React.FC = () => {
                 <PenTool className="w-3.5 h-3.5 text-cyan-600" />
                 <span>Assinatura Digital de Quem Recebeu o Atendimento</span>
               </label>
-              <div className="border border-slate-300 rounded-2xl bg-slate-50 p-3 space-y-2">
+              <div className="border border-slate-300 rounded-xl bg-slate-50 p-3 space-y-2">
                 <input
                   type="text"
                   placeholder="Nome do cliente por extenso..."
@@ -545,7 +545,7 @@ export const TechnicianMobileView: React.FC = () => {
             <div className="pt-2 pb-4">
               <button
                 onClick={handleFinishWorkOrder}
-                className="w-full py-3.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-2xl shadow-md transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4 stroke-[3]" />
                 <span>Concluir OS e Realizar Check-out</span>
@@ -554,7 +554,7 @@ export const TechnicianMobileView: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl p-6 text-center text-slate-500 text-xs">
+        <div className="bg-white rounded-xl p-6 text-center text-slate-500 text-xs">
           Nenhuma ordem de serviço pendente para este técnico no momento.
         </div>
       )}
@@ -562,14 +562,14 @@ export const TechnicianMobileView: React.FC = () => {
       {/* MODAL: TERMO DE CONSENTIMENTO DE GPS (LGPD) */}
       {isConsentModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
               <div className="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">Aviso de Monitoramento GPS</h3>
-                <span className="text-[10px] text-cyan-700 font-mono">Conformidade Legal & LGPD</span>
+                <span className="text-[10px] text-cyan-700 da-tabular">Conformidade Legal & LGPD</span>
               </div>
             </div>
 
@@ -622,7 +622,7 @@ export const TechnicianMobileView: React.FC = () => {
       {/* MODAL: PAUSA NA JORNADA (ALMOÇO) */}
       {isPauseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100">
               <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <Pause className="w-4 h-4" />
@@ -673,7 +673,7 @@ export const TechnicianMobileView: React.FC = () => {
       {/* MODAL: REPORTAR OCORRÊNCIA EM CAMPO */}
       {isOccurrenceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100">
               <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-4 h-4" />
@@ -707,7 +707,7 @@ export const TechnicianMobileView: React.FC = () => {
                   step="5"
                   value={occurrenceDelay}
                   onChange={e => setOccurrenceDelay(parseInt(e.target.value))}
-                  className="w-full p-2 border border-slate-300 rounded-xl font-mono text-center"
+                  className="w-full p-2 border border-slate-300 rounded-xl da-tabular text-center"
                 />
               </div>
 

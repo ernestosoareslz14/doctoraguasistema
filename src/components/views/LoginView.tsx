@@ -76,48 +76,36 @@ export const LoginView: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#071322] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 selection:bg-cyan-500 selection:text-white relative overflow-hidden">
-      {/* Luzes de fundo e efeitos sutis de água */}
-      <div className="absolute top-0 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 -right-40 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Onda decorativa de fundo */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 opacity-20 pointer-events-none">
-        <svg className="w-full h-full" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none">
-          <path d="M0,64L80,80C160,96,320,128,480,128C640,128,800,96,960,85.3C1120,75,1280,85,1360,90.7L1440,96L1440,160L1360,160C1280,160,1120,160,960,160C800,160,640,160,480,160C320,160,160,160,80,160L0,160Z" fill="#06b6d4" />
-        </svg>
-      </div>
-
-      <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+    <div className="min-h-screen bg-[#0F172A] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 selection:bg-[#06B6D4] selection:text-white">
+      <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         {/* Painel Esquerdo: Identidade e Seletor Rápido de Perfis (Demonstração) */}
         <div className="lg:col-span-5 space-y-6 text-white">
           <div className="flex flex-col items-start gap-2">
-            {/* Logomarca oficial (versão branca para fundo escuro) */}
-            <BrandLogo background="dark" className="h-16 w-auto" />
-            <p className="text-xs text-slate-400">São Luís–MA · Plataforma de Gestão Integrada</p>
+            <BrandLogo background="dark" className="h-14 w-auto" />
+            <p className="text-[13px] text-slate-400">São Luís–MA · Plataforma de Gestão Integrada</p>
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-[26px] sm:text-[30px] font-bold tracking-[-0.025em] text-white leading-tight">
               Acesso Seguro com Controle Individual de Usuários
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Autenticação com JWT, proteção de credenciais, controle granular de permissões e isolamento estrito de dados por perfil.
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Autenticação com JWT, controle granular de permissões por perfil e rastreabilidade completa da operação.
             </p>
           </div>
 
           {/* Destaque das 7 Personas / Perfis Obrigatórios */}
-          <div className="bg-[#0c1d33]/90 border border-slate-700/60 rounded-2xl p-4 shadow-xl backdrop-blur-md space-y-3">
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[12px] font-semibold text-[#06B6D4] uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>7 Perfis Obrigatórios para Teste Rápido</span>
+                <span>Acesso Rápido por Perfil</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">1-Clique</span>
+              <span className="text-[11px] text-slate-400">1-Clique</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 max-h-72 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 gap-2 max-h-72 overflow-y-auto sidebar-scroll pr-1">
               {roleProfiles.map((p) => (
                 <button
                   key={p.role}
@@ -127,18 +115,18 @@ export const LoginView: React.FC = () => {
                     setPassword('DoctorAgua2026!');
                     quickLoginAs(p.role);
                   }}
-                  className="w-full text-left p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/50 transition-all group flex items-center justify-between"
+                  className="w-full text-left p-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-slate-800 hover:border-[#06B6D4]/50 transition-all group flex items-center justify-between cursor-pointer"
                 >
                   <div className="min-w-0 pr-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-200 group-hover:text-cyan-300 transition-colors">
+                      <span className="text-[13px] font-semibold text-slate-100 group-hover:text-[#06B6D4] transition-colors">
                         {p.label}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">({p.name})</span>
+                      <span className="text-[11px] text-slate-400">({p.name})</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 truncate mt-0.5">{p.desc}</p>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{p.desc}</p>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0 group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#06B6D4] shrink-0 group-hover:translate-x-0.5 transition-all" />
                 </button>
               ))}
             </div>
@@ -162,12 +150,12 @@ export const LoginView: React.FC = () => {
 
         {/* Painel Direito: Formulário de Login */}
         <div className="lg:col-span-7">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 p-7 sm:p-9 space-y-6">
+          <div className="bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-7 sm:p-9 space-y-6">
             <div className="space-y-1">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
                 Entrar na Plataforma
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-[#64748B]">
                 Informe seu e-mail corporativo e senha de acesso individual.
               </p>
             </div>
@@ -267,7 +255,7 @@ export const LoginView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading || lockoutCountdown !== null}
-                className="w-full py-3 px-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-11 px-4 bg-[#0369A1] hover:bg-[#0284C7] text-white font-semibold text-sm rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isLoading ? (
                   <>

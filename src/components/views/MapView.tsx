@@ -188,13 +188,13 @@ export const MapView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* 1. Header do Módulo com Identidade Doctor Água 360 */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
             <CalendarIcon className="w-4 h-4 text-cyan-600" />
             Logística & Frota Operacional · São Luís–MA
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Agenda Operacional, Rotas & Frota
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -207,7 +207,7 @@ export const MapView: React.FC = () => {
           {hasPermission('ordens_servico', 'canCreate') && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>+ Novo Atendimento</span>
@@ -229,32 +229,32 @@ export const MapView: React.FC = () => {
 
       {/* 2. Faixa de Indicadores de Campo e Frota */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
             <CalendarIcon className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] font-semibold text-slate-500 block">Agendados Hoje</span>
-            <span className="text-2xl font-black text-slate-900 font-mono">{todayOrders.length}</span>
+            <span className="text-2xl font-black text-slate-900 da-tabular">{todayOrders.length}</span>
             <span className="text-[10px] text-slate-400 block mt-0.5">{completedTodayCount} concluídos</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <Navigation className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] font-semibold text-slate-500 block">Técnicos em Rota</span>
-            <span className="text-2xl font-black text-blue-600 font-mono">{enRouteCount}</span>
+            <span className="text-2xl font-black text-blue-600 da-tabular">{enRouteCount}</span>
             <span className="text-[10px] text-slate-400 block mt-0.5">Em atendimento externo</span>
           </div>
         </div>
 
-        <div className={`p-4 rounded-2xl border shadow-xs flex items-center gap-3.5 transition-all ${
+        <div className={`p-4 rounded-xl border shadow-xs flex items-center gap-3.5 transition-all ${
           scheduleConflicts.length > 0 
             ? 'bg-amber-50/60 border-amber-300' 
-            : 'bg-white border-slate-200/90'
+            : 'bg-white border-[#E2E8F0]'
         }`}>
           <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
             scheduleConflicts.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-600'
@@ -263,7 +263,7 @@ export const MapView: React.FC = () => {
           </div>
           <div>
             <span className="text-[11px] font-semibold text-slate-500 block">Conflitos de Horário</span>
-            <span className={`text-2xl font-black font-mono ${
+            <span className={`text-2xl font-black da-tabular ${
               scheduleConflicts.length > 0 ? 'text-amber-700' : 'text-emerald-700'
             }`}>
               {scheduleConflicts.length}
@@ -274,10 +274,10 @@ export const MapView: React.FC = () => {
           </div>
         </div>
 
-        <div className={`p-4 rounded-2xl border shadow-xs flex items-center gap-3.5 transition-all ${
+        <div className={`p-4 rounded-xl border shadow-xs flex items-center gap-3.5 transition-all ${
           pendingOilChangesCount > 0 
             ? 'bg-rose-50/60 border-rose-300' 
-            : 'bg-white border-slate-200/90'
+            : 'bg-white border-[#E2E8F0]'
         }`}>
           <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
             pendingOilChangesCount > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'
@@ -286,7 +286,7 @@ export const MapView: React.FC = () => {
           </div>
           <div>
             <span className="text-[11px] font-semibold text-slate-500 block">Alertas de Frota</span>
-            <span className={`text-2xl font-black font-mono ${
+            <span className={`text-2xl font-black da-tabular ${
               pendingOilChangesCount > 0 ? 'text-rose-700' : 'text-slate-900'
             }`}>
               {pendingOilChangesCount}
@@ -304,7 +304,7 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('agenda')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'agenda'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-md shadow-cyan-600/20'
+              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -316,13 +316,13 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('rotas')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'rotas'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-md shadow-cyan-600/20'
+              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
           <Navigation className="w-4 h-4" />
           <span>Rotas Inteligentes & Mapa</span>
-          <span className="px-1.5 py-0.2 rounded-md bg-white/20 text-white text-[10px] font-mono">
+          <span className="px-1.5 py-0.2 rounded-md bg-white/20 text-white text-[10px] da-tabular">
             {activeRouteStops.length} paradas
           </span>
         </button>
@@ -331,13 +331,13 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('frota')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'frota'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-md shadow-cyan-600/20'
+              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
           <Car className="w-4 h-4" />
           <span>Controle de Frota & Motos</span>
-          <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-slate-700 text-[10px] font-mono">
+          <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-slate-700 text-[10px] da-tabular">
             {motorcycles.length} motos
           </span>
         </button>
@@ -350,7 +350,7 @@ export const MapView: React.FC = () => {
         <div className="space-y-4">
           {/* Banner de Conflitos Detectados (Se houver) */}
           {scheduleConflicts.length > 0 && (
-            <div className="p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-950 animate-in fade-in">
+            <div className="p-4 bg-amber-50 border border-amber-300 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-950 animate-in fade-in">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
@@ -373,7 +373,7 @@ export const MapView: React.FC = () => {
           )}
 
           {/* Barra de Filtros da Agenda */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Alternador Diário / Semanal */}
               <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
@@ -498,7 +498,7 @@ export const MapView: React.FC = () => {
 
           {/* VISUALIZAÇÃO DIÁRIA (TIMELINE DE HORÁRIOS) */}
           {calendarView === 'DIARIO' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-cyan-600" />
@@ -534,7 +534,7 @@ export const MapView: React.FC = () => {
                       >
                         <div className="space-y-1.5 flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono font-bold text-cyan-700 text-xs">
+                            <span className="da-tabular font-bold text-cyan-700 text-xs">
                               {order.code}
                             </span>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
@@ -565,7 +565,7 @@ export const MapView: React.FC = () => {
                               <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
                               <span className="truncate max-w-xs">{order.address}</span>
                             </span>
-                            <span className="flex items-center gap-1 font-mono font-semibold text-slate-800">
+                            <span className="flex items-center gap-1 da-tabular font-semibold text-slate-800">
                               <Clock className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
                               {order.scheduledTimeWindow}
                             </span>
@@ -607,7 +607,7 @@ export const MapView: React.FC = () => {
 
           {/* VISUALIZAÇÃO SEMANAL (SEGUNDA A SÁBADO) */}
           {calendarView === 'SEMANAL' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-cyan-600" />
@@ -629,9 +629,9 @@ export const MapView: React.FC = () => {
 
                   return (
                     <div key={day} className="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-[#E2E8F0]">
                         <span className="font-bold text-xs text-slate-800">{day}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-800 font-bold">
+                        <span className="text-[10px] da-tabular px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-800 font-bold">
                           {dayOrders.length}
                         </span>
                       </div>
@@ -649,8 +649,8 @@ export const MapView: React.FC = () => {
                               className="p-2.5 bg-white rounded-lg border border-slate-200 hover:border-cyan-400 hover:shadow-xs transition-all cursor-pointer space-y-1 text-[11px]"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="font-mono font-bold text-cyan-700 text-[10px]">{o.code}</span>
-                                <span className="text-[9px] font-mono text-slate-500">{o.scheduledTimeWindow.split(' - ')[0]}</span>
+                                <span className="da-tabular font-bold text-cyan-700 text-[10px]">{o.code}</span>
+                                <span className="text-[9px] da-tabular text-slate-500">{o.scheduledTimeWindow.split(' - ')[0]}</span>
                               </div>
                               <div className="font-semibold text-slate-900 line-clamp-1">{o.customerName}</div>
                               <div className="text-[10px] text-slate-500 flex items-center gap-1">
@@ -679,7 +679,7 @@ export const MapView: React.FC = () => {
       {activeTab === 'rotas' && (
         <div className="space-y-4">
           {/* Seletor do Técnico e Ações de Otimização */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <label className="text-xs font-bold text-slate-700 whitespace-nowrap">
                 Rota do Técnico:
@@ -711,7 +711,7 @@ export const MapView: React.FC = () => {
           {/* Grid com Mapa e Lista Lateral de Paradas Sequenciadas */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Mapa Interativo de São Luís (8 colunas) */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div className="lg:col-span-7 bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Navigation className="w-4 h-4 text-cyan-600" />
@@ -719,7 +719,7 @@ export const MapView: React.FC = () => {
                     Mapa de Visitas Sequenciadas · São Luís–MA
                   </h3>
                 </div>
-                <span className="text-[11px] font-mono text-cyan-700 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-200 font-bold">
+                <span className="text-[11px] da-tabular text-cyan-700 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-200 font-bold">
                   {activeRouteStops.length} Paradas Conectadas
                 </span>
               </div>
@@ -763,7 +763,7 @@ export const MapView: React.FC = () => {
                           <div className="p-2 space-y-2 text-xs font-sans">
                             <div className="flex items-center justify-between gap-2 border-b pb-1">
                               <span className="font-bold text-cyan-800">Parada #{idx + 1}</span>
-                              <span className="font-mono text-[10px] text-slate-500">{stop.code}</span>
+                              <span className="da-tabular text-[10px] text-slate-500">{stop.code}</span>
                             </div>
 
                             <div>
@@ -806,7 +806,7 @@ export const MapView: React.FC = () => {
             </div>
 
             {/* Lista Sequencial de Paradas com Reordenação Manual (5 colunas) */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
@@ -826,11 +826,11 @@ export const MapView: React.FC = () => {
                       </div>
                       <div>
                         <span className="font-bold text-slate-900">{activeRouteMoto.model}</span>
-                        <span className="font-mono text-[10px] text-slate-500 block">Placa: {activeRouteMoto.plate}</span>
+                        <span className="da-tabular text-[10px] text-slate-500 block">Placa: {activeRouteMoto.plate}</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono font-bold text-slate-800">{activeRouteMoto.currentKm} km</span>
+                      <span className="da-tabular font-bold text-slate-800">{activeRouteMoto.currentKm} km</span>
                       <span className="text-[10px] text-emerald-600 block">{activeRouteMoto.consumptionAvgKmL} km/L</span>
                     </div>
                   </div>
@@ -856,7 +856,7 @@ export const MapView: React.FC = () => {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-start gap-2.5 min-w-0">
-                              <span className="w-6 h-6 rounded-lg bg-cyan-600 text-white font-extrabold flex items-center justify-center shrink-0 font-mono text-xs">
+                              <span className="w-6 h-6 rounded-lg bg-cyan-600 text-white font-extrabold flex items-center justify-center shrink-0 da-tabular text-xs">
                                 {index + 1}
                               </span>
                               <div className="min-w-0">
@@ -889,7 +889,7 @@ export const MapView: React.FC = () => {
                           </div>
 
                           <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-                            <span className="font-mono font-semibold text-cyan-800 flex items-center gap-1">
+                            <span className="da-tabular font-semibold text-cyan-800 flex items-center gap-1">
                               <Clock className="w-3 h-3" />
                               {stop.scheduledTimeWindow}
                             </span>
@@ -931,7 +931,7 @@ export const MapView: React.FC = () => {
                   <span className="font-bold text-white text-xs">{activeRouteStops.length} atendimentos programados</span>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono font-bold text-cyan-400">~14.5 km percurso</span>
+                  <span className="da-tabular font-bold text-cyan-400">~14.5 km percurso</span>
                   <span className="text-[10px] text-emerald-400 block">Economia de ~25 min</span>
                 </div>
               </div>
@@ -946,7 +946,7 @@ export const MapView: React.FC = () => {
       {activeTab === 'frota' && (
         <div className="space-y-5">
           {/* Top Bar da Frota */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
             <div>
               <h3 className="font-bold text-slate-900 text-sm">
                 Motocicletas Operacionais da Doctor Água
@@ -978,7 +978,7 @@ export const MapView: React.FC = () => {
                   setMotoToEdit(null);
                   setIsNewMotoModalOpen(true);
                 }}
-                className="px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+ Nova Moto</span>
@@ -996,12 +996,12 @@ export const MapView: React.FC = () => {
               return (
                 <div 
                   key={moto.id}
-                  className={`bg-white rounded-2xl border p-4 shadow-xs transition-all flex flex-col justify-between space-y-3 ${
+                  className={`bg-white rounded-xl border p-4 shadow-xs transition-all flex flex-col justify-between space-y-3 ${
                     isOilOverdue 
                       ? 'border-rose-300 ring-2 ring-rose-200' 
                       : isOilWarning 
                       ? 'border-amber-300' 
-                      : 'border-slate-200/90'
+                      : 'border-[#E2E8F0]'
                   }`}
                 >
                   <div className="space-y-2.5">
@@ -1014,13 +1014,13 @@ export const MapView: React.FC = () => {
                             <span>BRASIL</span>
                             <span>🇧🇷</span>
                           </div>
-                          <div className="bg-white text-slate-900 font-mono font-black text-xs px-2 py-0.5 tracking-wider">
+                          <div className="bg-white text-slate-900 da-tabular font-black text-xs px-2 py-0.5 tracking-wider">
                             {moto.plate}
                           </div>
                         </div>
 
                         <h4 className="font-bold text-slate-900 text-sm mt-1.5">{moto.model}</h4>
-                        <span className="text-[10px] text-slate-500 font-mono">Ano {moto.year}</span>
+                        <span className="text-[10px] text-slate-500 da-tabular">Ano {moto.year}</span>
                       </div>
 
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -1046,11 +1046,11 @@ export const MapView: React.FC = () => {
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
                         <span className="text-slate-400 block text-[10px] uppercase font-bold">Odômetro</span>
-                        <span className="font-mono font-bold text-slate-900 text-xs">{moto.currentKm} km</span>
+                        <span className="da-tabular font-bold text-slate-900 text-xs">{moto.currentKm} km</span>
                       </div>
                       <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
                         <span className="text-slate-400 block text-[10px] uppercase font-bold">Média Consumo</span>
-                        <span className="font-mono font-bold text-emerald-700 text-xs">{moto.consumptionAvgKmL} km/L</span>
+                        <span className="da-tabular font-bold text-emerald-700 text-xs">{moto.consumptionAvgKmL} km/L</span>
                       </div>
                     </div>
 
@@ -1058,7 +1058,7 @@ export const MapView: React.FC = () => {
                     <div className="space-y-1 pt-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-bold text-slate-700">Troca de Óleo:</span>
-                        <span className={`font-mono font-bold ${
+                        <span className={`da-tabular font-bold ${
                           isOilOverdue ? 'text-rose-600' : isOilWarning ? 'text-amber-600' : 'text-emerald-600'
                         }`}>
                           {isOilOverdue ? `Vencida há ${Math.abs(kmRemainingOil)} km!` : `Restam ${kmRemainingOil} km`}
@@ -1105,7 +1105,7 @@ export const MapView: React.FC = () => {
           {/* Tabelas de Histórico: Abastecimentos e Manutenções */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
             {/* Tabela de Abastecimentos */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Fuel className="w-4 h-4 text-amber-600" />
@@ -1113,7 +1113,7 @@ export const MapView: React.FC = () => {
                     Histórico de Abastecimentos
                   </h4>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500">{fuelLogs.length} registros</span>
+                <span className="text-[11px] da-tabular text-slate-500">{fuelLogs.length} registros</span>
               </div>
 
               <div className="overflow-x-auto">
@@ -1127,7 +1127,7 @@ export const MapView: React.FC = () => {
                       <th className="py-2 px-3 text-right">Valor Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+                  <tbody className="divide-y divide-slate-100 da-tabular text-[11px]">
                     {fuelLogs.map(log => (
                       <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-2 px-3 text-slate-700 font-sans">{log.date}</td>
@@ -1143,7 +1143,7 @@ export const MapView: React.FC = () => {
             </div>
 
             {/* Tabela de Manutenções e Revisões */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Wrench className="w-4 h-4 text-cyan-600" />
@@ -1151,7 +1151,7 @@ export const MapView: React.FC = () => {
                     Manutenções & Revisões
                   </h4>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500">{maintenanceLogs.length} registros</span>
+                <span className="text-[11px] da-tabular text-slate-500">{maintenanceLogs.length} registros</span>
               </div>
 
               <div className="overflow-x-auto">
@@ -1168,8 +1168,8 @@ export const MapView: React.FC = () => {
                   <tbody className="divide-y divide-slate-100 text-[11px]">
                     {maintenanceLogs.map(maint => (
                       <tr key={maint.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-2 px-3 text-slate-600 font-mono">{maint.date}</td>
-                        <td className="py-2 px-3 font-mono font-bold text-slate-900">{maint.motorcyclePlate}</td>
+                        <td className="py-2 px-3 text-slate-600 da-tabular">{maint.date}</td>
+                        <td className="py-2 px-3 da-tabular font-bold text-slate-900">{maint.motorcyclePlate}</td>
                         <td className="py-2 px-3 text-slate-800">
                           <span className="font-semibold block">{maint.type.replace('_', ' ')}</span>
                           <span className="text-[10px] text-slate-400 truncate max-w-[150px] block">{maint.workshop}</span>
@@ -1183,7 +1183,7 @@ export const MapView: React.FC = () => {
                             {maint.isCompleted ? 'Concluída' : 'Agendada'}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">
+                        <td className="py-2 px-3 text-right da-tabular font-bold text-slate-900">
                           R$ {maint.cost.toFixed(2)}
                         </td>
                       </tr>

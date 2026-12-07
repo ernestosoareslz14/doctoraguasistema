@@ -323,13 +323,13 @@ export const WorkOrdersView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner do Módulo */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
             <ClipboardList className="w-4 h-4 text-cyan-600" />
             Operação de Campo Doctor Água 360 · São Luís–MA
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Gestão de Ordens de Serviço (OS)
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -349,7 +349,7 @@ export const WorkOrdersView: React.FC = () => {
           {hasPermission('ordens_servico', 'canCreate') && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl shadow-md shadow-cyan-600/20 transition-all flex items-center gap-2"
+              className="px-4 py-2 text-xs font-bold text-white bg-[#0369A1] hover:bg-[#0284C7] rounded-xl shadow-xs transition-all flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Abrir Nova OS</span>
@@ -360,7 +360,7 @@ export const WorkOrdersView: React.FC = () => {
 
       {/* Alerta de Perfil Técnico */}
       {isTechnician && (
-        <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-2xl flex items-center gap-3 text-xs text-sky-900 shadow-xs">
+        <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-xl flex items-center gap-3 text-xs text-sky-900 shadow-xs">
           <Wrench className="w-4 h-4 text-sky-600 shrink-0" />
           <span>
             <strong>Modo Técnico Restrito:</strong> Você está conectado como <strong>{currentUser.name}</strong> e visualiza somente as ordens de serviço atribuídas à sua jornada diária.
@@ -422,7 +422,7 @@ export const WorkOrdersView: React.FC = () => {
       </div>
 
       {/* Barra de Filtros e Pesquisa Avançada */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           {/* Campo de Busca */}
           <div className="sm:col-span-5 relative">
@@ -506,7 +506,7 @@ export const WorkOrdersView: React.FC = () => {
       </div>
 
       {/* Lista / Tabela Principal de Ordens de Serviço */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
@@ -554,7 +554,7 @@ export const WorkOrdersView: React.FC = () => {
                     >
                       {/* Código e Tipo */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 font-mono font-bold text-slate-900 group-hover:text-cyan-700">
+                        <div className="flex items-center gap-1.5 da-tabular font-bold text-slate-900 group-hover:text-cyan-700">
                           <span>{order.code}</span>
                         </div>
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold mt-1 ${typeMeta.badgeColor}`}>
@@ -589,7 +589,7 @@ export const WorkOrdersView: React.FC = () => {
                           <Wrench className="w-3 h-3 text-slate-400" />
                           <span>{order.assignedTechName || 'Pendente'}</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 font-mono">
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 da-tabular">
                           <Clock className="w-3 h-3 text-slate-400" />
                           <span>{order.scheduledTimeWindow} ({order.scheduledDate})</span>
                         </div>
@@ -658,13 +658,13 @@ export const WorkOrdersView: React.FC = () => {
       {/* DRAWER / MODAL COMPLETO DE EXECUÇÃO DA OS */}
       {activeOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] my-4 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] my-4 overflow-hidden">
             
             {/* Header do Drawer */}
             <div className="bg-gradient-to-r from-slate-900 via-[#0a1f33] to-[#04334a] text-white p-4 sm:p-5 shrink-0 flex items-center justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-cyan-400 text-base">{activeOrder.code}</span>
+                  <span className="da-tabular font-bold text-cyan-400 text-base">{activeOrder.code}</span>
                   <span className="px-2 py-0.5 rounded bg-white/10 text-cyan-200 text-xs font-semibold">
                     {WORK_ORDER_TYPE_LABELS[activeOrder.type]?.label || activeOrder.type}
                   </span>
@@ -847,7 +847,7 @@ export const WorkOrdersView: React.FC = () => {
 
                     <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
                       <span className="text-slate-400 text-[10px] font-semibold uppercase">Valor Total</span>
-                      <div className="font-bold text-emerald-700 text-sm font-mono">
+                      <div className="font-bold text-emerald-700 text-sm da-tabular">
                         R$ {activeOrder.totalAmount.toFixed(2)}
                       </div>
                     </div>
@@ -893,7 +893,7 @@ export const WorkOrdersView: React.FC = () => {
                       <span className="font-bold text-slate-800 text-xs">
                         Progresso do Checklist: {completedChecklistCount} de {currentChecklist.length} itens verificados
                       </span>
-                      <span className="font-mono font-bold text-cyan-700 text-xs">
+                      <span className="da-tabular font-bold text-cyan-700 text-xs">
                         {checklistProgressPercent}%
                       </span>
                     </div>
@@ -930,7 +930,7 @@ export const WorkOrdersView: React.FC = () => {
                         </div>
 
                         {item.checked && (
-                          <div className="text-[10px] text-emerald-700 font-mono shrink-0">
+                          <div className="text-[10px] text-emerald-700 da-tabular shrink-0">
                             ✓ {item.checkedBy || 'Técnico'} {item.checkedAt ? `(${new Date(item.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` : ''}
                           </div>
                         )}
@@ -963,7 +963,7 @@ export const WorkOrdersView: React.FC = () => {
                         step="0.1"
                         value={waterPressure}
                         onChange={(e) => setWaterPressure(parseFloat(e.target.value) || 0)}
-                        className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg font-mono font-bold text-slate-800 text-sm"
+                        className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg da-tabular font-bold text-slate-800 text-sm"
                       />
                       <span className="text-[10px] text-slate-400 block">Faixa recomendada: 1.5 a 3.5 bar</span>
                     </div>
@@ -976,7 +976,7 @@ export const WorkOrdersView: React.FC = () => {
                         type="number"
                         value={tdsInput}
                         onChange={(e) => setTdsInput(parseInt(e.target.value) || 0)}
-                        className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg font-mono font-bold text-slate-800 text-sm"
+                        className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg da-tabular font-bold text-slate-800 text-sm"
                       />
                       <span className="text-[10px] text-slate-400 block">São Luís média: 170-230 ppm</span>
                     </div>
@@ -989,7 +989,7 @@ export const WorkOrdersView: React.FC = () => {
                         type="number"
                         value={tdsOutput}
                         onChange={(e) => setTdsOutput(parseInt(e.target.value) || 0)}
-                        className="w-full p-2 bg-emerald-50 border border-emerald-300 rounded-lg font-mono font-bold text-emerald-800 text-sm"
+                        className="w-full p-2 bg-emerald-50 border border-emerald-300 rounded-lg da-tabular font-bold text-emerald-800 text-sm"
                       />
                       <span className="text-[10px] text-emerald-600 block">Padrão Doctor Água: &lt; 30 ppm</span>
                     </div>
@@ -1001,7 +1001,7 @@ export const WorkOrdersView: React.FC = () => {
                       <span className="text-[11px] font-bold text-emerald-800 block">Eficiência de Retenção de Sólidos Dissolvidos</span>
                       <span className="text-xs text-emerald-700">Classificação: <strong>{tdsReduction.rating}</strong></span>
                     </div>
-                    <div className="text-right font-mono font-bold text-xl text-emerald-800">
+                    <div className="text-right da-tabular font-bold text-xl text-emerald-800">
                       {tdsReduction.reductionPercent}% Redução
                     </div>
                   </div>
@@ -1068,7 +1068,7 @@ export const WorkOrdersView: React.FC = () => {
                           min="1"
                           value={materialQuantity}
                           onChange={(e) => setMaterialQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                          className="w-16 p-2 bg-white border border-slate-300 rounded-lg text-center font-mono text-xs"
+                          className="w-16 p-2 bg-white border border-slate-300 rounded-lg text-center da-tabular text-xs"
                         />
                         <button
                           type="button"
@@ -1108,13 +1108,13 @@ export const WorkOrdersView: React.FC = () => {
                             <tr key={mat.id} className="hover:bg-slate-50">
                               <td className="py-2.5 px-3">
                                 <span className="font-semibold text-slate-800">{mat.name}</span>
-                                {mat.partCode && <span className="text-slate-400 text-[10px] ml-1.5 font-mono">({mat.partCode})</span>}
+                                {mat.partCode && <span className="text-slate-400 text-[10px] ml-1.5 da-tabular">({mat.partCode})</span>}
                               </td>
                               <td className="py-2.5 px-3 text-center font-bold text-slate-700">{mat.quantity}</td>
-                              <td className="py-2.5 px-3 font-mono text-slate-600">
+                              <td className="py-2.5 px-3 da-tabular text-slate-600">
                                 R$ {(mat.unitPrice ?? (mat.unitPriceCents ? mat.unitPriceCents / 100 : 0)).toFixed(2)}
                               </td>
-                              <td className="py-2.5 px-3 font-mono font-bold text-slate-800">
+                              <td className="py-2.5 px-3 da-tabular font-bold text-slate-800">
                                 R$ {(mat.quantity * (mat.unitPrice ?? (mat.unitPriceCents ? mat.unitPriceCents / 100 : 0))).toFixed(2)}
                               </td>
                               <td className="py-2.5 px-3">
@@ -1200,7 +1200,7 @@ export const WorkOrdersView: React.FC = () => {
                               {p.type}
                             </span>
                             <p className="text-[11px] text-slate-600 line-clamp-2">{p.caption}</p>
-                            <span className="text-[9px] text-slate-400 block mt-1 font-mono">
+                            <span className="text-[9px] text-slate-400 block mt-1 da-tabular">
                               {new Date(p.createdAt || p.takenAt || Date.now()).toLocaleString()}
                             </span>
                           </div>
@@ -1287,7 +1287,7 @@ export const WorkOrdersView: React.FC = () => {
                         <span>Assinatura registrada e vinculada com validade jurídica:</span>
                       </div>
                       <img src={signatureSaved} alt="Assinatura Salva" className="h-16 bg-white border border-emerald-200 rounded-lg p-1" />
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-[10px] text-slate-500 da-tabular">
                         Signatário: {signerName || activeOrder.customerName} · Data: {new Date().toLocaleDateString()}
                       </div>
                     </div>
@@ -1311,7 +1311,7 @@ export const WorkOrdersView: React.FC = () => {
                               <span className="font-bold text-slate-800 text-xs">
                                 Status: <strong className="text-cyan-700">{h.status || h.toStatus}</strong>
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono">
+                              <span className="text-[10px] text-slate-400 da-tabular">
                                 {new Date(h.timestamp).toLocaleString()}
                               </span>
                             </div>
@@ -1361,7 +1361,7 @@ export const WorkOrdersView: React.FC = () => {
                             key={score}
                             type="button"
                             onClick={() => setNpsScore(score)}
-                            className={`py-2 rounded-lg text-xs font-mono font-bold transition-all ${
+                            className={`py-2 rounded-lg text-xs da-tabular font-bold transition-all ${
                               npsScore === score
                                 ? 'bg-cyan-600 text-white shadow-xs'
                                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -1436,7 +1436,7 @@ export const WorkOrdersView: React.FC = () => {
       {/* MODAL DE IMPRESSÃO / LAUDO TÉCNICO FORMAL */}
       {isPrintModalOpen && activeOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-6 border border-slate-200">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-6 border border-slate-200">
             {/* Cabeçalho do Laudo para Impressão */}
             <div className="flex items-start justify-between border-b pb-4">
               <div>
@@ -1453,8 +1453,8 @@ export const WorkOrdersView: React.FC = () => {
               </div>
 
               <div className="text-right">
-                <span className="font-mono font-bold text-base text-slate-900 block">{activeOrder.code}</span>
-                <span className="text-[11px] text-slate-500 font-mono">
+                <span className="da-tabular font-bold text-base text-slate-900 block">{activeOrder.code}</span>
+                <span className="text-[11px] text-slate-500 da-tabular">
                   Emitido em: {new Date().toLocaleDateString('pt-BR')}
                 </span>
                 <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 mt-1">
@@ -1491,19 +1491,19 @@ export const WorkOrdersView: React.FC = () => {
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   <span className="text-slate-400 text-[10px] block">Pressão Hidráulica</span>
-                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">
+                  <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
                     {activeOrder.waterPressureBar ?? 2.5} bar
                   </span>
                 </div>
                 <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   <span className="text-slate-400 text-[10px] block">TDS Água da Rede</span>
-                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">
+                  <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
                     {activeOrder.tdsPpmInput ?? 195} ppm
                   </span>
                 </div>
                 <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
                   <span className="text-emerald-700 text-[10px] block">TDS Pura Filtrada</span>
-                  <span className="font-mono font-bold text-emerald-800 text-sm mt-0.5 block">
+                  <span className="da-tabular font-bold text-emerald-800 text-sm mt-0.5 block">
                     {activeOrder.tdsPpmOutput ?? 18} ppm
                   </span>
                 </div>
@@ -1518,7 +1518,7 @@ export const WorkOrdersView: React.FC = () => {
                   {activeOrder.materialsUsed.map(m => (
                     <div key={m.id} className="flex justify-between text-[11px]">
                       <span>{m.quantity}x {m.name}</span>
-                      <span className="font-mono">
+                      <span className="da-tabular">
                         R$ {(m.quantity * (m.unitPrice ?? (m.unitPriceCents ? m.unitPriceCents / 100 : 0))).toFixed(2)}
                       </span>
                     </div>

@@ -22,7 +22,8 @@ import {
   Sparkles,
   Sliders,
   Check,
-  X
+  X,
+  Database
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { User, Role, ModulePermission } from '../../types';
@@ -42,6 +43,7 @@ export const AdministrationView: React.FC = () => {
     sessionToken,
     sessionExpiresAt,
     renewSession,
+    setCurrentModule,
     showToast
   } = useApp();
 
@@ -161,34 +163,43 @@ export const AdministrationView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Cabeçalho da Visão */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse" />
-            <span className="text-xs font-mono font-bold text-cyan-700 uppercase tracking-wider">
-              Módulo 16 · Segurança, Acessos & Auditoria
-            </span>
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0369A1]">
+            Segurança, Acessos & Auditoria
           </div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight mt-1">
-            Administração, Perfis e Permissões (RBAC)
+          <h1 className="da-title-main">
+            Usuários, Permissões & Configurações
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm text-[#64748B]">
             Controle de acesso individual, sessões JWT, matriz de permissões por módulo e trilha de auditoria.
           </p>
         </div>
 
-        {/* Botão de Ação Primária */}
-        <button
-          onClick={() => setIsAddUserModalOpen(true)}
-          className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Novo Usuário</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {currentUser?.role === 'ADMIN' && (
+            <button
+              type="button"
+              onClick={() => setCurrentModule('antigravity_export')}
+              className="h-9 px-3.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] font-semibold text-[13px] rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Database className="w-4 h-4 text-[#0369A1]" />
+              <span>Infraestrutura & DB</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsAddUserModalOpen(true)}
+            className="h-9 px-4 bg-[#0369A1] hover:bg-[#0284C7] text-white font-semibold text-sm rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Novo Usuário</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs de Navegação */}
-      <div className="flex border-b border-slate-200/90 gap-2 bg-white px-4 rounded-2xl shadow-xs overflow-x-auto">
+      <div className="flex border-b border-[#E2E8F0] gap-2 bg-white px-4 rounded-xl shadow-xs overflow-x-auto">
         <button
           onClick={() => setActiveTab('usuarios')}
           className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
@@ -243,26 +254,26 @@ export const AdministrationView: React.FC = () => {
         <div className="space-y-4">
           {/* Métricas Rápidas */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-xs">
+            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
               <span className="text-[11px] text-slate-500 font-medium">Total de Contas</span>
               <div className="text-xl font-bold text-slate-900 mt-0.5">{users.length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-xs">
+            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
               <span className="text-[11px] text-emerald-600 font-medium">Contas Ativas</span>
               <div className="text-xl font-bold text-emerald-700 mt-0.5">{users.filter(u => u.active).length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-xs">
+            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
               <span className="text-[11px] text-rose-600 font-medium">Contas Desativadas</span>
               <div className="text-xl font-bold text-rose-700 mt-0.5">{users.filter(u => !u.active).length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-xs">
+            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
               <span className="text-[11px] text-cyan-600 font-medium">Perfis no Sistema</span>
               <div className="text-xl font-bold text-cyan-700 mt-0.5">7 Perfis</div>
             </div>
           </div>
 
           {/* Barra de Filtros */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -305,10 +316,10 @@ export const AdministrationView: React.FC = () => {
           </div>
 
           {/* Tabela de Usuários */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/90">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#E2E8F0]">
                   <tr>
                     <th className="py-3 px-4">Usuário</th>
                     <th className="py-3 px-4">Perfil / Cargo</th>
@@ -337,7 +348,7 @@ export const AdministrationView: React.FC = () => {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-slate-400 font-mono">{user.email}</div>
+                              <div className="text-[11px] text-slate-400 da-tabular">{user.email}</div>
                             </div>
                           </div>
                         </td>
@@ -348,7 +359,7 @@ export const AdministrationView: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
+                        <td className="py-3.5 px-4 da-tabular text-[11px] text-slate-700">
                           {user.phone}
                         </td>
 
@@ -439,7 +450,7 @@ export const AdministrationView: React.FC = () => {
       {/* ABA 2: MATRIZ DE PERFIS E PERMISSÕES (RBAC) */}
       {activeTab === 'permissoes' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -570,7 +581,7 @@ export const AdministrationView: React.FC = () => {
       {/* ABA 3: TRILHA DE AUDITORIA */}
       {activeTab === 'auditoria' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900">Histórico de Alterações e Auditoria (Audit Log)</h2>
               <p className="text-xs text-slate-500">Registro imutável com autor, cargo, IP e snapshots JSON antes/depois.</p>
@@ -590,7 +601,7 @@ export const AdministrationView: React.FC = () => {
             </select>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-600">
                 <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
@@ -616,17 +627,17 @@ export const AdministrationView: React.FC = () => {
                             </td>
                             <td className="py-3 px-4">
                               <div className="font-semibold text-slate-900">{log.actorName}</div>
-                              <span className="text-[10px] text-slate-400 font-mono">{log.actorRole}</span>
+                              <span className="text-[10px] text-slate-400 da-tabular">{log.actorRole}</span>
                             </td>
                             <td className="py-3 px-4">
                               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
                                 {log.action}
                               </span>
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-cyan-800">
+                            <td className="py-3 px-4 da-tabular text-[11px] text-cyan-800">
                               {log.entity} ({log.entityId})
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] text-slate-500">
+                            <td className="py-3 px-4 da-tabular text-[11px] text-slate-500">
                               {log.ipAddress || '127.0.0.1'}
                             </td>
                             <td className="py-3 px-4 text-right">
@@ -647,7 +658,7 @@ export const AdministrationView: React.FC = () => {
                                   {log.oldValuesJson && (
                                     <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
                                       <div className="text-[10px] uppercase text-rose-400 font-bold mb-1">Dados Anteriores:</div>
-                                      <pre className="font-mono text-[10px] overflow-x-auto text-slate-300">
+                                      <pre className="da-tabular text-[10px] overflow-x-auto text-slate-300">
                                         {JSON.stringify(JSON.parse(log.oldValuesJson), null, 2)}
                                       </pre>
                                     </div>
@@ -655,7 +666,7 @@ export const AdministrationView: React.FC = () => {
                                   {log.newValuesJson && (
                                     <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
                                       <div className="text-[10px] uppercase text-emerald-400 font-bold mb-1">Dados Novos:</div>
-                                      <pre className="font-mono text-[10px] overflow-x-auto text-slate-300">
+                                      <pre className="da-tabular text-[10px] overflow-x-auto text-slate-300">
                                         {JSON.stringify(JSON.parse(log.newValuesJson), null, 2)}
                                       </pre>
                                     </div>
@@ -678,7 +689,7 @@ export const AdministrationView: React.FC = () => {
       {activeTab === 'seguranca' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Card Sessão JWT Ativa */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-cyan-700 font-bold text-sm">
               <KeyRound className="w-4 h-4" />
               <span>Sessão JWT e Tokens Atuais</span>
@@ -691,13 +702,13 @@ export const AdministrationView: React.FC = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Access Token JWT:</span>
-                <span className="font-mono text-[11px] text-cyan-800 bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[200px]">
+                <span className="da-tabular text-[11px] text-cyan-800 bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[200px]">
                   {sessionToken || 'Não emitido'}
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Expiração da Sessão:</span>
-                <span className="font-mono text-slate-700">
+                <span className="da-tabular text-slate-700">
                   {sessionExpiresAt ? new Date(sessionExpiresAt).toLocaleTimeString('pt-BR') : '8 horas'}
                 </span>
               </div>
@@ -716,7 +727,7 @@ export const AdministrationView: React.FC = () => {
           </div>
 
           {/* Políticas Ativas no PostgreSQL 16 */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
               <ShieldCheck className="w-4 h-4" />
               <span>Políticas de Segurança em Vigor</span>

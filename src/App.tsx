@@ -42,6 +42,7 @@ const MainContent: React.FC = () => {
   } = useApp();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Redirecionamento automático gracioso se o usuário estiver em um módulo não autorizado para o seu perfil
   React.useEffect(() => {
@@ -165,28 +166,30 @@ const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-sans text-[#0F172A] selection:bg-[#06B6D4] selection:text-white">
       {/* Toast Notification Container */}
       {toastNotification && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4.5 py-3 bg-[#0a1626] text-white rounded-2xl shadow-xl border border-slate-800 text-xs animate-in fade-in slide-in-from-bottom-3 duration-200 max-w-md">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 bg-[#0F172A] text-white rounded-xl shadow-xl border border-slate-800 text-[13px] animate-in fade-in slide-in-from-bottom-3 duration-200 max-w-md">
           {toastNotification.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
           {toastNotification.type === 'alert' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
-          {toastNotification.type === 'info' && <Info className="w-4 h-4 text-cyan-400 shrink-0" />}
-          <span className="text-slate-200">{toastNotification.message}</span>
+          {toastNotification.type === 'info' && <Info className="w-4 h-4 text-[#06B6D4] shrink-0" />}
+          <span className="text-slate-100 font-medium">{toastNotification.message}</span>
         </div>
       )}
 
       {/* Sidebar Lateral */}
       <Sidebar 
         isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)} 
+        onClose={() => setIsSidebarOpen(false)}
+        collapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
       />
 
       {/* Área Central / Conteúdo Principal */}
-      <div className="lg:pl-64 flex-1 flex flex-col min-w-0 transition-all duration-200">
+      <div className={`${isSidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[268px]'} flex-1 flex flex-col min-w-0 transition-all duration-200`}>
         <Header onToggleSidebar={() => setIsSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 sm:px-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:px-8 max-w-[1600px] w-full mx-auto">
           {renderActiveView()}
         </main>
       </div>

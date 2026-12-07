@@ -133,9 +133,9 @@ export const ReportsView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase">Business Intelligence & Analytics</span>
+            <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Business Intelligence & Analytics</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Relatórios & BI Executivo
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -155,14 +155,14 @@ export const ReportsView: React.FC = () => {
       {/* 2. Strip de 4 KPIs Executivos */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Receita Faturada */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Faturamento Realizado</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
               $
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-slate-900">
+          <div className="text-2xl font-bold da-tabular text-slate-900">
             R$ {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <div className="text-[11px] text-emerald-600 font-semibold">
@@ -171,14 +171,14 @@ export const ReportsView: React.FC = () => {
         </div>
 
         {/* Purificadores em Campo */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Parque de Purificadores</span>
             <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
               <Droplets className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-cyan-900">
+          <div className="text-2xl font-bold da-tabular text-cyan-900">
             {purifiers.length} instalados
           </div>
           <div className="text-[11px] text-slate-400">
@@ -187,14 +187,14 @@ export const ReportsView: React.FC = () => {
         </div>
 
         {/* Taxa de Troca Preventiva */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Conformidade de Refis</span>
             <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">
               %
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-blue-700">
+          <div className="text-2xl font-bold da-tabular text-blue-700">
             {replacementRate}%
           </div>
           <div className="text-[11px] text-slate-400">
@@ -203,14 +203,14 @@ export const ReportsView: React.FC = () => {
         </div>
 
         {/* Produtividade Operacional */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Ordens Executadas</span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono text-purple-700">
+          <div className="text-2xl font-bold da-tabular text-purple-700">
             {workOrders.length} atendimentos
           </div>
           <div className="text-[11px] text-slate-400">
@@ -222,13 +222,13 @@ export const ReportsView: React.FC = () => {
       {/* 3. Gráficos Principais (Recharts) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Gráfico 1: Faturamento por Região/Bairro em São Luís (8 colunas) */}
-        <div className="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+        <div className="lg:col-span-8 bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-slate-900">Faturamento Estimado por Bairro (São Luís)</h2>
               <p className="text-xs text-slate-400">Distribuição geográfica da receita de locação e trocas de refis</p>
             </div>
-            <div className="text-[11px] font-mono text-cyan-800 bg-cyan-50 px-2.5 py-1 rounded-lg font-bold">
+            <div className="text-[11px] da-tabular text-cyan-800 bg-cyan-50 px-2.5 py-1 rounded-lg font-bold">
               Base Georreferenciada
             </div>
           </div>
@@ -251,7 +251,7 @@ export const ReportsView: React.FC = () => {
         </div>
 
         {/* Gráfico 2: Distribuição por Marca (4 colunas) */}
-        <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-4 flex flex-col justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">Parque por Marca</h2>
             <p className="text-xs text-slate-400">Proporção dos purificadores ativos</p>
@@ -294,13 +294,13 @@ export const ReportsView: React.FC = () => {
       </div>
 
       {/* 4. Tipos de Atendimentos & Conclusões Operacionais */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
         <h2 className="text-base font-bold text-slate-900">Volume de Ordens de Serviço por Modalidade</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {osTypeData.map(item => (
             <div key={item.name} className="p-4 bg-slate-50 rounded-xl border border-slate-200/70 space-y-1">
               <span className="text-slate-500 text-xs font-medium">{item.name}</span>
-              <div className="text-2xl font-bold font-mono text-slate-900">{item.total}</div>
+              <div className="text-2xl font-bold da-tabular text-slate-900">{item.total}</div>
               <span className="text-[10px] text-slate-400">atendimentos realizados</span>
             </div>
           ))}

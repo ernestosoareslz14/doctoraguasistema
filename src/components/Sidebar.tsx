@@ -1,25 +1,26 @@
-import React from 'react';
-import { 
-  LayoutDashboard, 
-  RotateCw, 
-  ClipboardList, 
-  MapPin, 
-  Users, 
-  Wrench, 
-  Boxes, 
-  BarChart3, 
-  Bot, 
-  ShieldCheck, 
+import React, { useState } from 'react';
+import {
+  LayoutDashboard,
+  RotateCw,
+  ClipboardList,
+  MapPin,
+  Users,
+  Wrench,
+  Boxes,
+  BarChart3,
+  Bot,
+  ShieldCheck,
   ShoppingBag,
   CreditCard,
   Droplets,
-  FolderGit2,
   X,
   Smartphone,
   UserCheck,
   TrendingUp,
-  Clock,
-  Sparkles
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Settings,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ModuleId } from '../types';
@@ -29,266 +30,334 @@ import BrandLogo from './BrandLogo';
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
-  const { 
-    currentModule, 
-    setCurrentModule, 
-    technicianMode, 
+interface SidebarGroup {
+  id: string;
+  label: string;
+  modules: ModuleId[];
+}
+
+const SIDEBAR_GROUPS: SidebarGroup[] = [
+  {
+    id: 'operacao',
+    label: 'Operação & Campo',
+    modules: [
+      'dashboard',
+      'trocas_filtros',
+      'ordens_servico',
+      'agenda_rotas',
+      'tecnicos',
+      'app_tecnico',
+    ],
+  },
+  {
+    id: 'parque',
+    label: 'Base & Parque',
+    modules: ['clientes', 'equipamentos', 'estoque'],
+  },
+  {
+    id: 'comercial',
+    label: 'Comercial & Financeiro',
+    modules: ['vendas', 'financeiro', 'crm'],
+  },
+  {
+    id: 'relacionamento',
+    label: 'Relacionamento & BI',
+    modules: ['ia_whatsapp', 'portal_cliente', 'relatorios'],
+  },
+];
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  isOpen,
+  onClose,
+  collapsed,
+  onToggleCollapse,
+}) => {
+  const {
+    currentModule,
+    setCurrentModule,
+    technicianMode,
     setTechnicianMode,
     purifiers,
-    customers,
     hasPermission,
-    currentUser
+    currentUser,
   } = useApp();
 
-  // Calcular pendências reais
-  const overdueCount = purifiers.filter(p => p.filterStatus === 'VENCIDO').length;
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    operacao: true,
+    parque: true,
+    comercial: true,
+    relacionamento: true,
+  });
+
+  const overdueCount = purifiers.filter((p) => p.filterStatus === 'VENCIDO').length;
+
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
 
   const handleSelect = (id: ModuleId) => {
     setCurrentModule(id);
-    if (id !== 'app_tecnico') {
-      setTechnicianMode(false);
-    } else {
-      setTechnicianMode(true);
-    }
+    setTechnicianMode(id === 'app_tecnico');
     if (window.innerWidth < 1024) onClose();
   };
 
-  // Helper to render icon for each module
   const getModuleIcon = (id: ModuleId) => {
+    const cls = 'w-[18px] h-[18px] shrink-0';
     switch (id) {
       case 'dashboard':
-        return <LayoutDashboard className="w-4 h-4 shrink-0" />;
+        return <LayoutDashboard className={cls} />;
       case 'clientes':
-        return <Users className="w-4 h-4 shrink-0" />;
+        return <Users className={cls} />;
       case 'equipamentos':
-        return <Droplets className="w-4 h-4 shrink-0" />;
+        return <Droplets className={cls} />;
       case 'trocas_filtros':
-        return <RotateCw className="w-4 h-4 shrink-0" />;
+        return <RotateCw className={cls} />;
       case 'ordens_servico':
-        return <ClipboardList className="w-4 h-4 shrink-0" />;
+        return <ClipboardList className={cls} />;
       case 'agenda_rotas':
-        return <MapPin className="w-4 h-4 shrink-0" />;
+        return <MapPin className={cls} />;
       case 'tecnicos':
-        return <Wrench className="w-4 h-4 shrink-0" />;
+        return <Wrench className={cls} />;
       case 'app_tecnico':
-        return <Smartphone className="w-4 h-4 shrink-0" />;
+        return <Smartphone className={cls} />;
       case 'estoque':
-        return <Boxes className="w-4 h-4 shrink-0" />;
+        return <Boxes className={cls} />;
       case 'financeiro':
-        return <CreditCard className="w-4 h-4 shrink-0" />;
+        return <CreditCard className={cls} />;
       case 'vendas':
-        return <ShoppingBag className="w-4 h-4 shrink-0" />;
+        return <ShoppingBag className={cls} />;
       case 'crm':
-        return <TrendingUp className="w-4 h-4 shrink-0" />;
+        return <TrendingUp className={cls} />;
       case 'ia_whatsapp':
-        return <Bot className="w-4 h-4 shrink-0" />;
+        return <Bot className={cls} />;
       case 'portal_cliente':
-        return <UserCheck className="w-4 h-4 shrink-0" />;
+        return <UserCheck className={cls} />;
       case 'relatorios':
-        return <BarChart3 className="w-4 h-4 shrink-0" />;
+        return <BarChart3 className={cls} />;
       case 'administracao':
-        return <ShieldCheck className="w-4 h-4 shrink-0" />;
-      case 'antigravity_export':
-        return <FolderGit2 className="w-4 h-4 shrink-0" />;
+        return <ShieldCheck className={cls} />;
       default:
-        return <Droplets className="w-4 h-4 shrink-0" />;
+        return <Droplets className={cls} />;
     }
   };
 
-  // Agrupamentos dos 16 Módulos do Sistema
-  const operacaoModules: ModuleId[] = [
-    'dashboard',
-    'clientes',
-    'equipamentos',
-    'trocas_filtros',
-    'ordens_servico',
-    'agenda_rotas',
-    'tecnicos',
-    'app_tecnico',
-  ];
-
-  const gestaoModules: ModuleId[] = [
-    'estoque',
-    'vendas',
-    'financeiro',
-    'crm',
-  ];
-
-  const inovacaoModules: ModuleId[] = [
-    'ia_whatsapp',
-    'portal_cliente',
-    'relatorios',
-    'administracao',
-    'antigravity_export',
-  ];
-
-  // Filtro Estrito por Perfil e Permissão RBAC (canView)
-  const visibleOperacao = operacaoModules.filter(id => hasPermission(id, 'canView'));
-  const visibleGestao = gestaoModules.filter(id => hasPermission(id, 'canView'));
-  const visibleInovacao = inovacaoModules.filter(id => {
-    if (id === 'antigravity_export') {
-      return currentUser?.role === 'ADMIN' && hasPermission(id, 'canView');
-    }
-    return hasPermission(id, 'canView');
-  });
-
-  const renderNavButton = (id: ModuleId) => {
-    // REGRA DE SEGURANÇA E VISIBILIDADE RBAC: Se não tiver permissão canView, oculta completamente!
+  const renderNavItem = (id: ModuleId) => {
     if (!hasPermission(id, 'canView')) return null;
-    if (id === 'antigravity_export' && currentUser?.role !== 'ADMIN') return null;
-
-    const mod = SYSTEM_MODULES.find(m => m.id === id);
+    const mod = SYSTEM_MODULES.find((m) => m.id === id);
     if (!mod) return null;
 
     const isActive = currentModule === id && !technicianMode;
-    const isImplemented = mod.implemented;
 
     return (
       <button
         key={id}
+        type="button"
         onClick={() => handleSelect(id)}
-        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group ${
+        title={collapsed ? mod.name : undefined}
+        className={`relative w-full flex items-center ${
+          collapsed ? 'justify-center px-2' : 'justify-between px-3'
+        } py-2 rounded-lg text-[14px] leading-5 transition-all duration-150 cursor-pointer group ${
           isActive
-            ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white font-bold shadow-md shadow-cyan-500/20'
-            : isImplemented
-              ? 'text-slate-300 hover:text-white hover:bg-white/5'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 opacity-80'
+            ? 'bg-white/[0.09] text-white font-semibold'
+            : 'text-slate-300/90 hover:text-white hover:bg-white/[0.05] font-medium'
         }`}
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <span className={isActive ? 'text-white' : isImplemented ? 'text-cyan-400 group-hover:text-cyan-300' : 'text-slate-500'}>
+        {/* Indicador lateral turquesa no item ativo */}
+        {isActive && (
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#06B6D4]" />
+        )}
+
+        <div className={`flex items-center ${collapsed ? '' : 'gap-3 min-w-0'}`}>
+          <span
+            className={`transition-colors ${
+              isActive
+                ? 'text-[#06B6D4]'
+                : 'text-slate-400 group-hover:text-slate-200'
+            }`}
+          >
             {getModuleIcon(id)}
           </span>
-          <span className="truncate">{mod.name}</span>
+          {!collapsed && <span className="leading-snug text-left">{mod.name}</span>}
         </div>
 
-        {/* Badges */}
-        <div className="shrink-0 flex items-center gap-1.5">
-          {id === 'trocas_filtros' && overdueCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-md bg-rose-500/80 text-white text-[9px] font-bold font-mono">
-              {overdueCount}
-            </span>
-          )}
-
-          {!isImplemented ? (
-            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px] font-semibold tracking-wider">
-              Em breve
-            </span>
-          ) : mod.badgeText && id !== 'trocas_filtros' ? (
-            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
-              isActive ? 'bg-white/20 text-white' : 'bg-cyan-950 text-cyan-400 border border-cyan-800/40'
-            }`}>
-              {mod.badgeText}
-            </span>
-          ) : null}
-        </div>
+        {!collapsed && id === 'trocas_filtros' && overdueCount > 0 && (
+          <span className="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold da-tabular shrink-0">
+            {overdueCount}
+          </span>
+        )}
       </button>
     );
   };
 
+  const canViewAdmin = hasPermission('administracao', 'canView');
+
   return (
     <>
-      {/* Overlay Mobile */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 bg-slate-950/70 z-40 lg:hidden backdrop-blur-xs transition-opacity duration-200"
+        <div
+          className="fixed inset-0 bg-[#0F172A]/60 z-40 lg:hidden backdrop-blur-[2px] transition-opacity duration-200"
           onClick={onClose}
         />
       )}
 
-      <aside className={`
-        fixed top-0 bottom-0 left-0 z-40 w-64 bg-[#0a1728] text-slate-200 border-r border-[#12233c] flex flex-col justify-between transition-transform duration-200 ease-in-out shadow-2xl
-        ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-      `}>
-        {/* Topo: Logo Doctor Água 360 + Onda Estilizada */}
-        <div className="shrink-0">
-          <div className="pt-5 pb-4 px-5">
-            <div className="flex items-center justify-between">
-              {/* Logomarca oficial (versão branca para fundo escuro) */}
-              <BrandLogo background="dark" className="h-12 w-auto" />
+      <aside
+        aria-label="Navegação principal"
+        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#0F172A] text-slate-200 border-r border-slate-800/80 flex flex-col transition-all duration-200 ease-in-out ${
+          collapsed ? 'lg:w-[72px] w-[268px]' : 'w-[268px]'
+        } ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+      >
+        {/* Topo: Logomarca + botão recolher/fechar */}
+        <div className="h-16 px-4 border-b border-slate-800/80 flex items-center justify-between shrink-0">
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => handleSelect('dashboard')}
+              className="mx-auto w-9 h-9 rounded-lg bg-[#0369A1]/25 border border-[#06B6D4]/30 flex items-center justify-center text-[#06B6D4] hover:bg-[#0369A1]/40 transition-colors cursor-pointer"
+              title="Doctor Água 360"
+            >
+              <Droplets className="w-5 h-5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleSelect('dashboard')}
+              className="flex items-center gap-2.5 focus:outline-none cursor-pointer"
+            >
+              <BrandLogo background="dark" className="h-9 w-auto" />
+            </button>
+          )}
 
-              {/* Botão Fechar Mobile */}
-              <button 
-                onClick={onClose} 
-                className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors"
-                aria-label="Fechar navegação"
+          {/* Botão Fechar Mobile */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer"
+            aria-label="Fechar menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Botão Recolher/Expandir Desktop */}
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="hidden lg:flex p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
+              aria-label="Recolher menu lateral"
+              title="Recolher menu"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Botão Expandir quando recolhido */}
+        {collapsed && (
+          <div className="hidden lg:flex justify-center py-2 border-b border-slate-800/60 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
+              aria-label="Expandir menu lateral"
+              title="Expandir menu"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Navegação com rolagem independente */}
+        <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-5">
+          {SIDEBAR_GROUPS.map((group) => {
+            const visibleItems = group.modules.filter((id) => hasPermission(id, 'canView'));
+            if (visibleItems.length === 0) return null;
+
+            const isGroupExpanded = expandedGroups[group.id] ?? true;
+
+            return (
+              <div key={group.id} className="space-y-1">
+                {!collapsed ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    aria-expanded={isGroupExpanded}
+                    className="w-full flex items-center justify-between px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                        isGroupExpanded ? '' : '-rotate-90'
+                      }`}
+                    />
+                  </button>
+                ) : (
+                  <div className="h-px bg-slate-800/80 mx-2 my-2" />
+                )}
+
+                {(collapsed || isGroupExpanded) && (
+                  <div className="space-y-0.5">
+                    {visibleItems.map((id) => renderNavItem(id))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Rodapé fixo: Administração/Configurações e Usuário */}
+        <div className="shrink-0 border-t border-slate-800/80 p-3 space-y-2 bg-[#0B1120]">
+          {canViewAdmin && (
+            <div className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => handleSelect('administracao')}
+                title={collapsed ? 'Usuários & Configurações' : undefined}
+                className={`relative w-full flex items-center ${
+                  collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                } py-2 rounded-lg text-[14px] transition-colors cursor-pointer ${
+                  currentModule === 'administracao' && !technicianMode
+                    ? 'bg-white/[0.09] text-white font-semibold'
+                    : 'text-slate-300/90 hover:text-white hover:bg-white/[0.05] font-medium'
+                }`}
               >
-                <X className="w-5 h-5" />
+                {currentModule === 'administracao' && !technicianMode && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#06B6D4]" />
+                )}
+                <Settings
+                  className={`w-[18px] h-[18px] shrink-0 ${
+                    currentModule === 'administracao' ? 'text-[#06B6D4]' : 'text-slate-400'
+                  }`}
+                />
+                {!collapsed && <span>Configurações & RBAC</span>}
               </button>
             </div>
-          </div>
-
-          {/* Onda Sutil sob a Logo */}
-          <div className="w-full h-2.5 relative overflow-hidden opacity-30 px-3">
-            <svg 
-              className="w-full h-full" 
-              viewBox="0 0 240 10" 
-              preserveAspectRatio="none" 
-              fill="none" 
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path 
-                d="M0 5 C 60 10, 120 0, 180 7 C 210 10, 230 3, 240 5" 
-                stroke="#06b6d4" 
-                strokeWidth="2" 
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Menu de Navegação Executivo dos 16 Módulos (Filtrado por RBAC) */}
-        <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-4 text-xs">
-          {/* GRUPO 1: OPERAÇÃO PRINCIPAL */}
-          {visibleOperacao.length > 0 && (
-            <div className="space-y-0.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 pb-1">
-                OPERAÇÃO PRINCIPAL
-              </div>
-              {visibleOperacao.map(renderNavButton)}
-            </div>
           )}
 
-          {/* GRUPO 2: GESTÃO DO NEGÓCIO */}
-          {visibleGestao.length > 0 && (
-            <div className="space-y-0.5 pt-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 pb-1">
-                GESTÃO & VENDAS
+          {/* Card do usuário */}
+          <div
+            className={`flex items-center ${
+              collapsed ? 'justify-center p-1.5' : 'gap-2.5 px-2.5 py-2'
+            } rounded-lg bg-white/[0.04] border border-slate-800/90`}
+          >
+            <div className="w-8 h-8 rounded-full bg-[#0369A1] text-white font-semibold text-xs flex items-center justify-center shrink-0">
+              {currentUser?.name?.charAt(0) || 'D'}
+            </div>
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-semibold text-white truncate leading-tight">
+                  {currentUser?.name || 'Usuário'}
+                </div>
+                <div className="text-[11px] text-slate-400 truncate">
+                  {currentUser?.role === 'ATENDENTE_VENDEDOR'
+                    ? 'Atendente / Vendedor'
+                    : currentUser?.role?.replace('_', ' ') || 'Perfil'}
+                </div>
               </div>
-              {visibleGestao.map(renderNavButton)}
-            </div>
-          )}
-
-          {/* GRUPO 3: INOVAÇÃO E SISTEMA */}
-          {visibleInovacao.length > 0 && (
-            <div className="space-y-0.5 pt-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 pb-1">
-                INOVAÇÃO & SISTEMA
-              </div>
-              {visibleInovacao.map(renderNavButton)}
-            </div>
-          )}
-        </div>
-
-        {/* Rodapé: Resumo Operacional e Alternador de Visão */}
-        <div className="shrink-0 relative overflow-hidden bg-gradient-to-t from-[#040e1a] via-[#071629] to-transparent pt-3 pb-3 px-4 border-t border-[#12233c]">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-            <span>São Luís–MA</span>
-            <span className="text-cyan-400 font-mono font-semibold">PostgreSQL 16</span>
-          </div>
-
-          {/* Status Rápido */}
-          <div className="grid grid-cols-2 gap-2 text-[10px] bg-slate-900/60 p-2 rounded-xl border border-slate-800">
-            <div>
-              <span className="text-slate-500 block">Clientes</span>
-              <span className="font-bold text-white text-xs">{customers.length} ativos</span>
-            </div>
-            <div>
-              <span className="text-slate-500 block">Purificadores</span>
-              <span className="font-bold text-cyan-400 text-xs">{purifiers.length} instalados</span>
-            </div>
+            )}
           </div>
         </div>
       </aside>

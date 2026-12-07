@@ -226,11 +226,11 @@ export const WhatsAppBotView: React.FC = () => {
       {/* 1. Header do Módulo DoctorBot IA */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-emerald-600 uppercase">
+          <div className="flex items-center gap-2 text-xs da-tabular font-bold text-emerald-600 uppercase">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             Meta WhatsApp Cloud API Oficial · IA Ativa
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             DoctorBot IA + WhatsApp
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -250,7 +250,7 @@ export const WhatsAppBotView: React.FC = () => {
       </div>
 
       {/* 2. Barra de Abas: Conversas vs Régua de Refis */}
-      <div className="flex items-center gap-2 p-1 bg-white border border-slate-200/90 rounded-2xl w-fit text-xs font-semibold shadow-xs">
+      <div className="flex items-center gap-2 p-1 bg-white border border-[#E2E8F0] rounded-xl w-fit text-xs font-semibold shadow-xs">
         <button
           onClick={() => setActiveTab('CONVERSAS')}
           className={`px-4 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
@@ -276,10 +276,10 @@ export const WhatsAppBotView: React.FC = () => {
       {activeTab === 'CONVERSAS' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[620px]">
           {/* Coluna Esquerda: Lista de Conversas */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col overflow-hidden">
+          <div className="lg:col-span-4 bg-white rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col overflow-hidden">
             <div className="p-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
               <span className="font-bold text-slate-800 text-xs">Conversas Recentes</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">
+              <span className="text-[10px] da-tabular text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">
                 Online
               </span>
             </div>
@@ -303,7 +303,7 @@ export const WhatsAppBotView: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-slate-900 text-xs truncate">{chat.name}</span>
-                        <span className="text-[10px] text-slate-400 font-mono shrink-0">{chat.time}</span>
+                        <span className="text-[10px] text-slate-400 da-tabular shrink-0">{chat.time}</span>
                       </div>
 
                       <p className="text-[11px] text-slate-600 truncate mt-0.5">
@@ -324,7 +324,7 @@ export const WhatsAppBotView: React.FC = () => {
           </div>
 
           {/* Coluna Direita: Conversa Interativa */}
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col overflow-hidden">
+          <div className="lg:col-span-8 bg-white rounded-xl border border-[#E2E8F0] shadow-xs flex flex-col overflow-hidden">
             {/* Header do Chat Ativo */}
             <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/40">
               <div className="flex items-center gap-3">
@@ -357,9 +357,9 @@ export const WhatsAppBotView: React.FC = () => {
                   key={msg.id} 
                   className={`flex ${msg.sender === 'client' ? 'justify-start' : 'justify-end'}`}
                 >
-                  <div className={`max-w-[80%] rounded-2xl p-3.5 text-xs shadow-2xs space-y-1 ${
+                  <div className={`max-w-[80%] rounded-xl p-3.5 text-xs shadow-2xs space-y-1 ${
                     msg.sender === 'client' 
-                      ? 'bg-white text-slate-800 rounded-tl-xs border border-slate-200/80' 
+                      ? 'bg-white text-slate-800 rounded-tl-xs border border-[#E2E8F0]' 
                       : msg.sender === 'bot' 
                       ? 'bg-emerald-50 text-emerald-950 rounded-tr-xs border border-emerald-200' 
                       : 'bg-cyan-600 text-white rounded-tr-xs'
@@ -371,7 +371,7 @@ export const WhatsAppBotView: React.FC = () => {
                       </div>
                     )}
                     <p className="leading-relaxed">{msg.text}</p>
-                    <div className={`text-[10px] text-right font-mono ${msg.sender === 'agent' ? 'text-cyan-100' : 'text-slate-400'}`}>
+                    <div className={`text-[10px] text-right da-tabular ${msg.sender === 'agent' ? 'text-cyan-100' : 'text-slate-400'}`}>
                       {msg.time}
                     </div>
                   </div>
@@ -402,7 +402,7 @@ export const WhatsAppBotView: React.FC = () => {
 
       {/* 4. Conteúdo Aba ALERTAS_FILTROS */}
       {activeTab === 'ALERTAS_FILTROS' && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Régua Preditiva de Troca de Refis (São Luís)</h2>
@@ -436,16 +436,16 @@ export const WhatsAppBotView: React.FC = () => {
                   <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-900">{item.customerName}</div>
-                      <span className="text-[10px] text-slate-400 font-mono">{item.customerPhone}</span>
+                      <span className="text-[10px] text-slate-400 da-tabular">{item.customerPhone}</span>
                     </td>
                     <td className="py-3.5 px-4 text-slate-700 font-medium">
                       {item.customerDistrict}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-800">{item.purifierBrand} {item.purifierModel}</div>
-                      <span className="text-[10px] text-cyan-700 font-mono">{item.refillModel}</span>
+                      <span className="text-[10px] text-cyan-700 da-tabular">{item.refillModel}</span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-slate-600">
+                    <td className="py-3.5 px-4 da-tabular text-slate-600">
                       {item.scheduledDate}
                     </td>
                     <td className="py-3.5 px-4 text-center">

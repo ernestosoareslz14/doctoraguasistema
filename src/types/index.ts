@@ -496,7 +496,16 @@ export interface ModuleDefinition {
   id: ModuleId;
   name: string;
   description: string;
-  category: 'Operação Principal' | 'Gestão & Atendimento' | 'Controle & Suporte' | 'Roadmap & Arquitetura';
+  category:
+    | 'Operação'
+    | 'Base & Parque'
+    | 'Comercial & Financeiro'
+    | 'Relacionamento & BI'
+    | 'Administração'
+    | 'Operação Principal'
+    | 'Gestão & Atendimento'
+    | 'Controle & Suporte'
+    | 'Roadmap & Arquitetura';
   implemented: boolean;
   badgeText?: string;
   phase?: string;
