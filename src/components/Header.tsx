@@ -20,6 +20,7 @@ import {
   ClipboardList,
   Bot,
   X,
+  ArrowLeft,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SYSTEM_MODULES } from '../data/modules';
@@ -51,6 +52,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
     setTechnicianMode,
     currentModule,
     setCurrentModule,
+    canGoBack,
+    goBackModule,
     currentUser,
     logout,
     renewSession,
@@ -208,6 +211,18 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {canGoBack && (
+          <button
+            type="button"
+            onClick={goBackModule}
+            className="h-7.5 px-2 rounded-md border border-[#DDE3EA] bg-[#F8FAFC] hover:bg-[#E6F4F8] hover:border-[#B3DCE8] text-[12px] font-medium text-[#0F172A] inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            title="Voltar para a tela anterior"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#006282]" />
+            <span className="hidden sm:inline">Voltar</span>
+          </button>
+        )}
 
         {/* Identificação da Página Atual */}
         <nav aria-label="Página atual" className="hidden md:flex items-center gap-1.5 text-[12px] shrink-0 mr-1">

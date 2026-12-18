@@ -58,14 +58,14 @@ export const NewCustomerModal: React.FC = () => {
     {
       id: 'addr-draft-1',
       type: 'INSTALACAO',
-      street: 'Av. Colares Moreira',
-      number: '440',
-      complement: 'Edifício Monumental, Sala 301',
+      street: '',
+      number: '',
+      complement: '',
       district: 'Jardim Renascença',
       city: 'São Luís',
       state: 'MA',
-      zipCode: '65075-650',
-      referencePoint: 'Em frente ao Tropical Shopping',
+      zipCode: '',
+      referencePoint: '',
       isPrimary: true,
     }
   ]);

@@ -5,6 +5,7 @@ import {
   Edit3, Trash2, Check, ArrowRight, Building2, User, RefreshCw
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useSessionState } from '../../hooks/useSessionState';
 import { Purifier, FilterStatus } from '../../types';
 import { 
   determineFilterStatus, 
@@ -19,6 +20,8 @@ export const EquipmentsView: React.FC = () => {
     setIsNewEquipmentModalOpen, 
     setEquipmentToEdit, 
     setIsNewOrderModalOpen,
+    setPreselectedCustomerId,
+    setPreselectedPurifierId,
     recordRefillReplacement,
     showToast,
     hasPermission
@@ -30,9 +33,9 @@ export const EquipmentsView: React.FC = () => {
   const canManageRefills = hasPermission('trocas_filtros', 'canEdit') || hasPermission('trocas_filtros', 'canCreate');
   const canCreateOrder = hasPermission('ordens_servico', 'canCreate');
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<string>('TODOS');
-  const [selectedBrand, setSelectedBrand] = useState<string>('TODOS');
+  const [searchTerm, setSearchTerm] = useSessionState<string>('da360_equip_search', '');
+  const [selectedStatus, setSelectedStatus] = useSessionState<string>('da360_equip_status', 'TODOS');
+  const [selectedBrand, setSelectedBrand] = useSessionState<string>('da360_equip_brand', 'TODOS');
 
   // History modal state
   const [historyModalPurifier, setHistoryModalPurifier] = useState<Purifier | null>(null);
@@ -392,7 +395,11 @@ export const EquipmentsView: React.FC = () => {
                   {canCreateOrder && (
                     <button
                       type="button"
-                      onClick={() => setIsNewOrderModalOpen(true)}
+                      onClick={() => {
+                        setPreselectedCustomerId(p.customerId);
+                        setPreselectedPurifierId(p.id);
+                        setIsNewOrderModalOpen(true);
+                      }}
                       className="px-2.5 py-1 text-xs font-semibold text-[#006282] hover:bg-[#E6F4F8] rounded-lg transition-colors border border-[#B3DCE8]"
                     >
                       Abrir OS

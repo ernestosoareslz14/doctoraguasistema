@@ -20,6 +20,7 @@ import {
   X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useSessionState } from '../../hooks/useSessionState';
 import { TransactionType, TransactionStatus, PaymentMethod, FinancialCategory, CostCenter } from '../../types';
 import { ServiceProfitabilityPanel } from './ServiceProfitabilityPanel';
 
@@ -37,9 +38,9 @@ export const FinancialView: React.FC = () => {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'MOVIMENTACOES' | 'RENTABILIDADE'>('MOVIMENTACOES');
-  const [filterType, setFilterType] = useState<'TODOS' | 'RECEITA' | 'DESPESA' | 'PENDENTE' | 'PAGO'>('TODOS');
-  const [costCenterFilter, setCostCenterFilter] = useState<'TODOS' | CostCenter>('TODOS');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useSessionState<'TODOS' | 'RECEITA' | 'DESPESA' | 'PENDENTE' | 'PAGO'>('da360_fin_filter', 'TODOS');
+  const [costCenterFilter, setCostCenterFilter] = useSessionState<'TODOS' | CostCenter>('da360_fin_cc', 'TODOS');
+  const [searchTerm, setSearchTerm] = useSessionState<string>('da360_fin_search', '');
   const [isNewTxModalOpen, setIsNewTxModalOpen] = useState(false);
 
   // Form State

@@ -180,6 +180,8 @@ interface AppContextType {
   // Navegação e Modos
   currentModule: ModuleId;
   setCurrentModule: (m: ModuleId) => void;
+  canGoBack: boolean;
+  goBackModule: () => void;
   technicianMode: boolean;
   setTechnicianMode: (val: boolean) => void;
   activeTechnicianId: string;
@@ -419,6 +421,10 @@ interface AppContextType {
   setEquipmentToEdit: (p: Purifier | null) => void;
   selectedCustomerIdForDetail: string | null;
   setSelectedCustomerIdForDetail: (id: string | null) => void;
+  preselectedCustomerId: string | null;
+  setPreselectedCustomerId: (id: string | null) => void;
+  preselectedPurifierId: string | null;
+  setPreselectedPurifierId: (id: string | null) => void;
   toastNotification: { message: string; type: 'success' | 'info' | 'alert' } | null;
   showToast: (message: string, type?: 'success' | 'info' | 'alert') => void;
 }
@@ -463,7 +469,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
 
   // 2. Navegação e Estado Operacional
-  const [currentModule, setCurrentModule] = useState<ModuleId>('dashboard');
+  const [currentModule, setCurrentModuleState] = useState<ModuleId>('dashboard');
+  const [moduleHistory, setModuleHistory] = useState<ModuleId[]>([]);
+  const setCurrentModule = (nextModule: ModuleId) => {
+    setCurrentModuleState((prev) => {
+      if (prev !== nextModule) {
+        setModuleHistory((hist) => [...hist.slice(-14), prev]);
+      }
+      return nextModule;
+    });
+  };
+  const canGoBack = moduleHistory.length > 0;
+  const goBackModule = () => {
+    setModuleHistory((hist) => {
+      if (hist.length === 0) return hist;
+      const previous = hist[hist.length - 1];
+      setCurrentModuleState(previous);
+      return hist.slice(0, -1);
+    });
+  };
   const [technicianMode, setTechnicianMode] = useState<boolean>(false);
   const [activeTechnicianId, setActiveTechnicianId] = useState<string>('');
 
@@ -586,6 +610,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isNewEquipmentModalOpen, setIsNewEquipmentModalOpen] = useState(false);
   const [equipmentToEdit, setEquipmentToEdit] = useState<Purifier | null>(null);
   const [selectedCustomerIdForDetail, setSelectedCustomerIdForDetail] = useState<string | null>(null);
+  const [preselectedCustomerId, setPreselectedCustomerId] = useState<string | null>(null);
+  const [preselectedPurifierId, setPreselectedPurifierId] = useState<string | null>(null);
   const [toastNotification, setToastNotification] = useState<{ message: string; type: 'success' | 'info' | 'alert' } | null>(null);
 
   // Hidratação automática com os dados reais do Supabase ao iniciar
@@ -4959,6 +4985,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addAuditLog,
       currentModule,
       setCurrentModule,
+      canGoBack,
+      goBackModule,
       technicianMode,
       setTechnicianMode,
       activeTechnicianId,
@@ -5116,6 +5144,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setEquipmentToEdit,
       selectedCustomerIdForDetail,
       setSelectedCustomerIdForDetail,
+      preselectedCustomerId,
+      setPreselectedCustomerId,
+      preselectedPurifierId,
+      setPreselectedPurifierId,
       toastNotification,
       showToast,
     }}>

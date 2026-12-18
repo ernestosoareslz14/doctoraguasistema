@@ -6,6 +6,7 @@ import {
   Clock, AlertTriangle, ArrowRight, FileText, Check, Sparkles, MessageCircle
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useSessionState } from '../../hooks/useSessionState';
 import { Customer, Purifier } from '../../types';
 import { 
   determineFilterStatus, 
@@ -21,6 +22,7 @@ export const CustomersView: React.FC = () => {
     setIsNewCustomerModalOpen, 
     setIsNewEquipmentModalOpen,
     setEquipmentToEdit,
+    setPreselectedCustomerId,
     setIsNewOrderModalOpen,
     recordRefillReplacement,
     showToast,
@@ -33,9 +35,9 @@ export const CustomersView: React.FC = () => {
   const canEditEquipment = hasPermission('equipamentos', 'canEdit');
   const canManageRefills = hasPermission('trocas_filtros', 'canEdit') || hasPermission('trocas_filtros', 'canCreate');
 
-  const [localSearch, setLocalSearch] = useState('');
-  const [selectedType, setSelectedType] = useState<'TODOS' | 'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('TODOS');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('TODOS');
+  const [localSearch, setLocalSearch] = useSessionState<string>('da360_customers_search', '');
+  const [selectedType, setSelectedType] = useSessionState<'TODOS' | 'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('da360_customers_type', 'TODOS');
+  const [selectedDistrict, setSelectedDistrict] = useSessionState<string>('da360_customers_district', 'TODOS');
   const [detailCustomer, setDetailCustomer] = useState<Customer | null>(null);
   const [detailTab, setDetailTab] = useState<'enderecos' | 'purificadores' | 'contatos' | 'historico'>('purificadores');
   
@@ -69,8 +71,9 @@ export const CustomersView: React.FC = () => {
     return purifiers.filter(p => p.customerId === customerId);
   };
 
-  const handleOpenAddPurifierForCustomer = (cust: Customer, addressId?: string) => {
+  const handleOpenAddPurifierForCustomer = (cust: Customer, _addressId?: string) => {
     setEquipmentToEdit(null);
+    setPreselectedCustomerId(cust.id);
     setIsNewEquipmentModalOpen(true);
   };
 

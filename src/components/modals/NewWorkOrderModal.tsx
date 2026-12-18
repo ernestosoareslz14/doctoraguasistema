@@ -51,6 +51,10 @@ export const NewWorkOrderModal: React.FC = () => {
   const { 
     isNewOrderModalOpen, 
     setIsNewOrderModalOpen, 
+    preselectedCustomerId,
+    setPreselectedCustomerId,
+    preselectedPurifierId,
+    setPreselectedPurifierId,
     customers, 
     purifiers,
     technicians, 
@@ -85,7 +89,7 @@ export const NewWorkOrderModal: React.FC = () => {
       type: 'TROCA_REFIL',
       priority: 'NORMAL',
       status: 'AGENDADA',
-      scheduledDate: 'Hoje',
+      scheduledDate: new Date().toISOString().split('T')[0],
       scheduledTimeWindow: '09:00 - 11:30',
       assignedTechId: '',
       description: 'Substituição preventiva do elemento filtrante conforme ciclo recomendado.',
@@ -100,14 +104,17 @@ export const NewWorkOrderModal: React.FC = () => {
   // Sincronizar cliente inicial quando modal abre
   useEffect(() => {
     if (isNewOrderModalOpen && customers.length > 0) {
-      const initialCustId = customers[0].id;
+      const initialCustId = preselectedCustomerId || customers[0].id;
       setSelectedCustId(initialCustId);
       setValue('customerId', initialCustId);
       if (technicians.length > 0) {
         setValue('assignedTechId', technicians[0].id);
       }
+    } else if (!isNewOrderModalOpen && (preselectedCustomerId || preselectedPurifierId)) {
+      setPreselectedCustomerId(null);
+      setPreselectedPurifierId(null);
     }
-  }, [isNewOrderModalOpen, customers, technicians, setValue]);
+  }, [isNewOrderModalOpen, customers, technicians, preselectedCustomerId, preselectedPurifierId, setValue]);
 
   // Atualizar lista de purificadores e endereços quando muda o cliente
   const currentCustomer = customers.find(c => c.id === (watchCustomerId || selectedCustId));
@@ -129,8 +136,11 @@ export const NewWorkOrderModal: React.FC = () => {
 
   useEffect(() => {
     if (clientPurifiers.length > 0) {
-      setSelectedPurifierId(clientPurifiers[0].id);
-      setValue('purifierId', clientPurifiers[0].id);
+      const preferred = preselectedPurifierId && clientPurifiers.some(p => p.id === preselectedPurifierId)
+        ? preselectedPurifierId
+        : clientPurifiers[0].id;
+      setSelectedPurifierId(preferred);
+      setValue('purifierId', preferred);
     } else {
       setSelectedPurifierId('');
       setValue('purifierId', '');
@@ -139,7 +149,7 @@ export const NewWorkOrderModal: React.FC = () => {
     if (clientAddresses.length > 0) {
       setValue('addressId', clientAddresses[0].id);
     }
-  }, [currentCustomer?.id, setValue]);
+  }, [currentCustomer?.id, preselectedPurifierId, setValue]);
 
   const handleAddMaterial = () => {
     if (!materialToAdd) return;

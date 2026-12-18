@@ -17,6 +17,8 @@ export const NewEquipmentModal: React.FC = () => {
     setIsNewEquipmentModalOpen, 
     equipmentToEdit, 
     setEquipmentToEdit, 
+    preselectedCustomerId,
+    setPreselectedCustomerId,
     customers, 
     addPurifier, 
     updatePurifier 
@@ -56,10 +58,15 @@ export const NewEquipmentModal: React.FC = () => {
       setRefillModel(equipmentToEdit.refillModel);
       setCustomCompatibleRefills(equipmentToEdit.compatibleRefills || []);
     } else {
-      if (customers.length > 0 && !selectedCustomerId) {
-        setSelectedCustomerId(customers[0].id);
-        const firstAddr = customers[0].addresses?.[0]?.id || '';
+      const targetCustomerId = preselectedCustomerId || (customers.length > 0 ? customers[0].id : '');
+      if (targetCustomerId) {
+        setSelectedCustomerId(targetCustomerId);
+        const targetCust = customers.find(c => c.id === targetCustomerId);
+        const firstAddr = targetCust?.addresses?.[0]?.id || '';
         setSelectedAddressId(firstAddr);
+      }
+      if (!isNewEquipmentModalOpen && preselectedCustomerId) {
+        setPreselectedCustomerId(null);
       }
       setSerialNumber(`SN-${Math.floor(100000 + Math.random() * 900000)}`);
       // Default to Everest Soft catalog
@@ -72,7 +79,7 @@ export const NewEquipmentModal: React.FC = () => {
         setRefillModel(cat.compatibleRefills[0]);
       }
     }
-  }, [equipmentToEdit, isNewEquipmentModalOpen, customers]);
+  }, [equipmentToEdit, isNewEquipmentModalOpen, customers, preselectedCustomerId]);
 
   // When customer changes, update address options
   useEffect(() => {
