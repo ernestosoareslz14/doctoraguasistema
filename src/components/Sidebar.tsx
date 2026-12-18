@@ -86,49 +86,65 @@ const SELLER_LABEL_OVERRIDES: Partial<Record<ModuleId, string>> = {
 
 const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
-    id: 'operacao',
-    label: 'Operação & Campo',
+    id: 'visao_geral',
+    label: 'Visão Geral',
+    modules: ['dashboard'],
+  },
+  {
+    id: 'operacoes',
+    label: 'Operações',
     modules: [
-      'dashboard',
-      'trocas_filtros',
       'ordens_servico',
       'agenda_rotas',
       'agendamentos_comerciais',
+      'trocas_filtros',
       'tecnicos',
       'app_tecnico',
     ],
   },
   {
-    id: 'parque',
-    label: 'Base & Parque',
+    id: 'cadastros_estoque',
+    label: 'Clientes, Equipamentos & Estoque',
     modules: ['clientes', 'carteira_clientes', 'equipamentos', 'estoque'],
   },
   {
     id: 'comercial',
-    label: 'Comercial & Financeiro',
+    label: 'Comercial',
     modules: [
       'pdv',
       'vendas',
       'orcamentos_propostas',
+      'crm',
       'metas_comissoes',
       'renovacao_recompra',
-      'financeiro',
-      'crm',
+      'central_atendimento',
+      'ia_whatsapp',
+      'portal_cliente',
     ],
   },
   {
-    id: 'relacionamento',
-    label: 'Relacionamento & BI',
-    modules: [
-      'central_atendimento',
-      'ia_whatsapp',
-      'assistente_gerencial',
-      'portal_cliente',
-      'relatorios',
-      'relatorios_desempenho',
-    ],
+    id: 'financeiro_grp',
+    label: 'Financeiro',
+    modules: ['financeiro'],
+  },
+  {
+    id: 'relatorios_grp',
+    label: 'Relatórios',
+    modules: ['relatorios', 'relatorios_desempenho', 'assistente_gerencial'],
   },
 ];
+
+const DEFAULT_EXPANDED_GROUPS: Record<string, boolean> = {
+  visao_geral: true,
+  operacoes: true,
+  cadastros_estoque: true,
+  comercial: true,
+  financeiro_grp: true,
+  relatorios_grp: true,
+  painel_comercial: true,
+  clientes_atendimento: true,
+  vendas_servicos: true,
+};
 
 export const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
@@ -142,18 +158,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
     technicianMode,
     setTechnicianMode,
     purifiers,
+    workOrders,
+    stock,
     hasPermission,
     currentUser,
   } = useApp();
 
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    operacao: true,
-    parque: true,
-    comercial: true,
-    relacionamento: true,
-    painel_comercial: true,
-    clientes_atendimento: true,
-    vendas_servicos: true,
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem('da360_sidebar_groups');
+      if (saved) {
+        return { ...DEFAULT_EXPANDED_GROUPS, ...JSON.parse(saved) };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_EXPANDED_GROUPS;
   });
 
   const isSellerProfile =
@@ -161,9 +181,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const activeGroups = isSellerProfile ? SELLER_SIDEBAR_GROUPS : SIDEBAR_GROUPS;
 
   const overdueCount = purifiers.filter((p) => p.filterStatus === 'VENCIDO').length;
+  const openOrdersCount = workOrders.filter(
+    (o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA'
+  ).length;
+  const criticalStockCount = stock.filter(
+    (s) => !s.isDeleted && s.currentStock <= s.minStock
+  ).length;
 
   const toggleGroup = (groupId: string) => {
-    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+    setExpandedGroups((prev) => {
+      const next = { ...prev, [groupId]: !prev[groupId] };
+      try {
+        localStorage.setItem('da360_sidebar_groups', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   const handleSelect = (id: ModuleId) => {
@@ -236,13 +270,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (!mod) return null;
 
     const isActive = currentModule === id && !technicianMode;
+    const itemLabel = (isSellerProfile && SELLER_LABEL_OVERRIDES[id]) || mod.name;
+    const pendingBadge =
+      id === 'trocas_filtros' && overdueCount > 0
+        ? { count: overdueCount, tone: 'danger' as const }
+        : id === 'ordens_servico' && openOrdersCount > 0
+        ? { count: openOrdersCount, tone: 'ocean' as const }
+        : id === 'estoque' && criticalStockCount > 0
+        ? { count: criticalStockCount, tone: 'warning' as const }
+        : null;
 
     return (
       <button
         key={id}
         type="button"
         onClick={() => handleSelect(id)}
-        title={collapsed ? mod.name : undefined}
+        title={collapsed ? itemLabel : undefined}
         className={`relative w-full flex items-center ${
           collapsed ? 'justify-center px-2' : 'justify-between px-2.5'
         } py-1.5 rounded-md text-[13px] leading-5 transition-colors duration-150 cursor-pointer group ${
@@ -251,31 +294,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
             : 'text-slate-300/90 hover:text-white hover:bg-white/[0.06] font-medium'
         }`}
       >
-        {/* Indicador lateral turquesa no item ativo */}
+        {/* Indicador lateral discreto no item ativo */}
         {isActive && (
-          <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#06B6D4]" />
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#38BDF8]" />
         )}
 
-        <div className={`flex items-center ${collapsed ? '' : 'gap-3 min-w-0'}`}>
+        <div className={`flex items-center ${collapsed ? '' : 'gap-2.5 min-w-0'}`}>
           <span
             className={`transition-colors ${
               isActive
-                ? 'text-[#06B6D4]'
+                ? 'text-[#38BDF8]'
                 : 'text-slate-400 group-hover:text-slate-200'
             }`}
           >
             {getModuleIcon(id)}
           </span>
           {!collapsed && (
-            <span className="leading-snug text-left">
-              {(isSellerProfile && SELLER_LABEL_OVERRIDES[id]) || mod.name}
+            <span className="leading-snug text-left truncate">
+              {itemLabel}
             </span>
           )}
         </div>
 
-        {!collapsed && id === 'trocas_filtros' && overdueCount > 0 && (
-          <span className="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold da-tabular shrink-0">
-            {overdueCount}
+        {!collapsed && pendingBadge && (
+          <span
+            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold da-tabular shrink-0 ${
+              pendingBadge.tone === 'danger'
+                ? 'bg-rose-500/20 text-rose-200 border border-rose-500/30'
+                : pendingBadge.tone === 'warning'
+                ? 'bg-amber-500/20 text-amber-200 border border-amber-500/30'
+                : 'bg-sky-500/20 text-sky-200 border border-sky-500/30'
+            }`}
+          >
+            {pendingBadge.count}
+          </span>
+        )}
+
+        {collapsed && (
+          <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full ml-2.5 px-2.5 py-1.5 rounded-md bg-[#0F172A] text-white text-[12px] font-medium whitespace-nowrap shadow-lg border border-slate-700 z-50 flex items-center gap-2">
+            <span>{itemLabel}</span>
+            {pendingBadge && (
+              <span className="px-1.5 py-0.2 rounded bg-white/15 text-[10px] font-semibold da-tabular">
+                {pendingBadge.count}
+              </span>
+            )}
           </span>
         )}
       </button>
@@ -404,24 +466,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelect('administracao')}
-                title={collapsed ? 'Usuários & Configurações' : undefined}
-                className={`relative w-full flex items-center ${
-                  collapsed ? 'justify-center px-2' : 'gap-3 px-3'
-                } py-2 rounded-lg text-[14px] transition-colors cursor-pointer ${
+                title={collapsed ? 'Configurações' : undefined}
+                className={`relative group w-full flex items-center ${
+                  collapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
+                } py-1.5 rounded-md text-[13px] transition-colors cursor-pointer ${
                   currentModule === 'administracao' && !technicianMode
-                    ? 'bg-white/[0.09] text-white font-semibold'
-                    : 'text-slate-300/90 hover:text-white hover:bg-white/[0.05] font-medium'
+                    ? 'bg-white/[0.11] text-white font-semibold'
+                    : 'text-slate-300/90 hover:text-white hover:bg-white/[0.06] font-medium'
                 }`}
               >
                 {currentModule === 'administracao' && !technicianMode && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#06B6D4]" />
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#38BDF8]" />
                 )}
                 <Settings
                   className={`w-[18px] h-[18px] shrink-0 ${
-                    currentModule === 'administracao' ? 'text-[#06B6D4]' : 'text-slate-400'
+                    currentModule === 'administracao' ? 'text-[#38BDF8]' : 'text-slate-400'
                   }`}
                 />
-                {!collapsed && <span>Configurações & RBAC</span>}
+                {!collapsed && <span>Configurações</span>}
+                {collapsed && (
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full ml-2.5 px-2.5 py-1.5 rounded-md bg-[#0F172A] text-white text-[12px] font-medium whitespace-nowrap shadow-lg border border-slate-700 z-50">
+                    Configurações
+                  </span>
+                )}
               </button>
             </div>
           )}

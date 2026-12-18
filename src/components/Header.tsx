@@ -196,41 +196,41 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   return (
     <header
       ref={headerRef}
-      className="h-14 px-4 sm:px-5 bg-white border-b border-[#DDE3EA] sticky top-0 z-30 flex items-center justify-between gap-3"
+      className="h-13 px-3.5 sm:px-5 bg-white border-b border-[#DDE3EA] sticky top-0 z-30 flex items-center justify-between gap-2.5"
     >
-      {/* Esquerda: Menu Mobile + Breadcrumb + Busca Global */}
-      <div className="flex items-center gap-3 flex-1 min-w-0">
+      {/* Esquerda: Menu Mobile + Identificação da Página + Busca Global */}
+      <div className="flex items-center gap-2.5 flex-1 min-w-0">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="lg:hidden p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer shrink-0"
+          className="lg:hidden p-1.5 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer shrink-0"
           aria-label="Abrir menu lateral"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Breadcrumb de Navegação */}
-        <nav aria-label="Breadcrumb" className="hidden xl:flex items-center gap-1.5 text-[13px] shrink-0 mr-2">
+        {/* Identificação da Página Atual */}
+        <nav aria-label="Página atual" className="hidden md:flex items-center gap-1.5 text-[12px] shrink-0 mr-1">
           <span className="text-[#64748B] font-medium">
-            {technicianMode ? 'Campo' : activeModuleMeta?.category || 'Operação'}
+            {technicianMode ? 'Operações' : activeModuleMeta?.category || 'Visão Geral'}
           </span>
           <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8]" />
           <span className="font-semibold text-[#0F172A]">
-            {technicianMode ? 'App do Técnico' : activeModuleMeta?.name || 'Dashboard'}
+            {technicianMode ? 'App do Técnico' : activeModuleMeta?.name || 'Visão Geral'}
           </span>
         </nav>
 
         {/* Busca Inteligente Global */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative flex-1 max-w-sm">
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             ref={searchInputRef}
             type="text"
             value={searchQuery}
             onFocus={() => setIsSearchFocused(true)}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar cliente, OS, purificador, peça..."
-            className="w-full h-9 pl-9 pr-16 text-[13px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#06B6D4]/20 focus:border-[#06B6D4] transition-all text-[#0F172A] placeholder:text-[#94A3B8]"
+            placeholder="Buscar cliente, OS, equipamento, estoque..."
+            className="w-full h-8 pl-8 pr-14 text-[12px] bg-[#F4F6F8] border border-[#DDE3EA] rounded-md focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282] transition-colors text-[#0F172A] placeholder:text-[#94A3B8]"
           />
 
           {searchQuery ? (
@@ -401,11 +401,11 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           <button
             type="button"
             onClick={() => toggleMenu('region')}
-            className="h-9 px-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[13px] font-medium text-[#0F172A] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded-md border border-[#DDE3EA] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[12px] font-medium text-[#0F172A] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Selecionar unidade ou região"
           >
             <MapPin className="w-3.5 h-3.5 text-[#006282]" />
-            <span className="max-w-[155px] truncate">{selectedRegion}</span>
+            <span className="max-w-[140px] truncate">{selectedRegion}</span>
             <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
           </button>
 
@@ -443,10 +443,10 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
             <button
               type="button"
               onClick={() => toggleMenu('quick')}
-              className="h-9 px-3 rounded-lg bg-[#006282] hover:bg-[#004E68] text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Ações rápidas"
+              className="h-8 px-2.5 rounded-md bg-[#006282] hover:bg-[#004E68] text-white text-[12px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+              title="Criação rápida"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Novo</span>
               <ChevronDown className="w-3.5 h-3.5 opacity-80 hidden sm:inline" />
             </button>
@@ -657,9 +657,9 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           <button
             type="button"
             onClick={() => toggleMenu('profile')}
-            className="flex items-center gap-2.5 p-1 sm:px-2 sm:py-1 rounded-lg hover:bg-[#F1F5F9] transition-colors text-left cursor-pointer"
+            className="flex items-center gap-2 p-1 sm:px-2 sm:py-1 rounded-md hover:bg-[#F1F5F9] transition-colors text-left cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white font-semibold text-xs flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-md bg-[#003B4F] text-white font-semibold text-[11px] flex items-center justify-center shrink-0">
               {currentUser ? currentUser.name.charAt(0) : 'DA'}
             </div>
             <div className="hidden lg:block">
