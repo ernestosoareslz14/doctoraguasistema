@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Smartphone, 
   MapPin, 
@@ -28,10 +28,14 @@ import {
   Calendar,
   Wifi,
   WifiOff,
-  RefreshCw
+  RefreshCw,
+  Trash2,
+  Plus,
+  Package,
+  Image as ImageIcon
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { OccurrenceType, WorkOrderStatus } from '../../types';
+import { OccurrenceType, WorkOrderPhoto, WorkOrderStatus } from '../../types';
 import {
   OFFLINE_QUEUE_STORAGE_KEY,
   OfflineQueuedEvent,
@@ -43,7 +47,13 @@ import { GPS_LGPD_TERM_VERSION } from '../../services/auditLgpdBackupService';
 export const TechnicianMobileView: React.FC = () => {
   const { 
     workOrders, 
+    purifiers,
+    stock,
     completeWorkOrderWithFullData, 
+    addPhotoToOrder,
+    removePhotoFromOrder,
+    addMaterialToOrder,
+    removeMaterialFromOrder,
     technicians, 
     activeTechnicianId, 
     setActiveTechnicianId,
@@ -65,9 +75,24 @@ export const TechnicianMobileView: React.FC = () => {
 
   const currentTech = technicians.find(t => t.id === activeTechnicianId) || technicians[0];
   
-  // OS deste técnico
-  const myOrders = workOrders.filter(o => o.assignedTechId === currentTech.id);
-  const activeOrder = myOrders.find(o => o.status === 'EM_ATENDIMENTO' || o.status === 'EM_DESLOCAMENTO' || o.status === 'PAUSADA') || myOrders[0];
+  // OS deste técnico (fila real do dia, priorizando em andamento/abertas)
+  const myOrders = workOrders
+    .filter(o => o.assignedTechId === currentTech.id && o.status !== 'CANCELADA')
+    .sort((a, b) => {
+      const rank = (s: WorkOrderStatus) =>
+        s === 'EM_ATENDIMENTO' || s === 'EM_DESLOCAMENTO' || s === 'PAUSADA' ? 0 : s === 'CONCLUIDA' ? 2 : 1;
+      return rank(a.status) - rank(b.status);
+    });
+
+  const [selectedOrderId, setSelectedOrderId] = useState<string>('');
+  const activeOrder =
+    myOrders.find(o => o.id === selectedOrderId) ||
+    myOrders.find(o => o.status === 'EM_ATENDIMENTO' || o.status === 'EM_DESLOCAMENTO' || o.status === 'PAUSADA') ||
+    myOrders[0];
+
+  const linkedPurifier = activeOrder?.purifierId
+    ? purifiers.find(p => p.id === activeOrder.purifierId)
+    : undefined;
 
   // Modais de Controle
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
@@ -87,17 +112,35 @@ export const TechnicianMobileView: React.FC = () => {
   const [occurrenceDesc, setOccurrenceDesc] = useState('');
   const [occurrenceDelay, setOccurrenceDelay] = useState<number>(15);
 
-  // Estado do Laudo e Execução da OS
-  const [pressure, setPressure] = useState<number>(activeOrder?.waterPressureBar || 2.4);
-  const [tdsIn, setTdsIn] = useState<number>(activeOrder?.tdsPpmInput || 188);
-  const [tdsOut, setTdsOut] = useState<number>(activeOrder?.tdsPpmOutput || 16);
-  const [leakChecked, setLeakChecked] = useState<boolean>(activeOrder?.leakCheckPassed ?? true);
-  const [sanitized, setSanitized] = useState<boolean>(activeOrder?.sanitizationDone ?? true);
-  const [photoBeforeUploaded, setPhotoBeforeUploaded] = useState<boolean>(true);
-  const [photoAfterUploaded, setPhotoAfterUploaded] = useState<boolean>(true);
+  // Estado do Laudo e Execução da OS (sem valores fictícios pré-preenchidos)
+  const [pressure, setPressure] = useState<string>(activeOrder?.waterPressureBar != null ? String(activeOrder.waterPressureBar) : '');
+  const [tdsIn, setTdsIn] = useState<string>(activeOrder?.tdsPpmInput != null ? String(activeOrder.tdsPpmInput) : '');
+  const [tdsOut, setTdsOut] = useState<string>(activeOrder?.tdsPpmOutput != null ? String(activeOrder.tdsPpmOutput) : '');
+  const [leakChecked, setLeakChecked] = useState<boolean>(activeOrder?.leakCheckPassed ?? false);
+  const [sanitized, setSanitized] = useState<boolean>(activeOrder?.sanitizationDone ?? false);
   const [clientSignerName, setClientSignerName] = useState<string>(activeOrder?.clientSignerName || '');
   const [clientSignature, setClientSignature] = useState<string>(activeOrder?.clientSignature || '');
-  const [completionNotes, setCompletionNotes] = useState<string>('Substituição do refil e teste de pureza realizados com total conformidade.');
+  const [completionNotes, setCompletionNotes] = useState<string>(activeOrder?.completionNotes || '');
+  const [materialToAdd, setMaterialToAdd] = useState<string>('');
+  const [materialQty, setMaterialQty] = useState<number>(1);
+
+  const beforeInputRef = useRef<HTMLInputElement>(null);
+  const afterInputRef = useRef<HTMLInputElement>(null);
+  const extraInputRef = useRef<HTMLInputElement>(null);
+  const signatureCanvasRef = useRef<HTMLCanvasElement>(null);
+  const isDrawingRef = useRef<boolean>(false);
+
+  // Sincronizar campos quando alternar de OS
+  useEffect(() => {
+    setPressure(activeOrder?.waterPressureBar != null ? String(activeOrder.waterPressureBar) : '');
+    setTdsIn(activeOrder?.tdsPpmInput != null ? String(activeOrder.tdsPpmInput) : '');
+    setTdsOut(activeOrder?.tdsPpmOutput != null ? String(activeOrder.tdsPpmOutput) : '');
+    setLeakChecked(activeOrder?.leakCheckPassed ?? false);
+    setSanitized(activeOrder?.sanitizationDone ?? false);
+    setClientSignerName(activeOrder?.clientSignerName || '');
+    setClientSignature(activeOrder?.clientSignature || '');
+    setCompletionNotes(activeOrder?.completionNotes || '');
+  }, [activeOrder?.id]);
 
   // Resiliência em conexão instável / offline
   const [browserOnline, setBrowserOnline] = useState<boolean>(
@@ -162,11 +205,127 @@ export const TechnicianMobileView: React.FC = () => {
   const isWorkdayPaused = currentTech.workdayStatus === 'EM_PAUSA';
   const isOffDuty = currentTech.workdayStatus === 'FORA_DE_JORNADA' || currentTech.workdayStatus === 'JORNADA_ENCERRADA';
 
+  const orderPhotos = activeOrder?.photos || [];
+  const beforePhotos = orderPhotos.filter(p => p.type === 'ANTES');
+  const afterPhotos = orderPhotos.filter(p => p.type === 'DEPOIS');
+  const extraPhotos = orderPhotos.filter(p => p.type !== 'ANTES' && p.type !== 'DEPOIS');
+
   // Triangulação de 4 Camadas de Evidência (Não utilizar GPS isoladamente)
   const isGpsVerified = !!activeOrder?.checkInAt;
   const isChecklistVerified = leakChecked && sanitized;
-  const isPhotosVerified = photoBeforeUploaded && photoAfterUploaded;
-  const isSignatureVerified = !!clientSignature || !!clientSignerName;
+  const isPhotosVerified = beforePhotos.length > 0 && afterPhotos.length > 0;
+  const isSignatureVerified = !!clientSignature;
+
+  const compressAndAttachPhoto = (
+    file: File,
+    photoType: WorkOrderPhoto['type'],
+    defaultCaption: string
+  ) => {
+    if (!activeOrder) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          addPhotoToOrder(activeOrder.id, {
+            type: photoType,
+            url: dataUrl,
+            caption: defaultCaption,
+            takenAt: new Date().toISOString(),
+          });
+          showToast(`Foto "${defaultCaption}" anexada à ${activeOrder.code}!`, 'success');
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePhotoInputChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    photoType: WorkOrderPhoto['type'],
+    caption: string
+  ) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      compressAndAttachPhoto(file, photoType, caption);
+    }
+    e.target.value = '';
+  };
+
+  const getBrowserLocationOrFallback = (): Promise<{ lat: number; lng: number }> =>
+    new Promise((resolve) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        resolve({ lat: currentTech.latitude, lng: currentTech.longitude });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve({ lat: currentTech.latitude, lng: currentTech.longitude }),
+        { enableHighAccuracy: true, timeout: 3000, maximumAge: 15000 }
+      );
+    });
+
+  const handlePointerDownSignature = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = signatureCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    isDrawingRef.current = true;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+  };
+
+  const handlePointerMoveSignature = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
+    const canvas = signatureCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.stroke();
+  };
+
+  const handlePointerUpSignature = () => {
+    if (!isDrawingRef.current) return;
+    isDrawingRef.current = false;
+    const canvas = signatureCanvasRef.current;
+    if (canvas) {
+      setClientSignature(canvas.toDataURL('image/png'));
+    }
+  };
+
+  const handleClearSignature = () => {
+    const canvas = signatureCanvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    setClientSignature('');
+  };
 
   const totalVerificationsCount = [isGpsVerified, isChecklistVerified, isPhotosVerified, isSignatureVerified].filter(Boolean).length;
 
@@ -188,7 +347,7 @@ export const TechnicianMobileView: React.FC = () => {
     setIsPauseModalOpen(false);
   };
 
-  const handleFinishWorkOrder = () => {
+  const handleFinishWorkOrder = async () => {
     if (!activeOrder) return;
 
     if (!isWorkdayActive) {
@@ -196,15 +355,21 @@ export const TechnicianMobileView: React.FC = () => {
       return;
     }
 
+    if (!leakChecked || !sanitized) {
+      showToast('Marque os dois itens obrigatórios do checklist técnico antes de concluir.', 'alert');
+      return;
+    }
+
+    const coords = await getBrowserLocationOrFallback();
     const completionData = {
-      waterPressureBar: Number(pressure),
-      tdsPpmInput: Number(tdsIn),
-      tdsPpmOutput: Number(tdsOut),
+      waterPressureBar: pressure.trim() !== '' ? Number(pressure) : undefined,
+      tdsPpmInput: tdsIn.trim() !== '' ? Number(tdsIn) : undefined,
+      tdsPpmOutput: tdsOut.trim() !== '' ? Number(tdsOut) : undefined,
       leakCheckPassed: leakChecked,
       sanitizationDone: sanitized,
       signerName: clientSignerName || activeOrder.customerName,
-      signature: clientSignature || `Assinatura digital coletada em tela por ${clientSignerName || activeOrder.customerName}`,
-      completionNotes,
+      signature: clientSignature || `Assinado por ${clientSignerName || activeOrder.customerName}`,
+      completionNotes: completionNotes || 'Atendimento concluído em campo.',
     };
 
     if (!isConnectionOnline) {
@@ -215,8 +380,8 @@ export const TechnicianMobileView: React.FC = () => {
         workOrderCode: activeOrder.code,
         payload: {
           techId: currentTech.id,
-          lat: currentTech.latitude,
-          lng: currentTech.longitude,
+          lat: coords.lat,
+          lng: coords.lng,
           completionData,
         },
       });
@@ -230,10 +395,10 @@ export const TechnicianMobileView: React.FC = () => {
       return;
     }
 
-    // Registrar Check-out com coordenadas
+    // Registrar Check-out com coordenadas reais
     registerWorkOrderCheckOut(activeOrder.id, currentTech.id, {
-      lat: currentTech.latitude,
-      lng: currentTech.longitude,
+      lat: coords.lat,
+      lng: coords.lng,
     });
 
     // Concluir OS com dados completos
@@ -474,27 +639,66 @@ export const TechnicianMobileView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Cartão da Ordem de Serviço em Atendimento */}
+      {/* 3. Fila de OS do Técnico & Atendimento Ativo */}
+      {myOrders.length > 0 && (
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-3 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-[#475569]">
+            <span>SUA FILA DE ATENDIMENTOS ({myOrders.length})</span>
+            <span className="text-[#006282]">Toque para alternar</span>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {myOrders.map((ord) => {
+              const isSelected = activeOrder?.id === ord.id;
+              return (
+                <button
+                  key={ord.id}
+                  type="button"
+                  onClick={() => setSelectedOrderId(ord.id)}
+                  className={`px-2.5 py-1.5 rounded-md border text-left shrink-0 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#006282] text-white border-[#006282]'
+                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#DDE3EA] hover:border-[#006282]'
+                  }`}
+                >
+                  <div className="text-[11px] font-bold da-tabular">{ord.code}</div>
+                  <div className={`text-[10px] truncate max-w-[130px] ${isSelected ? 'text-sky-100' : 'text-[#64748B]'}`}>
+                    {ord.customerName}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {activeOrder ? (
         <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-md overflow-hidden space-y-4">
           {/* Header da OS */}
-          <div className="bg-gradient-to-r from-cyan-900 to-slate-900 text-white p-4 space-y-2">
+          <div className="bg-[#003B4F] text-white p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="da-tabular text-xs font-bold text-cyan-300">{activeOrder.code}</span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#006282]/20 text-cyan-200 border border-cyan-400/30">
+              <span className="da-tabular text-xs font-bold text-sky-200">{activeOrder.code} · {activeOrder.type.replace(/_/g, ' ')}</span>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/15 text-white border border-white/20">
                 {activeOrder.status.replace(/_/g, ' ')}
               </span>
             </div>
             <div>
               <h2 className="text-base font-bold text-white">{activeOrder.customerName}</h2>
-              <div className="text-xs text-cyan-200/90 flex items-center gap-1 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+              <div className="text-xs text-slate-200 flex items-center gap-1 mt-0.5">
+                <MapPin className="w-3.5 h-3.5 shrink-0 text-sky-300" />
                 <span className="truncate">{activeOrder.district} · {activeOrder.address}</span>
               </div>
+              {linkedPurifier && (
+                <div className="text-[11px] text-sky-200 mt-1 flex items-center gap-1">
+                  <Droplets className="w-3 h-3 shrink-0" />
+                  <span className="truncate">
+                    {linkedPurifier.brand} {linkedPurifier.model} · Refil: {linkedPurifier.refillModel}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Ações Rápidas de Campo (Ligar / Rota Waze / Reportar Ocorrência) */}
+          {/* Ações Rápidas de Campo (Ligar / Rota GPS / Reportar Ocorrência) */}
           <div className="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 bg-slate-50/70 text-[11px] text-center">
             <a
               href={`tel:${activeOrder.customerPhone}`}
@@ -503,10 +707,15 @@ export const TechnicianMobileView: React.FC = () => {
               <Phone className="w-3.5 h-3.5 text-[#006282]" />
               <span>Ligar</span>
             </a>
-            <div className="py-2.5 px-2 flex items-center justify-center gap-1 font-semibold text-slate-700">
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeOrder.address}, ${activeOrder.district}, São Luís - MA`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-2.5 px-2 flex items-center justify-center gap-1 font-semibold text-slate-700 hover:text-[#006282]"
+            >
               <Navigation className="w-3.5 h-3.5 text-[#006282]" />
               <span>Navegar</span>
-            </div>
+            </a>
             <button
               onClick={() => setIsOccurrenceModalOpen(true)}
               className="py-2.5 px-2 flex items-center justify-center gap-1 font-semibold text-amber-700 hover:bg-amber-50"
@@ -538,14 +747,18 @@ export const TechnicianMobileView: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={() => registerWorkOrderCheckIn(activeOrder.id, currentTech.id, {
-                    lat: currentTech.latitude,
-                    lng: currentTech.longitude,
-                    district: activeOrder.district,
-                  })}
-                  className={`py-2 px-2.5 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  type="button"
+                  onClick={async () => {
+                    const coords = await getBrowserLocationOrFallback();
+                    registerWorkOrderCheckIn(activeOrder.id, currentTech.id, {
+                      lat: coords.lat,
+                      lng: coords.lng,
+                      district: activeOrder.district,
+                    });
+                  }}
+                  className={`py-2 px-2.5 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     activeOrder.status === 'EM_ATENDIMENTO'
-                      ? 'bg-cyan-700 text-white'
+                      ? 'bg-[#006282] text-white'
                       : 'bg-white border border-[#DDE3EA] text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -612,8 +825,9 @@ export const TechnicianMobileView: React.FC = () => {
                   <input
                     type="number"
                     step="0.1"
+                    placeholder="Ex: 2.4"
                     value={pressure}
-                    onChange={e => setPressure(parseFloat(e.target.value))}
+                    onChange={e => setPressure(e.target.value)}
                     className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-center da-tabular font-bold text-slate-800 focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
@@ -621,8 +835,9 @@ export const TechnicianMobileView: React.FC = () => {
                   <label className="text-[10px] text-slate-500 block mb-1">TDS Entrada</label>
                   <input
                     type="number"
+                    placeholder="Ex: 180"
                     value={tdsIn}
-                    onChange={e => setTdsIn(parseInt(e.target.value))}
+                    onChange={e => setTdsIn(e.target.value)}
                     className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-center da-tabular font-bold text-slate-800 focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
@@ -630,8 +845,9 @@ export const TechnicianMobileView: React.FC = () => {
                   <label className="text-[10px] text-slate-500 block mb-1">TDS Saída Pura</label>
                   <input
                     type="number"
+                    placeholder="Ex: 15"
                     value={tdsOut}
-                    onChange={e => setTdsOut(parseInt(e.target.value))}
+                    onChange={e => setTdsOut(e.target.value)}
                     className="w-full p-2 bg-white border border-emerald-300 rounded-lg text-center da-tabular font-bold text-emerald-700 focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
@@ -662,55 +878,239 @@ export const TechnicianMobileView: React.FC = () => {
               </label>
             </div>
 
-            {/* Fotos Antes e Depois */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPhotoBeforeUploaded(!photoBeforeUploaded)}
-                className={`p-2.5 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
-                  photoBeforeUploaded ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-slate-700 border-[#DDE3EA]'
-                }`}
-              >
-                <Camera className="w-4 h-4 text-[#006282]" />
-                <span className="text-[10px] font-bold">Foto Antes (Refil Velho)</span>
-                <span className="text-[9px] text-slate-500">{photoBeforeUploaded ? '✓ Anexada' : '+ Fotografar'}</span>
-              </button>
+            {/* Materiais e Peças Aplicadas */}
+            <div className="space-y-2 p-3 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC]">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5 text-[#006282]" />
+                  Peças / Refis Aplicados ({(activeOrder.materials || []).length})
+                </span>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setPhotoAfterUploaded(!photoAfterUploaded)}
-                className={`p-2.5 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
-                  photoAfterUploaded ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-slate-700 border-[#DDE3EA]'
-                }`}
-              >
-                <Camera className="w-4 h-4 text-emerald-600" />
-                <span className="text-[10px] font-bold">Foto Depois (Instalado)</span>
-                <span className="text-[9px] text-slate-500">{photoAfterUploaded ? '✓ Anexada' : '+ Fotografar'}</span>
-              </button>
+              {(activeOrder.materials || []).length > 0 && (
+                <div className="space-y-1">
+                  {(activeOrder.materials || []).map((m) => (
+                    <div key={m.id} className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-[#DDE3EA] text-[11px]">
+                      <span className="font-medium text-slate-800 truncate">{m.quantity}x {m.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeMaterialFromOrder(activeOrder.id, m.id)}
+                        className="text-rose-600 hover:text-rose-700 p-0.5 cursor-pointer"
+                        title="Remover item"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex gap-1.5">
+                <select
+                  value={materialToAdd}
+                  onChange={e => setMaterialToAdd(e.target.value)}
+                  className="flex-1 h-8 px-2 bg-white border border-[#CBD5E1] rounded-md text-[11px] text-slate-800"
+                >
+                  <option value="">Selecionar refil ou peça...</option>
+                  {stock
+                    .filter(s => !s.isDeleted && s.currentStock > 0)
+                    .map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.currentStock} un)
+                      </option>
+                    ))}
+                </select>
+                <input
+                  type="number"
+                  min={1}
+                  value={materialQty}
+                  onChange={e => setMaterialQty(Math.max(1, Number(e.target.value)))}
+                  className="w-12 h-8 px-1.5 bg-white border border-[#CBD5E1] rounded-md text-center text-[11px] da-tabular"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const item = stock.find(s => s.id === materialToAdd);
+                    if (!item) return;
+                    addMaterialToOrder(activeOrder.id, {
+                      stockItemId: item.id,
+                      name: item.name,
+                      partCode: item.sku,
+                      quantity: materialQty,
+                      unitPrice: item.salePrice,
+                    });
+                    setMaterialToAdd('');
+                    setMaterialQty(1);
+                  }}
+                  disabled={!materialToAdd}
+                  className="h-8 px-2.5 rounded-md bg-[#006282] hover:bg-[#004E68] disabled:opacity-40 text-white font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  Add
+                </button>
+              </div>
             </div>
 
-            {/* Assinatura Digital do Cliente */}
+            {/* Fotos Reais (Câmera / Galeria) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#006282]" />
+                  Evidências Fotográficas ({orderPhotos.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => extraInputRef.current?.click()}
+                  className="text-[11px] font-semibold text-[#006282] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Outra Foto</span>
+                </button>
+              </div>
+
+              <input
+                ref={beforeInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={e => handlePhotoInputChange(e, 'ANTES', 'Foto Antes (Equipamento / Refil Antigo)')}
+              />
+              <input
+                ref={afterInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={e => handlePhotoInputChange(e, 'DEPOIS', 'Foto Depois (Serviço Concluído)')}
+              />
+              <input
+                ref={extraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={e => handlePhotoInputChange(e, 'EVIDENCIA', 'Evidência Adicional (TDS / Instalação)')}
+              />
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => beforeInputRef.current?.click()}
+                  className={`p-2.5 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                    beforePhotos.length > 0
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                      : 'bg-white text-slate-700 border-[#DDE3EA] hover:border-[#006282]'
+                  }`}
+                >
+                  <Camera className="w-4 h-4 text-[#006282]" />
+                  <span className="text-[10px] font-bold">Foto Antes</span>
+                  <span className="text-[9px] text-slate-500">
+                    {beforePhotos.length > 0 ? `✓ ${beforePhotos.length} anexada(s)` : '+ Tirar ou Anexar'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => afterInputRef.current?.click()}
+                  className={`p-2.5 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                    afterPhotos.length > 0
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                      : 'bg-white text-slate-700 border-[#DDE3EA] hover:border-[#006282]'
+                  }`}
+                >
+                  <Camera className="w-4 h-4 text-emerald-600" />
+                  <span className="text-[10px] font-bold">Foto Depois</span>
+                  <span className="text-[9px] text-slate-500">
+                    {afterPhotos.length > 0 ? `✓ ${afterPhotos.length} anexada(s)` : '+ Tirar ou Anexar'}
+                  </span>
+                </button>
+              </div>
+
+              {orderPhotos.length > 0 && (
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {orderPhotos.map((photo) => (
+                    <div key={photo.id} className="relative group rounded-md overflow-hidden border border-[#DDE3EA] bg-slate-100">
+                      <img
+                        src={photo.url}
+                        alt={photo.caption || photo.type}
+                        className="w-full h-20 object-cover"
+                      />
+                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-semibold">
+                        {photo.type}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removePhotoFromOrder(activeOrder.id, photo.id)}
+                        className="absolute top-1 right-1 p-1 rounded bg-rose-600 text-white opacity-90 hover:opacity-100 cursor-pointer"
+                        title="Remover foto"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {extraPhotos.length === 0 && orderPhotos.length === 0 && (
+                <div className="text-[11px] text-[#64748B] flex items-center gap-1.5 px-1">
+                  <ImageIcon className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Nenhuma foto anexada ainda. Toque nos botões acima para fotografar ou escolher da galeria.</span>
+                </div>
+              )}
+            </div>
+
+            {/* Observações do Técnico */}
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-800 block">Observações do Atendimento</label>
+              <textarea
+                rows={2}
+                placeholder="Descreva o que foi realizado, peças trocadas ou observações..."
+                value={completionNotes}
+                onChange={e => setCompletionNotes(e.target.value)}
+                className="w-full p-2 bg-white border border-[#DDE3EA] rounded-md text-xs focus:outline-none focus:border-[#006282]"
+              />
+            </div>
+
+            {/* Assinatura Digital Real (Canvas Touch/Mouse) */}
             <div className="space-y-1.5">
-              <label className="font-semibold text-slate-800 flex items-center gap-1.5">
-                <PenTool className="w-3.5 h-3.5 text-[#006282]" />
-                <span>Assinatura Digital de Quem Recebeu o Atendimento</span>
-              </label>
-              <div className="border border-slate-300 rounded-lg bg-slate-50 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <PenTool className="w-3.5 h-3.5 text-[#006282]" />
+                  <span>Assinatura do Cliente</span>
+                </label>
+                {clientSignature && (
+                  <button
+                    type="button"
+                    onClick={handleClearSignature}
+                    className="text-[11px] text-rose-600 font-semibold hover:underline cursor-pointer"
+                  >
+                    Limpar assinatura
+                  </button>
+                )}
+              </div>
+              <div className="border border-slate-300 rounded-lg bg-slate-50 p-2.5 space-y-2">
                 <input
                   type="text"
-                  placeholder="Nome do cliente por extenso..."
+                  placeholder="Nome completo de quem recebeu o atendimento..."
                   value={clientSignerName}
                   onChange={e => setClientSignerName(e.target.value)}
-                  className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs focus:ring-1 focus:ring-[#006282]"
+                  className="w-full p-2 bg-white border border-[#DDE3EA] rounded-md text-xs focus:outline-none focus:border-[#006282]"
                 />
-                <div 
-                  onClick={() => setClientSignature(`Assinado digitalmente por ${clientSignerName || activeOrder.customerName}`)}
-                  className="h-16 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center text-slate-400 text-[11px] bg-white cursor-pointer hover:bg-[#E6F4F8]/30"
-                >
-                  {clientSignature ? (
-                    <span className="font-serif italic font-bold text-slate-800 text-sm">{clientSignature}</span>
-                  ) : (
-                    '[ Toque aqui para coletar a assinatura touch do cliente ]'
+                <div className="relative bg-white border border-dashed border-slate-300 rounded-md overflow-hidden">
+                  <canvas
+                    ref={signatureCanvasRef}
+                    width={360}
+                    height={110}
+                    onPointerDown={handlePointerDownSignature}
+                    onPointerMove={handlePointerMoveSignature}
+                    onPointerUp={handlePointerUpSignature}
+                    onPointerLeave={handlePointerUpSignature}
+                    className="w-full h-28 touch-none cursor-crosshair block"
+                  />
+                  {!clientSignature && (
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-400 text-[11px]">
+                      Assine com o dedo ou mouse aqui
+                    </span>
                   )}
                 </div>
               </div>
