@@ -341,12 +341,12 @@ export const WorkOrdersView: React.FC = () => {
   const tdsReduction = calculateTdsReductionPercent(Number(tdsInput) || 0, Number(tdsOutput) || 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Banner do Módulo */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
-            <ClipboardList className="w-4 h-4 text-cyan-600" />
+          <div className="flex items-center gap-2 text-xs text-[#006282] font-semibold uppercase tracking-wider">
+            <ClipboardList className="w-4 h-4 text-[#006282]" />
             Operação de Campo Doctor Água 360 · São Luís–MA
           </div>
           <h1 className="da-title-main mt-1">
@@ -360,7 +360,7 @@ export const WorkOrdersView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setTechnicianMode(true)}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-[#DDE3EA] rounded-lg transition-colors flex items-center gap-2"
           >
             <Smartphone className="w-3.5 h-3.5 text-slate-500" />
             <span>Visão Mobile do Técnico</span>
@@ -369,7 +369,7 @@ export const WorkOrdersView: React.FC = () => {
           <button
             type="button"
             onClick={() => setOnlyForConference((p) => !p)}
-            className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 ${
               onlyForConference
                 ? 'bg-amber-500 text-white border-amber-600'
                 : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
@@ -384,7 +384,7 @@ export const WorkOrdersView: React.FC = () => {
           {hasPermission('ordens_servico', 'canCreate') && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-4 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl shadow-xs transition-all flex items-center gap-2"
+              className="px-4 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg shadow-xs transition-all flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Abrir Nova OS</span>
@@ -395,7 +395,7 @@ export const WorkOrdersView: React.FC = () => {
 
       {/* Alerta de Perfil Técnico */}
       {isTechnician && (
-        <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-xl flex items-center gap-3 text-xs text-sky-900 shadow-xs">
+        <div className="p-3.5 bg-sky-50 border border-sky-200 rounded-lg flex items-center gap-3 text-xs text-sky-900 shadow-xs">
           <Wrench className="w-4 h-4 text-sky-600 shrink-0" />
           <span>
             <strong>Modo Técnico Restrito:</strong> Você está conectado como <strong>{currentUser.name}</strong> e visualiza somente as ordens de serviço atribuídas à sua jornada diária.
@@ -407,8 +407,8 @@ export const WorkOrdersView: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div 
           onClick={() => setStatusFilter('ALL')}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-            statusFilter === 'ALL' ? 'bg-cyan-50/80 border-cyan-300 ring-2 ring-cyan-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'
+          className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+            statusFilter === 'ALL' ? 'bg-[#E6F4F8]/80 border-[#006282] ring-2 ring-cyan-500/20' : 'bg-white border-[#DDE3EA] hover:bg-slate-50'
           }`}
         >
           <div className="text-[11px] font-semibold text-slate-500">Todas as OS</div>
@@ -417,8 +417,8 @@ export const WorkOrdersView: React.FC = () => {
 
         <div 
           onClick={() => setStatusFilter('AGENDADA')}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-            statusFilter === 'AGENDADA' ? 'bg-amber-50/80 border-amber-300 ring-2 ring-amber-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'
+          className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+            statusFilter === 'AGENDADA' ? 'bg-amber-50/80 border-amber-300 ring-2 ring-amber-500/20' : 'bg-white border-[#DDE3EA] hover:bg-slate-50'
           }`}
         >
           <div className="text-[11px] font-semibold text-amber-700">Agendadas</div>
@@ -427,8 +427,8 @@ export const WorkOrdersView: React.FC = () => {
 
         <div 
           onClick={() => setStatusFilter('EM_DESLOCAMENTO')}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-            statusFilter === 'EM_DESLOCAMENTO' ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'
+          className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+            statusFilter === 'EM_DESLOCAMENTO' ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-500/20' : 'bg-white border-[#DDE3EA] hover:bg-slate-50'
           }`}
         >
           <div className="text-[11px] font-semibold text-blue-700">Em Rota</div>
@@ -437,8 +437,8 @@ export const WorkOrdersView: React.FC = () => {
 
         <div 
           onClick={() => setStatusFilter('EM_EXECUCAO')}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-            statusFilter === 'EM_EXECUCAO' ? 'bg-purple-50/80 border-purple-300 ring-2 ring-purple-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'
+          className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+            statusFilter === 'EM_EXECUCAO' ? 'bg-purple-50/80 border-purple-300 ring-2 ring-purple-500/20' : 'bg-white border-[#DDE3EA] hover:bg-slate-50'
           }`}
         >
           <div className="text-[11px] font-semibold text-purple-700">Em Execução</div>
@@ -447,8 +447,8 @@ export const WorkOrdersView: React.FC = () => {
 
         <div 
           onClick={() => setStatusFilter('CONCLUIDA')}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-            statusFilter === 'CONCLUIDA' ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'
+          className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+            statusFilter === 'CONCLUIDA' ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-500/20' : 'bg-white border-[#DDE3EA] hover:bg-slate-50'
           }`}
         >
           <div className="text-[11px] font-semibold text-emerald-700">Concluídas</div>
@@ -457,7 +457,7 @@ export const WorkOrdersView: React.FC = () => {
       </div>
 
       {/* Barra de Filtros e Pesquisa Avançada */}
-      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white p-3.5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           {/* Campo de Busca */}
           <div className="sm:col-span-5 relative">
@@ -467,7 +467,7 @@ export const WorkOrdersView: React.FC = () => {
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Buscar por código (OS-2026-...), cliente, bairro ou técnico..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#006282]"
             />
           </div>
 
@@ -476,7 +476,7 @@ export const WorkOrdersView: React.FC = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
-              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#006282]"
             >
               <option value="ALL">Todos os Tipos de Serviço</option>
               <option value="INSTALACAO_PURIFICADOR">Instalação de Purificador</option>
@@ -493,7 +493,7 @@ export const WorkOrdersView: React.FC = () => {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as any)}
-              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#006282]"
             >
               <option value="ALL">Prioridade: Todas</option>
               <option value="URGENTE">Urgente</option>
@@ -508,7 +508,7 @@ export const WorkOrdersView: React.FC = () => {
             <select
               value={techFilter}
               onChange={(e) => setTechFilter(e.target.value)}
-              className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#006282]"
             >
               <option value="ALL">Técnico: Todos</option>
               {technicians.map(t => (
@@ -541,11 +541,11 @@ export const WorkOrdersView: React.FC = () => {
       </div>
 
       {/* Lista / Tabela Principal de Ordens de Serviço */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
+              <tr className="bg-slate-50/90 border-b border-[#DDE3EA] text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-4">Código / Tipo</th>
                 <th className="py-3 px-4">Cliente & Local</th>
                 <th className="py-3 px-4">Equipamento</th>
@@ -574,14 +574,14 @@ export const WorkOrdersView: React.FC = () => {
 
                   const statusMeta = WORK_ORDER_STATUS_LABELS[order.status] || {
                     label: order.status,
-                    badgeStyle: 'bg-slate-100 text-slate-700 border-slate-200',
+                    badgeStyle: 'bg-slate-100 text-slate-700 border-[#DDE3EA]',
                     dotColor: 'bg-slate-400'
                   };
 
                   return (
                     <tr 
                       key={order.id} 
-                      className="hover:bg-cyan-50/30 transition-colors cursor-pointer group"
+                      className="hover:bg-[#E6F4F8]/30 transition-colors cursor-pointer group"
                       onClick={() => {
                         setActiveOrder(order);
                         setActiveTab('chamado');
@@ -589,7 +589,7 @@ export const WorkOrdersView: React.FC = () => {
                     >
                       {/* Código e Tipo */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 da-tabular font-bold text-slate-900 group-hover:text-cyan-700">
+                        <div className="flex items-center gap-1.5 da-tabular font-bold text-slate-900 group-hover:text-[#006282]">
                           <span>{order.code}</span>
                         </div>
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold mt-1 ${typeMeta.badgeColor}`}>
@@ -601,7 +601,7 @@ export const WorkOrdersView: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-900">{order.customerName}</div>
                         <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 text-cyan-600 shrink-0" />
+                          <MapPin className="w-3 h-3 text-[#006282] shrink-0" />
                           <span className="truncate max-w-[200px]">{order.district} · {order.address}</span>
                         </div>
                       </td>
@@ -675,7 +675,7 @@ export const WorkOrdersView: React.FC = () => {
                             setActiveOrder(order);
                             setActiveTab('chamado');
                           }}
-                          className="px-3 py-1.5 bg-slate-100 hover:bg-cyan-50 hover:text-cyan-700 text-slate-700 font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5"
+                          className="px-3 py-1.5 bg-slate-100 hover:bg-[#E6F4F8] hover:text-[#006282] text-slate-700 font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Ficha / Laudo</span>
@@ -693,7 +693,7 @@ export const WorkOrdersView: React.FC = () => {
       {/* DRAWER / MODAL COMPLETO DE EXECUÇÃO DA OS */}
       {activeOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] my-4 overflow-hidden">
+          <div className="bg-white rounded-lg max-w-4xl w-full shadow-lg border border-[#DDE3EA] flex flex-col max-h-[92vh] my-4 overflow-hidden">
             
             {/* Header do Drawer */}
             <div className="bg-[#003B4F] text-white p-4 shrink-0 flex items-center justify-between border-b border-[#004E68]">
@@ -703,7 +703,7 @@ export const WorkOrdersView: React.FC = () => {
                   <span className="px-2 py-0.5 rounded bg-white/10 text-cyan-200 text-xs font-semibold">
                     {WORK_ORDER_TYPE_LABELS[activeOrder.type]?.label || activeOrder.type}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-xs font-semibold">
+                  <span className="px-2 py-0.5 rounded bg-[#006282]/20 text-cyan-300 text-xs font-semibold">
                     {activeOrder.priority}
                   </span>
                 </div>
@@ -742,11 +742,11 @@ export const WorkOrdersView: React.FC = () => {
             </div>
 
             {/* Abas de Navegação Técnica */}
-            <div className="flex items-center gap-1 p-2 bg-slate-100 border-b border-slate-200 overflow-x-auto text-xs shrink-0">
+            <div className="flex items-center gap-1 p-2 bg-slate-100 border-b border-[#DDE3EA] overflow-x-auto text-xs shrink-0">
               <button
                 onClick={() => setActiveTab('chamado')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'chamado' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'chamado' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <ClipboardList className="w-3.5 h-3.5" />
@@ -756,7 +756,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('checklist')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'checklist' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'checklist' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <CheckSquare className="w-3.5 h-3.5" />
@@ -766,7 +766,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('laudo')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'laudo' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'laudo' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Droplet className="w-3.5 h-3.5" />
@@ -776,7 +776,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('materiais')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'materiais' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'materiais' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Package className="w-3.5 h-3.5" />
@@ -786,7 +786,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('fotos')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'fotos' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'fotos' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -796,7 +796,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('assinatura')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'assinatura' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'assinatura' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <PenTool className="w-3.5 h-3.5" />
@@ -816,7 +816,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('historico')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'historico' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'historico' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <History className="w-3.5 h-3.5" />
@@ -826,7 +826,7 @@ export const WorkOrdersView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('satisfacao')}
                 className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  activeTab === 'satisfacao' ? 'bg-white text-cyan-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                  activeTab === 'satisfacao' ? 'bg-white text-[#006282] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Star className="w-3.5 h-3.5" />
@@ -841,11 +841,11 @@ export const WorkOrdersView: React.FC = () => {
               {activeTab === 'chamado' && (
                 <div className="space-y-4">
                   {/* Mudança Rápida de Status */}
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div className="bg-slate-50 p-4 rounded-lg border border-[#DDE3EA] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-bold text-slate-500 uppercase">Ciclo Operacional</span>
                       <div className="font-semibold text-slate-800 text-sm">
-                        Status Atual: <strong className="text-cyan-700">{activeOrder.status}</strong>
+                        Status Atual: <strong className="text-[#006282]">{activeOrder.status}</strong>
                       </div>
                     </div>
 
@@ -854,7 +854,7 @@ export const WorkOrdersView: React.FC = () => {
                       <select
                         value={activeOrder.status}
                         onChange={(e) => updateWorkOrderStatus(activeOrder.id, e.target.value as WorkOrderStatus)}
-                        className="p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:ring-2 focus:ring-cyan-500 cursor-pointer"
+                        className="p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:ring-2 focus:ring-[#006282] cursor-pointer"
                       >
                         <option value="ABERTA">Aberta</option>
                         <option value="AGENDADA">Agendada</option>
@@ -869,28 +869,28 @@ export const WorkOrdersView: React.FC = () => {
 
                   {/* Informações em Grade */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1">
                       <span className="text-slate-400 text-[10px] font-semibold uppercase">Tipo de Atendimento</span>
                       <div className="font-bold text-slate-800 text-xs">
                         {WORK_ORDER_TYPE_LABELS[activeOrder.type]?.label || activeOrder.type}
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1">
                       <span className="text-slate-400 text-[10px] font-semibold uppercase">Técnico Designado</span>
                       <div className="font-bold text-slate-800 text-xs">
                         {activeOrder.assignedTechName || 'Não atribuído'}
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1">
                       <span className="text-slate-400 text-[10px] font-semibold uppercase">Data e Janela</span>
                       <div className="font-bold text-slate-800 text-xs">
                         {activeOrder.scheduledDate} · {activeOrder.scheduledTimeWindow}
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1">
                       <span className="text-slate-400 text-[10px] font-semibold uppercase">Valor Total</span>
                       <div className="font-bold text-emerald-700 text-sm da-tabular">
                         R$ {activeOrder.totalAmount.toFixed(2)}
@@ -899,9 +899,9 @@ export const WorkOrdersView: React.FC = () => {
                   </div>
 
                   {/* Detalhes do Purificador */}
-                  <div className="p-4 bg-cyan-50/40 border border-cyan-200/70 rounded-xl space-y-2">
+                  <div className="p-4 bg-[#E6F4F8]/40 border border-[#B3DCE8]/70 rounded-lg space-y-2">
                     <h4 className="font-bold text-cyan-900 text-xs flex items-center gap-1.5">
-                      <Droplet className="w-4 h-4 text-cyan-600" />
+                      <Droplet className="w-4 h-4 text-[#006282]" />
                       Purificador Vinculado ao Chamado
                     </h4>
                     {activeOrder.purifierInfo ? (
@@ -923,7 +923,7 @@ export const WorkOrdersView: React.FC = () => {
                   {/* Descrição e Orientações */}
                   <div className="space-y-1">
                     <label className="font-bold text-slate-700 block">Instruções de Despacho / Relato do Cliente:</label>
-                    <p className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 leading-relaxed">
+                    <p className="p-3 bg-slate-50 border border-[#DDE3EA] rounded-lg text-slate-700 leading-relaxed">
                       {activeOrder.description}
                     </p>
                   </div>
@@ -933,12 +933,12 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 2: CHECKLIST TÉCNICO INTERATIVO */}
               {activeTab === 'checklist' && (
                 <div className="space-y-4">
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                  <div className="bg-slate-50 p-4 rounded-lg border border-[#DDE3EA] space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-800 text-xs">
                         Progresso do Checklist: {completedChecklistCount} de {currentChecklist.length} itens verificados
                       </span>
-                      <span className="da-tabular font-bold text-cyan-700 text-xs">
+                      <span className="da-tabular font-bold text-[#006282] text-xs">
                         {checklistProgressPercent}%
                       </span>
                     </div>
@@ -955,14 +955,14 @@ export const WorkOrdersView: React.FC = () => {
                       <div 
                         key={item.id}
                         onClick={() => toggleChecklistItem(activeOrder.id, item.id)}
-                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                        className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                           item.checked 
                             ? 'bg-emerald-50/60 border-emerald-300 text-slate-900' 
-                            : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                            : 'bg-white border-[#DDE3EA] hover:bg-slate-50 text-slate-700'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <button type="button" className="shrink-0 text-cyan-600">
+                          <button type="button" className="shrink-0 text-[#006282]">
                             {item.checked ? (
                               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                             ) : (
@@ -988,7 +988,7 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 3: LAUDO DE ÁGUA & DIAGNÓSTICO TDS */}
               {activeTab === 'laudo' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-[#E6F4F8] border border-[#B3DCE8] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="p-4 bg-[#E6F4F8] border border-[#B3DCE8] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <h4 className="font-bold text-[#003B4F] text-xs flex items-center gap-1.5">
                         <Droplet className="w-4 h-4 text-[#006282]" />
@@ -1009,7 +1009,7 @@ export const WorkOrdersView: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1.5">
                       <label className="font-bold text-slate-700 block text-[11px]">
                         Pressão Hidráulica (bar)
                       </label>
@@ -1023,7 +1023,7 @@ export const WorkOrdersView: React.FC = () => {
                       <span className="text-[10px] text-slate-400 block">Faixa recomendada: 1.5 a 3.5 bar</span>
                     </div>
 
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1.5">
                       <label className="font-bold text-slate-700 block text-[11px]">
                         TDS Entrada (Água da Rede)
                       </label>
@@ -1036,7 +1036,7 @@ export const WorkOrdersView: React.FC = () => {
                       <span className="text-[10px] text-slate-400 block">São Luís média: 170-230 ppm</span>
                     </div>
 
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-1.5">
+                    <div className="p-3 bg-white border border-[#DDE3EA] rounded-lg space-y-1.5">
                       <label className="font-bold text-emerald-800 block text-[11px]">
                         TDS Saída (Água Filtrada)
                       </label>
@@ -1051,7 +1051,7 @@ export const WorkOrdersView: React.FC = () => {
                   </div>
 
                   {/* Resumo da Retenção */}
-                  <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
+                  <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between">
                     <div>
                       <span className="text-[11px] font-bold text-emerald-800 block">Eficiência de Retenção de Sólidos Dissolvidos</span>
                       <span className="text-xs text-emerald-700">Classificação: <strong>{tdsReduction.rating}</strong></span>
@@ -1065,8 +1065,8 @@ export const WorkOrdersView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <label 
                       onClick={() => setLeakPassed(!leakPassed)}
-                      className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-colors ${
-                        leakPassed ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
+                      className={`p-3 rounded-lg border flex items-center gap-3 cursor-pointer transition-colors ${
+                        leakPassed ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-[#DDE3EA]'
                       }`}
                     >
                       <input type="checkbox" checked={leakPassed} onChange={() => {}} className="hidden" />
@@ -1079,8 +1079,8 @@ export const WorkOrdersView: React.FC = () => {
 
                     <label 
                       onClick={() => setSanitizationDone(!sanitizationDone)}
-                      className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-colors ${
-                        sanitizationDone ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
+                      className={`p-3 rounded-lg border flex items-center gap-3 cursor-pointer transition-colors ${
+                        sanitizationDone ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-[#DDE3EA]'
                       }`}
                     >
                       <input type="checkbox" checked={sanitizationDone} onChange={() => {}} className="hidden" />
@@ -1097,7 +1097,7 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 4: MATERIAIS & BAIXA DE ESTOQUE */}
               {activeTab === 'materiais' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-800 text-xs">Adicionar Material do Estoque</span>
                       <span className="text-[11px] text-slate-500">Baixa automática ao concluir atendimento</span>
@@ -1129,7 +1129,7 @@ export const WorkOrdersView: React.FC = () => {
                           type="button"
                           onClick={handleAddMaterialToActiveOrder}
                           disabled={!selectedStockId}
-                          className="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white font-semibold rounded-lg text-xs transition-colors shrink-0 flex items-center gap-1"
+                          className="px-3 py-2 bg-[#006282] hover:bg-[#004E68] disabled:opacity-50 text-white font-semibold rounded-lg text-xs transition-colors shrink-0 flex items-center gap-1"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Adicionar</span>
@@ -1139,10 +1139,10 @@ export const WorkOrdersView: React.FC = () => {
                   </div>
 
                   {/* Tabela de Materiais Utilizados */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="border border-[#DDE3EA] rounded-lg overflow-hidden">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                        <tr className="bg-slate-50 border-b border-[#DDE3EA] text-slate-500">
                           <th className="py-2.5 px-3">Item / Peça</th>
                           <th className="py-2.5 px-3 text-center">Qtd</th>
                           <th className="py-2.5 px-3">Unitário</th>
@@ -1205,7 +1205,7 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 5: FOTOS ANTES & DEPOIS */}
               {activeTab === 'fotos' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-3">
                     <span className="font-bold text-slate-800 text-xs block">Anexar Registro Fotográfico de Campo</span>
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                       <select
@@ -1230,7 +1230,7 @@ export const WorkOrdersView: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleSimulatePhotoUpload}
-                        className="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5"
+                        className="px-3 py-2 bg-[#006282] hover:bg-[#004E68] text-white font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         <span>Carregar Foto</span>
@@ -1241,14 +1241,14 @@ export const WorkOrdersView: React.FC = () => {
                   {/* Galeria de Fotos */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {(!activeOrder.photos || activeOrder.photos.length === 0) ? (
-                      <div className="sm:col-span-3 py-10 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">
+                      <div className="sm:col-span-3 py-10 text-center text-slate-400 border-2 border-dashed border-[#DDE3EA] rounded-lg">
                         <Camera className="w-8 h-8 mx-auto mb-1.5 opacity-40 text-slate-400" />
                         <p className="text-xs font-medium text-slate-600">Nenhuma foto anexada a esta OS.</p>
                         <p className="text-[11px] text-slate-400">Técnicos podem registrar o antes e depois da instalação.</p>
                       </div>
                     ) : (
                       activeOrder.photos.map((p) => (
-                        <div key={p.id} className="group relative rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                        <div key={p.id} className="group relative rounded-lg border border-[#DDE3EA] overflow-hidden bg-white shadow-xs">
                           <img src={p.url} alt={p.caption || 'Foto da OS'} className="w-full h-36 object-cover" />
                           <div className="p-2.5">
                             <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-900 text-white mb-1">
@@ -1277,7 +1277,7 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 6: ASSINATURA DIGITAL DO CLIENTE */}
               {activeTab === 'assinatura' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="font-bold text-slate-800 text-xs block">Coleta de Assinatura do Cliente</span>
@@ -1294,7 +1294,7 @@ export const WorkOrdersView: React.FC = () => {
                         <button
                           type="button"
                           onClick={saveCanvasSignature}
-                          className="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg text-xs transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 bg-[#006282] hover:bg-[#004E68] text-white font-semibold rounded-lg text-xs transition-colors flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Salvar Assinatura</span>
@@ -1314,7 +1314,7 @@ export const WorkOrdersView: React.FC = () => {
                     </div>
 
                     {/* Canvas de Assinatura */}
-                    <div className="border-2 border-dashed border-cyan-300 bg-white rounded-xl overflow-hidden touch-none relative">
+                    <div className="border-2 border-dashed border-[#006282] bg-white rounded-lg overflow-hidden touch-none relative">
                       <canvas
                         ref={canvasRef}
                         width={600}
@@ -1336,7 +1336,7 @@ export const WorkOrdersView: React.FC = () => {
 
                   {/* Assinatura Já Salva */}
                   {signatureSaved && (
-                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg space-y-2">
                       <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         <span>Assinatura registrada e vinculada com validade jurídica:</span>
@@ -1360,11 +1360,11 @@ export const WorkOrdersView: React.FC = () => {
                     ) : (
                       activeOrder.history.map((h) => (
                         <div key={h.id} className="relative">
-                          <div className="absolute -left-6 top-1 w-3 h-3 rounded-full bg-cyan-600 ring-4 ring-white" />
-                          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                          <div className="absolute -left-6 top-1 w-3 h-3 rounded-full bg-[#006282] ring-4 ring-white" />
+                          <div className="bg-slate-50 p-3 rounded-lg border border-[#DDE3EA] space-y-1">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-slate-800 text-xs">
-                                Status: <strong className="text-cyan-700">{h.status || h.toStatus}</strong>
+                                Status: <strong className="text-[#006282]">{h.status || h.toStatus}</strong>
                               </span>
                               <span className="text-[10px] text-slate-400 da-tabular">
                                 {new Date(h.timestamp).toLocaleString()}
@@ -1393,7 +1393,7 @@ export const WorkOrdersView: React.FC = () => {
                 const hasCoords = typeof activeOrder.checkInLat === 'number' && typeof activeOrder.checkInLng === 'number';
                 return (
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div className="p-4 rounded-lg bg-slate-50 border border-[#DDE3EA] flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="text-[11px] font-bold uppercase text-slate-500">Indicador de Conformidade</div>
                         <div className="text-lg font-bold text-slate-900 da-tabular">
@@ -1423,7 +1423,7 @@ export const WorkOrdersView: React.FC = () => {
                     </div>
 
                     {evalRes.isSuspicious && (
-                      <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
+                      <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
                         <div className="font-bold flex items-center gap-1.5">
                           <AlertTriangle className="w-4 h-4 text-rose-600" />
                           OS Sinalizada para Conferência Detalhada
@@ -1438,7 +1438,7 @@ export const WorkOrdersView: React.FC = () => {
 
                     {/* Grade Lado a Lado */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="p-3.5 rounded-lg border border-[#DDE3EA] space-y-1.5">
                         <div className="font-bold text-slate-800">1. Check-in / Check-out & Distância GPS</div>
                         <div>Check-in: <strong className="da-tabular">{activeOrder.checkInAt ? new Date(activeOrder.checkInAt).toLocaleString('pt-BR') : 'Não registrado'}</strong></div>
                         <div>Check-out: <strong className="da-tabular">{activeOrder.checkOutAt || activeOrder.completedAt ? new Date(activeOrder.checkOutAt || activeOrder.completedAt!).toLocaleString('pt-BR') : 'Não registrado'}</strong></div>
@@ -1456,7 +1456,7 @@ export const WorkOrdersView: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="p-3.5 rounded-lg border border-[#DDE3EA] space-y-1.5">
                         <div className="font-bold text-slate-800">2. Checklist & Materiais Aplicados</div>
                         <div>Checklist completo: <strong>{evalRes.evidences.hasCompletedChecklist ? 'Sim' : 'Pendente'}</strong> ({(activeOrder.checklists || []).length} item(ns))</div>
                         <div>Materiais aplicados: <strong>{(activeOrder.materialsUsed || []).length} item(ns)</strong></div>
@@ -1465,7 +1465,7 @@ export const WorkOrdersView: React.FC = () => {
                         ))}
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-2">
+                      <div className="p-3.5 rounded-lg border border-[#DDE3EA] space-y-2">
                         <div className="font-bold text-slate-800">3. Fotos Antes e Depois ({(activeOrder.photos || []).length})</div>
                         {(activeOrder.photos || []).length === 0 ? (
                           <span className="text-rose-600">Nenhuma foto registrada.</span>
@@ -1481,7 +1481,7 @@ export const WorkOrdersView: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="p-3.5 rounded-lg border border-[#DDE3EA] space-y-1.5">
                         <div className="font-bold text-slate-800">4. Assinatura do Cliente</div>
                         <div>Assinante: <strong>{activeOrder.clientSignerName || 'Não registrado'}</strong></div>
                         {activeOrder.clientSignature ? (
@@ -1498,14 +1498,14 @@ export const WorkOrdersView: React.FC = () => {
 
                     {/* Aprovação / Contestação pelo Gerente ou Admin */}
                     {canReviewConf && (
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div className="p-4 rounded-lg bg-slate-50 border border-[#DDE3EA] space-y-2">
                         <label className="block font-bold text-slate-800">Parecer da Conferência (obrigatório para contestar)</label>
                         <textarea
                           rows={2}
                           value={conferenceNotesInput}
                           onChange={(e) => setConferenceNotesInput(e.target.value)}
                           placeholder="Descreva observações ou motivo da contestação..."
-                          className="w-full p-2 border border-slate-300 rounded-xl bg-white"
+                          className="w-full p-2 border border-slate-300 rounded-lg bg-white"
                         />
                         <div className="flex flex-wrap justify-end gap-2">
                           <button
@@ -1516,7 +1516,7 @@ export const WorkOrdersView: React.FC = () => {
                                 setActiveOrder({ ...activeOrder, conferenceStatus: 'CONTESTADA', conferenceNotes: conferenceNotesInput });
                               }
                             }}
-                            className="px-3.5 py-2 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700"
+                            className="px-3.5 py-2 bg-rose-600 text-white font-bold rounded-lg hover:bg-rose-700"
                           >
                             Contestar OS
                           </button>
@@ -1528,7 +1528,7 @@ export const WorkOrdersView: React.FC = () => {
                                 setActiveOrder({ ...activeOrder, conferenceStatus: 'APROVADA', conferenceNotes: conferenceNotesInput || 'Aprovada' });
                               }
                             }}
-                            className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700"
+                            className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700"
                           >
                             Aprovar Evidências
                           </button>
@@ -1542,7 +1542,7 @@ export const WorkOrdersView: React.FC = () => {
               {/* ABA 8: PESQUISA DE SATISFAÇÃO (NPS) */}
               {activeTab === 'satisfacao' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-3">
                     <span className="font-bold text-slate-800 text-xs block">Avaliação do Cliente (Pós-Atendimento)</span>
 
                     {/* Escala de Estrelas */}
@@ -1575,8 +1575,8 @@ export const WorkOrdersView: React.FC = () => {
                             onClick={() => setNpsScore(score)}
                             className={`py-2 rounded-lg text-xs da-tabular font-bold transition-all ${
                               npsScore === score
-                                ? 'bg-cyan-600 text-white shadow-xs'
-                                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                                ? 'bg-[#006282] text-white shadow-xs'
+                                : 'bg-white border border-[#DDE3EA] text-slate-700 hover:bg-slate-100'
                             }`}
                           >
                             {score}
@@ -1601,7 +1601,7 @@ export const WorkOrdersView: React.FC = () => {
             </div>
 
             {/* Footer com Botões de Ação */}
-            <div className="bg-slate-50 p-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="bg-slate-50 p-4 border-t border-[#DDE3EA] flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2">
                 {hasPermission('ordens_servico', 'canDelete') && (
                   <button
@@ -1623,7 +1623,7 @@ export const WorkOrdersView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveOrder(null)}
-                  className="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs transition-colors"
+                  className="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs transition-colors"
                 >
                   Fechar
                 </button>
@@ -1648,9 +1648,9 @@ export const WorkOrdersView: React.FC = () => {
       {/* MODAL DE IMPRESSÃO / LAUDO TÉCNICO FORMAL */}
       {isPrintModalOpen && activeOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-6 border border-[#E2E8F0]">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-6 shadow-lg space-y-4 my-6 border border-[#DDE3EA]">
             {/* Cabeçalho do Laudo para Impressão */}
-            <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-4">
+            <div className="flex items-start justify-between border-b border-[#DDE3EA] pb-4">
               <div>
                 <BrandLogo background="light" className="h-10 w-auto" />
                 <p className="text-xs text-slate-500 mt-1">
@@ -1670,7 +1670,7 @@ export const WorkOrdersView: React.FC = () => {
             </div>
 
             {/* Dados do Cliente */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-lg border border-[#DDE3EA]">
               <div>
                 <span className="text-slate-400 block text-[10px]">Cliente:</span>
                 <span className="font-bold text-slate-800">{activeOrder.customerName}</span>
@@ -1695,19 +1695,19 @@ export const WorkOrdersView: React.FC = () => {
                 Medições Técnicas e Qualidade da Água
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-[#DDE3EA]">
                   <span className="text-slate-400 text-[10px] block">Pressão Hidráulica</span>
                   <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
                     {typeof activeOrder.waterPressureBar === 'number' ? `${activeOrder.waterPressureBar} bar` : 'Não registrado'}
                   </span>
                 </div>
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-[#DDE3EA]">
                   <span className="text-slate-400 text-[10px] block">TDS Água da Rede</span>
                   <span className="da-tabular font-bold text-slate-900 text-sm mt-0.5 block">
                     {typeof activeOrder.tdsPpmInput === 'number' ? `${activeOrder.tdsPpmInput} ppm` : 'Não registrado'}
                   </span>
                 </div>
-                <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200">
+                <div className="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
                   <span className="text-emerald-700 text-[10px] block">TDS Pura Filtrada</span>
                   <span className="da-tabular font-bold text-emerald-800 text-sm mt-0.5 block">
                     {typeof activeOrder.tdsPpmOutput === 'number' ? `${activeOrder.tdsPpmOutput} ppm` : 'Não registrado'}
@@ -1720,7 +1720,7 @@ export const WorkOrdersView: React.FC = () => {
             {activeOrder.materialsUsed && activeOrder.materialsUsed.length > 0 && (
               <div className="space-y-1.5 text-xs">
                 <h4 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Insumos e Peças Aplicadas</h4>
-                <div className="border border-slate-200 rounded-lg p-2.5 space-y-1 bg-slate-50">
+                <div className="border border-[#DDE3EA] rounded-lg p-2.5 space-y-1 bg-slate-50">
                   {activeOrder.materialsUsed.map(m => (
                     <div key={m.id} className="flex justify-between text-[11px]">
                       <span>{m.quantity}x {m.name}</span>
@@ -1757,11 +1757,11 @@ export const WorkOrdersView: React.FC = () => {
             </div>
 
             {/* Botões do Modal */}
-            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#DDE3EA]">
               <button
                 type="button"
                 onClick={() => setIsPrintModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
                 Voltar
               </button>
@@ -1779,7 +1779,7 @@ export const WorkOrdersView: React.FC = () => {
                     );
                   }
                 }}
-                className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-white hover:bg-slate-50 border border-[#DDE3EA] rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4 text-[#006282]" />
                 <span>Imprimir</span>
@@ -1799,7 +1799,7 @@ export const WorkOrdersView: React.FC = () => {
                     );
                   }
                 }}
-                className="px-5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <FileDown className="w-4 h-4" />
                 <span>Salvar PDF</span>

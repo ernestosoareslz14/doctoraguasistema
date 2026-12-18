@@ -143,12 +143,12 @@ export const StockView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Banner Principal com Identidade Doctor Água e RBAC Indicator */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
-            <Boxes className="w-3.5 h-3.5 text-cyan-600" />
+          <div className="flex items-center gap-2 text-xs text-[#006282] font-semibold uppercase tracking-wider">
+            <Boxes className="w-3.5 h-3.5 text-[#006282]" />
             Depósito Matriz São Luís · Estoque de Refis e Purificadores
           </div>
           <h1 className="da-title-main mt-1">
@@ -164,14 +164,14 @@ export const StockView: React.FC = () => {
             <>
               <button
                 onClick={() => openMovementModal('TRANSFERENCIA')}
-                className="px-3.5 py-2 text-xs font-semibold text-[#006282] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs font-semibold text-[#006282] bg-[#E6F4F8] hover:bg-cyan-100 border border-[#B3DCE8] rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
                 <span>Movimentar / Transferir</span>
               </button>
               <button
                 onClick={() => openMovementModal('AJUSTE')}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-[#DDE3EA] rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
               >
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 <span>Inventário</span>
@@ -181,7 +181,7 @@ export const StockView: React.FC = () => {
           {canCreateStock && (
             <button
               onClick={() => setIsNewModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004d66] rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004d66] rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Cadastrar Novo Item</span>
@@ -192,40 +192,40 @@ export const StockView: React.FC = () => {
 
       {/* KPIs Multi-Local: Loja vs Técnicos vs Reservado */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500 uppercase">Estoque da Loja</span>
             <p className="text-2xl font-bold text-slate-900 da-tabular mt-0.5">{totalStoreUnits}</p>
             <span className="text-[11px] text-slate-500">Depósito Matriz São Luís</span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-50 text-[#006282] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
             <Store className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500 uppercase">Com Técnicos</span>
             <p className="text-2xl font-bold text-[#006282] da-tabular mt-0.5">{totalTechUnits}</p>
             <span className="text-[11px] text-slate-500">{locations.filter(l => l.type === 'VEICULO_TECNICO').length} estoque(s) individuais</span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center">
             <Truck className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500 uppercase">Reservado p/ OS</span>
             <p className="text-2xl font-bold text-amber-700 da-tabular mt-0.5">{totalReservedUnits}</p>
             <span className="text-[11px] text-slate-500">Alocado em atendimentos</span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
             <BookmarkCheck className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500 uppercase">Alertas Mínimo</span>
             <p className={`text-2xl font-bold da-tabular mt-0.5 ${lowStockCount > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
@@ -244,14 +244,14 @@ export const StockView: React.FC = () => {
               )}
             </button>
           </div>
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lowStockCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
+          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${lowStockCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}`}>
             <AlertTriangle className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* Cartão de Auditoria e Validação RBAC Interativo */}
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs shadow-2xs">
+      <div className="p-4 bg-slate-50 border border-[#DDE3EA] rounded-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs shadow-2xs">
         <div className="flex items-center gap-3">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
             canDeleteStock ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
@@ -278,7 +278,7 @@ export const StockView: React.FC = () => {
         </div>
 
         {/* Atalhos Rápidos para Teste de Perfis (Validação da Solicitação) */}
-        <div className="flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shrink-0 overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 p-1 bg-white border border-[#DDE3EA] rounded-lg shrink-0 overflow-x-auto max-w-full">
           <span className="text-[10px] uppercase font-bold text-slate-400 px-2">Simular Perfil:</span>
           <button
             onClick={() => quickLoginAs('ADMIN')}
@@ -330,7 +330,7 @@ export const StockView: React.FC = () => {
 
       {/* Alerta de Estoque Mínimo se houver */}
       {lowStockCount > 0 && activeTab === 'ATIVOS' && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between gap-4 text-xs">
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
             <span className="text-amber-800 font-medium">
@@ -350,7 +350,7 @@ export const StockView: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         {/* Seletor de Abas de Estoque */}
         <div className="flex items-center gap-2 overflow-x-auto max-w-full">
-          <div className="flex items-center p-1 bg-slate-200/80 rounded-xl">
+          <div className="flex items-center p-1 bg-slate-200/80 rounded-lg">
             <button
               onClick={() => setActiveTab('ATIVOS')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 whitespace-nowrap ${
@@ -439,7 +439,7 @@ export const StockView: React.FC = () => {
 
         {/* Filtro por Categoria */}
         {(activeTab === 'ATIVOS' || activeTab === 'DESATIVADOS') && (
-        <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-lg overflow-x-auto max-w-full">
           {categories.map(cat => (
             <button
               key={cat}
@@ -470,11 +470,11 @@ export const StockView: React.FC = () => {
             const locBalances = stockBalances.filter(b => b.stockLocationId === loc.id && b.quantity !== 0);
             const totalUnits = locBalances.reduce((acc, b) => acc + b.quantity, 0);
             return (
-              <div key={loc.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
+              <div key={loc.id} className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                      loc.type === 'VEICULO_TECNICO' ? 'bg-sky-50 text-sky-700' : 'bg-cyan-50 text-[#006282]'
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                      loc.type === 'VEICULO_TECNICO' ? 'bg-sky-50 text-sky-700' : 'bg-[#E6F4F8] text-[#006282]'
                     }`}>
                       {loc.type === 'VEICULO_TECNICO' ? <Truck className="w-4 h-4" /> : <Store className="w-4 h-4" />}
                     </div>
@@ -531,8 +531,8 @@ export const StockView: React.FC = () => {
           })}
         </div>
       ) : activeTab === 'MOVIMENTACOES' ? (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#DDE3EA] flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Histórico Rastreável de Movimentações</h3>
               <p className="text-xs text-slate-500">Entradas, saídas, transferências loja ↔ técnicos, reservas, baixas de OS e ajustes.</p>
@@ -549,7 +549,7 @@ export const StockView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+                <tr className="bg-slate-50 border-b border-[#DDE3EA] text-slate-500 font-semibold uppercase text-[10px]">
                   <th className="py-3 px-4">Data / Hora</th>
                   <th className="py-3 px-4">Tipo</th>
                   <th className="py-3 px-4">Produto</th>
@@ -606,11 +606,11 @@ export const StockView: React.FC = () => {
       ) : (
       <>
       {/* Tabela de Produtos */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+              <tr className="bg-slate-50/90 border-b border-[#DDE3EA] text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
                 <th className="py-3.5 px-4">SKU / Produto</th>
                 <th className="py-3.5 px-4">Modelos Compatíveis</th>
                 <th className="py-3.5 px-4">Localização Matriz</th>
@@ -655,7 +655,7 @@ export const StockView: React.FC = () => {
                           {item.name}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="da-tabular text-[11px] text-cyan-700 font-medium bg-cyan-50 px-1.5 py-0.2 rounded border border-cyan-200">
+                          <span className="da-tabular text-[11px] text-[#006282] font-medium bg-[#E6F4F8] px-1.5 py-0.2 rounded border border-[#B3DCE8]">
                             {item.sku}
                           </span>
                           <span className="text-[10px] text-slate-500">
@@ -682,7 +682,7 @@ export const StockView: React.FC = () => {
                       {/* Loja / Técnicos */}
                       <td className="py-3.5 px-4 text-center da-tabular text-[11px]">
                         <div className="flex items-center justify-center gap-1.5">
-                          <span className="px-1.5 py-0.5 rounded bg-cyan-50 text-[#006282] font-semibold" title="Estoque na Loja">
+                          <span className="px-1.5 py-0.5 rounded bg-[#E6F4F8] text-[#006282] font-semibold" title="Estoque na Loja">
                             L: {storeQty}
                           </span>
                           <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold" title="Estoque com Técnicos">
@@ -735,7 +735,7 @@ export const StockView: React.FC = () => {
                           {canOperateStock && !item.isDeleted && (
                             <button
                               onClick={() => openMovementModal('TRANSFERENCIA', item.id)}
-                              className="p-1.5 text-[#006282] hover:bg-cyan-50 rounded-lg transition-colors"
+                              className="p-1.5 text-[#006282] hover:bg-[#E6F4F8] rounded-lg transition-colors"
                               title="Transferir / Movimentar item"
                             >
                               <ArrowRightLeft className="w-4 h-4" />
@@ -745,7 +745,7 @@ export const StockView: React.FC = () => {
                           {/* Botão Ver Detalhes (visível para todos) */}
                           <button
                             onClick={() => setItemForDetail(item)}
-                            className="p-1.5 text-slate-500 hover:text-cyan-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-[#006282] hover:bg-slate-100 rounded-lg transition-colors"
                             title="Ver detalhes do produto"
                           >
                             <Eye className="w-4 h-4" />
@@ -791,10 +791,10 @@ export const StockView: React.FC = () => {
 
       {/* Painel de Auditoria Recente de Estoque */}
       {stockAuditLogs.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-cyan-600" />
+              <History className="w-4 h-4 text-[#006282]" />
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                 Trilha de Auditoria Recente · Movimentações & Exclusões de Estoque
               </h3>

@@ -97,11 +97,11 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-lg max-w-lg w-full shadow-lg border border-[#DDE3EA] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="bg-gradient-to-r from-slate-900 to-[#0e2238] text-white p-5 flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-600/30 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <div className="w-10 h-10 rounded-lg bg-[#006282]/30 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
               <Car className="w-5 h-5" />
             </div>
             <div>
@@ -136,7 +136,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
                 placeholder="Ex: ROA-4H20"
                 value={plate}
                 onChange={e => setPlate(e.target.value.toUpperCase())}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono font-bold text-slate-900 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
               />
             </div>
 
@@ -151,7 +151,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
                 max={2026}
                 value={year}
                 onChange={e => setYear(Number(e.target.value))}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-semibold text-slate-900 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
             <select
               value={model}
               onChange={e => setModel(e.target.value)}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-semibold text-slate-900 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
             >
               <option value="Honda CG 160 Cargo ESD">Honda CG 160 Cargo ESD (Com suporte de baú)</option>
               <option value="Honda CG 160 Start Flex">Honda CG 160 Start Flex</option>
@@ -182,7 +182,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
             <select
               value={assignedTechId}
               onChange={e => setAssignedTechId(e.target.value)}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-semibold text-slate-900 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
             >
               <option value="">Nenhum (Reserva Técnica na Base)</option>
               {technicians.map(t => (
@@ -211,7 +211,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
                     setNextOilKm(val + 1000);
                   }
                 }}
-                className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold text-slate-900"
+                className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs font-semibold text-slate-900"
               />
             </div>
 
@@ -225,7 +225,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
                 min={0}
                 value={nextOilKm}
                 onChange={e => setNextOilKm(Number(e.target.value))}
-                className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold text-slate-900"
+                className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs font-semibold text-slate-900"
               />
             </div>
 
@@ -238,7 +238,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
                 step="0.1"
                 value={consumption}
                 onChange={e => setConsumption(Number(e.target.value))}
-                className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold text-slate-900"
+                className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs font-semibold text-slate-900"
               />
             </div>
           </div>
@@ -253,7 +253,7 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder="Ex: Baú reforçado 80L com chave, suporte de celular com carregador USB"
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-800"
             />
           </div>
 
@@ -262,14 +262,14 @@ export const NewMotorcycleModal: React.FC<NewMotorcycleModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition-colors"
             >
               Cancelar
             </button>
 
             <button
               type="submit"
-              className="px-4 py-2 font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl text-xs shadow-xs transition-all flex items-center gap-1.5"
+              className="px-4 py-2 font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-lg text-xs shadow-xs transition-all flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{motoToEdit ? 'Atualizar Moto' : 'Salvar Moto'}</span>

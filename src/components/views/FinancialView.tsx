@@ -175,7 +175,7 @@ export const FinancialView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -195,7 +195,7 @@ export const FinancialView: React.FC = () => {
           {canCreate && (
             <button
               onClick={() => setIsNewTxModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Novo Lançamento</span>
@@ -204,16 +204,16 @@ export const FinancialView: React.FC = () => {
 
           <button
             onClick={handleExportCSV}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#DDE3EA] rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-600" />
+            <Download className="w-3.5 h-3.5 text-[#006282]" />
             <span>Exportar CSV</span>
           </button>
         </div>
       </div>
 
       {/* Abas: Movimentações Financeiras vs Rentabilidade por OS */}
-      <div className="flex items-center gap-2 p-1 bg-slate-200/80 rounded-xl w-fit">
+      <div className="flex items-center gap-2 p-1 bg-slate-200/80 rounded-lg w-fit">
         <button
           type="button"
           onClick={() => setActiveTab('MOVIMENTACOES')}
@@ -246,10 +246,10 @@ export const FinancialView: React.FC = () => {
       {/* Grid de 4 Cards de Resumo Financeiro */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Entradas Realizadas */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Receitas Recebidas</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <ArrowUp className="w-4 h-4 stroke-[2.5]" />
             </div>
           </div>
@@ -262,10 +262,10 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Saídas Realizadas */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Despesas Pagas</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
               <ArrowDown className="w-4 h-4 stroke-[2.5]" />
             </div>
           </div>
@@ -281,7 +281,7 @@ export const FinancialView: React.FC = () => {
         <div className="bg-white border border-[#DDE3EA] border-l-[3px] border-l-[#059669] p-4 rounded-lg space-y-1.5">
           <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold">
             <span>Saldo Realizado</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
+            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
               ✓
             </div>
           </div>
@@ -294,10 +294,10 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Total de Contratos e Transações */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Lançamentos no Período</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
           </div>
@@ -311,7 +311,7 @@ export const FinancialView: React.FC = () => {
       </div>
 
       {/* Previsão de Custos de Reposição (Estoque Preditivo) */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#006282]">
             Previsão de Custos — Aquisição de Materiais (Estimativa)
@@ -337,7 +337,7 @@ export const FinancialView: React.FC = () => {
       </div>
 
       {/* Tabela de Lançamentos com Filtros e Busca */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
         {/* Barra Superior de Filtros */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Busca */}
@@ -348,13 +348,13 @@ export const FinancialView: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por descrição, cliente, fornecedor ou documento..."
-              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
             />
           </div>
           <select
             value={costCenterFilter}
             onChange={(e) => setCostCenterFilter(e.target.value as 'TODOS' | CostCenter)}
-            className="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 font-semibold text-slate-700"
+            className="px-3 py-2 border border-[#DDE3EA] rounded-lg text-xs bg-slate-50 font-semibold text-slate-700"
           >
             <option value="TODOS">Todos Centros de Custo</option>
             <option value="OPERACAO_CAMPO">Operação Campo (OS)</option>
@@ -365,7 +365,7 @@ export const FinancialView: React.FC = () => {
           </select>
 
           {/* Abas de Filtros */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs font-semibold overflow-x-auto">
             {(['TODOS', 'RECEITA', 'DESPESA', 'PENDENTE', 'PAGO'] as const).map(tab => (
               <button
                 key={tab}
@@ -403,7 +403,7 @@ export const FinancialView: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-900">{tx.description}</div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="da-tabular text-[10px] text-cyan-700 font-medium">{tx.id}</span>
+                          <span className="da-tabular text-[10px] text-[#006282] font-medium">{tx.id}</span>
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 da-tabular">
                             {tx.category.replace('_', ' ')}
                           </span>
@@ -476,7 +476,7 @@ export const FinancialView: React.FC = () => {
           <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-lg w-full p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center font-bold">
                   $
                 </div>
                 <div>
@@ -499,7 +499,7 @@ export const FinancialView: React.FC = () => {
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as TransactionType })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-bold"
                   >
                     <option value="RECEITA">Entrada (Receita / Locação)</option>
                     <option value="DESPESA">Saída (Despesa / Fornecedor)</option>
@@ -511,7 +511,7 @@ export const FinancialView: React.FC = () => {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as FinancialCategory })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="MENSALIDADE_LOCACAO">Mensalidade de Locação</option>
                     <option value="VENDA_EQUIPAMENTO">Venda de Purificador</option>
@@ -533,7 +533,7 @@ export const FinancialView: React.FC = () => {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Ex: Mensalidade locação 3x Soft Star Renascença"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -547,7 +547,7 @@ export const FinancialView: React.FC = () => {
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                     placeholder="0,00"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular font-bold"
                   />
                 </div>
 
@@ -557,7 +557,7 @@ export const FinancialView: React.FC = () => {
                     type="date"
                     value={formData.dueDate}
                     onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                   />
                 </div>
               </div>
@@ -568,7 +568,7 @@ export const FinancialView: React.FC = () => {
                   <select
                     value={formData.paymentMethod}
                     onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="PIX">PIX Instantâneo</option>
                     <option value="BOLETO">Boleto Bancário</option>
@@ -584,7 +584,7 @@ export const FinancialView: React.FC = () => {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as TransactionStatus })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-medium"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-medium"
                   >
                     <option value="PENDENTE">Pendente (Aberto)</option>
                     <option value="PAGO">Pago (Liquidado Hoje)</option>
@@ -600,7 +600,7 @@ export const FinancialView: React.FC = () => {
                     value={formData.customerName}
                     onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
                     placeholder="Nome do cliente ou empresa"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
               ) : (
@@ -611,7 +611,7 @@ export const FinancialView: React.FC = () => {
                     value={formData.supplierName}
                     onChange={(e) => setFormData({ ...formData, supplierName: e.target.value })}
                     placeholder="Ex: Fabricante Everest / IBBL"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
               )}
@@ -623,7 +623,7 @@ export const FinancialView: React.FC = () => {
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Detalhes da nota fiscal, contrato ou conciliação..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -631,13 +631,13 @@ export const FinancialView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsNewTxModalOpen(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="px-5 py-2 font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   Salvar Lançamento
                 </button>

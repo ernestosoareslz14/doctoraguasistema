@@ -273,12 +273,12 @@ export const CommercialHubView: React.FC = () => {
   }, [quotes, searchTerm]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* 1. Header do Módulo Comercial */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#006282]" />
             <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Frente de Caixa (PDV) & Propostas</span>
           </div>
           <h1 className="da-title-main mt-1">
@@ -296,7 +296,7 @@ export const CommercialHubView: React.FC = () => {
               aria-label="Filtrar por vendedor"
               value={selectedSellerFilter}
               onChange={(e) => setSelectedSellerFilter(e.target.value)}
-              className="h-9 px-3 text-xs font-medium text-[#0F172A] bg-white border border-[#E2E8F0] rounded-lg focus:outline-none cursor-pointer"
+              className="h-9 px-3 text-xs font-medium text-[#0F172A] bg-white border border-[#DDE3EA] rounded-lg focus:outline-none cursor-pointer"
             >
               <option value="ALL">Todos os Vendedores</option>
               {users
@@ -316,7 +316,7 @@ export const CommercialHubView: React.FC = () => {
                   setCartItems([]);
                   setIsPDVModalOpen(true);
                 }}
-                className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Nova Venda (PDV)</span>
@@ -324,7 +324,7 @@ export const CommercialHubView: React.FC = () => {
 
               <button
                 onClick={() => setIsNewQuoteModalOpen(true)}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#DDE3EA] rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <FileText className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Novo Orçamento</span>
@@ -335,7 +335,7 @@ export const CommercialHubView: React.FC = () => {
           {canCreateOS && (
             <button
               onClick={() => setIsNewOrderModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#DDE3EA] rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Wrench className="w-3.5 h-3.5 text-[#006282]" />
               <span>Nova OS</span>
@@ -347,7 +347,7 @@ export const CommercialHubView: React.FC = () => {
       {/* 2. Cartões de Metas, Produtividade e Desempenho Comercial (Ordem Obrigatória) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* 1. Meta Diária */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#64748B]">Meta Diária</span>
             <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
@@ -370,7 +370,7 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* 2. Vendido Hoje */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#64748B]">Vendido Hoje</span>
             <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
@@ -386,7 +386,7 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* 3. Meta Mensal */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#64748B]">Meta Mensal ({performance.currentMonthKey})</span>
             <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
@@ -409,7 +409,7 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* 4. Vendas Realizadas */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#64748B]">Vendas Realizadas</span>
             <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
@@ -427,7 +427,7 @@ export const CommercialHubView: React.FC = () => {
         </div>
 
         {/* 5. Ticket Médio */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-2.5">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#64748B]">Ticket Médio</span>
             <div className="w-8 h-8 rounded-lg bg-[#FFFBEB] text-[#D97706] flex items-center justify-center">
@@ -444,7 +444,7 @@ export const CommercialHubView: React.FC = () => {
       </div>
 
       {/* Gráfico Recharts: Evolução Diária de Vendas vs Meta Diária */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-3">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#006282]" />
@@ -486,10 +486,10 @@ export const CommercialHubView: React.FC = () => {
       </div>
 
       {/* 3. Navegação por Abas: Vendas (PDV) vs Orçamentos */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
         {/* Barra de Abas e Busca */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold self-start">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg text-xs font-semibold self-start">
             <button
               onClick={() => setActiveTab('VENDAS')}
               className={`px-4 py-2 rounded-lg transition-all cursor-pointer ${
@@ -515,7 +515,7 @@ export const CommercialHubView: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filtrar por código, cliente ou item..."
-              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
             />
           </div>
         </div>
@@ -632,7 +632,7 @@ export const CommercialHubView: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-slate-900">{quote.purifierModel}</div>
-                        <span className="text-[10px] text-cyan-700 font-semibold">{quote.brand}</span>
+                        <span className="text-[10px] text-[#006282] font-semibold">{quote.brand}</span>
                       </td>
                       <td className="py-3.5 px-4">
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${
@@ -706,7 +706,7 @@ export const CommercialHubView: React.FC = () => {
           <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-xl w-full p-5 space-y-3.5 shadow-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center font-bold">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
@@ -730,7 +730,7 @@ export const CommercialHubView: React.FC = () => {
                       setSelectedCustomerId(e.target.value);
                       if (e.target.value) setCustomerNameInput('');
                     }}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="">Selecionar cliente cadastrado...</option>
                     {customers.map(c => (
@@ -744,13 +744,13 @@ export const CommercialHubView: React.FC = () => {
                     disabled={!!selectedCustomerId}
                     onChange={(e) => setCustomerNameInput(e.target.value)}
                     placeholder="Ou digite o nome (Cliente Balcão)"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none disabled:bg-slate-100"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none disabled:bg-slate-100"
                   />
                 </div>
               </div>
 
               {/* Seletor de Itens do Estoque */}
-              <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-[#E2E8F0]">
+              <div className="space-y-2 p-3 bg-slate-50 rounded-lg border border-[#DDE3EA]">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900">Adicionar Produtos do Estoque</span>
                   <span className="text-[11px] text-slate-500">Apenas itens disponíveis</span>
@@ -762,11 +762,11 @@ export const CommercialHubView: React.FC = () => {
                     const qty = inCart ? inCart.quantity : 0;
 
                     return (
-                      <div key={item.id} className="p-2.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                      <div key={item.id} className="p-2.5 bg-white rounded-lg border border-[#DDE3EA] flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="font-semibold text-slate-900 truncate">{item.name}</div>
                           <div className="text-[10px] text-slate-400 da-tabular">
-                            SKU: {item.sku} · Disp: <strong className="text-cyan-700">{item.currentStock}</strong> un · R$ {item.salePrice.toFixed(2)}
+                            SKU: {item.sku} · Disp: <strong className="text-[#006282]">{item.currentStock}</strong> un · R$ {item.salePrice.toFixed(2)}
                           </div>
                         </div>
 
@@ -795,7 +795,7 @@ export const CommercialHubView: React.FC = () => {
                                 return [...prev, { stockItemId: item.id, quantity: 1 }];
                               });
                             }}
-                            className="w-6 h-6 rounded-lg bg-cyan-600 hover:bg-cyan-700 disabled:opacity-30 text-white flex items-center justify-center font-bold"
+                            className="w-6 h-6 rounded-lg bg-[#006282] hover:bg-[#004E68] disabled:opacity-30 text-white flex items-center justify-center font-bold"
                           >
                             +
                           </button>
@@ -808,7 +808,7 @@ export const CommercialHubView: React.FC = () => {
 
               {/* Resumo do Carrinho */}
               {cartItems.length > 0 && (
-                <div className="p-3 bg-cyan-50/60 rounded-xl border border-cyan-200/80 space-y-1.5">
+                <div className="p-3 bg-[#E6F4F8]/60 rounded-lg border border-[#B3DCE8]/80 space-y-1.5">
                   <div className="flex justify-between text-slate-600">
                     <span>Subtotal:</span>
                     <span className="da-tabular font-bold">R$ {cartSummary.subtotal.toFixed(2)}</span>
@@ -820,10 +820,10 @@ export const CommercialHubView: React.FC = () => {
                       step="0.01"
                       value={pdvDiscount}
                       onChange={(e) => setPdvDiscount(e.target.value)}
-                      className="w-24 px-2 py-1 text-right da-tabular bg-white border border-slate-200 rounded-lg text-xs"
+                      className="w-24 px-2 py-1 text-right da-tabular bg-white border border-[#DDE3EA] rounded-lg text-xs"
                     />
                   </div>
-                  <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-1 border-t border-cyan-200">
+                  <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-1 border-t border-[#B3DCE8]">
                     <span>Total Final:</span>
                     <span className="da-tabular text-cyan-900">R$ {cartSummary.finalTotal.toFixed(2)}</span>
                   </div>
@@ -837,7 +837,7 @@ export const CommercialHubView: React.FC = () => {
                   <select
                     value={pdvPaymentMethod}
                     onChange={(e) => setPdvPaymentMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-bold"
                   >
                     <option value="PIX">PIX Instantâneo</option>
                     <option value="CARTAO_CREDITO">Cartão de Crédito</option>
@@ -854,7 +854,7 @@ export const CommercialHubView: React.FC = () => {
                     value={pdvNotes}
                     onChange={(e) => setPdvNotes(e.target.value)}
                     placeholder="Ex: Entrega direta balcão"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
               </div>
@@ -864,14 +864,14 @@ export const CommercialHubView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsPDVModalOpen(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={cartItems.length === 0}
-                  className="px-5 py-2 font-bold bg-cyan-600 hover:bg-cyan-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="px-5 py-2 font-bold bg-[#006282] hover:bg-[#004E68] disabled:opacity-40 text-white rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   Concluir Venda & Emitir
                 </button>
@@ -887,7 +887,7 @@ export const CommercialHubView: React.FC = () => {
           <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-lg w-full p-5 space-y-3.5 shadow-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
@@ -909,7 +909,7 @@ export const CommercialHubView: React.FC = () => {
                   value={quoteData.customerName}
                   onChange={(e) => setQuoteData({ ...quoteData, customerName: e.target.value })}
                   placeholder="Ex: Colégio Dom Bosco Calhau"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -921,7 +921,7 @@ export const CommercialHubView: React.FC = () => {
                     value={quoteData.customerPhone}
                     onChange={(e) => setQuoteData({ ...quoteData, customerPhone: e.target.value })}
                     placeholder="(98) 98800-0000"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                   />
                 </div>
 
@@ -930,7 +930,7 @@ export const CommercialHubView: React.FC = () => {
                   <select
                     value={quoteData.type}
                     onChange={(e) => setQuoteData({ ...quoteData, type: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-bold"
                   >
                     <option value="LOCACAO_MENSAL">Locação Mensal (Com Manutenção Inclusa)</option>
                     <option value="VENDA_DIRETA">Venda Definitiva</option>
@@ -944,7 +944,7 @@ export const CommercialHubView: React.FC = () => {
                   <select
                     value={quoteData.brand}
                     onChange={(e) => setQuoteData({ ...quoteData, brand: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="Everest Soft">Everest Soft</option>
                     <option value="IBBL">IBBL</option>
@@ -960,7 +960,7 @@ export const CommercialHubView: React.FC = () => {
                     value={quoteData.purifierModel}
                     onChange={(e) => setQuoteData({ ...quoteData, purifierModel: e.target.value })}
                     placeholder="Ex: Soft Star 220V"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
               </div>
@@ -975,7 +975,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.monthlyRentalValue}
                       onChange={(e) => setQuoteData({ ...quoteData, monthlyRentalValue: e.target.value })}
                       placeholder="120.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
+                      className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular font-bold"
                     />
                   </div>
 
@@ -987,7 +987,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.installationFee}
                       onChange={(e) => setQuoteData({ ...quoteData, installationFee: e.target.value })}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                      className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                     />
                   </div>
                 </div>
@@ -1001,7 +1001,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.equipmentValue}
                       onChange={(e) => setQuoteData({ ...quoteData, equipmentValue: e.target.value })}
                       placeholder="1890.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
+                      className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular font-bold"
                     />
                   </div>
 
@@ -1013,7 +1013,7 @@ export const CommercialHubView: React.FC = () => {
                       value={quoteData.installationFee}
                       onChange={(e) => setQuoteData({ ...quoteData, installationFee: e.target.value })}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                      className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                     />
                   </div>
                 </div>
@@ -1025,7 +1025,7 @@ export const CommercialHubView: React.FC = () => {
                   type="date"
                   value={quoteData.validUntil}
                   onChange={(e) => setQuoteData({ ...quoteData, validUntil: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                 />
               </div>
 
@@ -1036,7 +1036,7 @@ export const CommercialHubView: React.FC = () => {
                   value={quoteData.notes}
                   onChange={(e) => setQuoteData({ ...quoteData, notes: e.target.value })}
                   placeholder="Ex: Incluso troca de 2 refis por ano e higienização semestral..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -1044,13 +1044,13 @@ export const CommercialHubView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsNewQuoteModalOpen(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="px-5 py-2 font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   Gerar e Salvar Proposta
                 </button>

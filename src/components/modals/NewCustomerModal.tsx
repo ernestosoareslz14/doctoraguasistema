@@ -291,11 +291,11 @@ export const NewCustomerModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-lg max-w-2xl w-full shadow-lg border border-[#DDE3EA] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-lg bg-[#006282] text-white flex items-center justify-center shadow-xs">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -312,13 +312,13 @@ export const NewCustomerModal: React.FC = () => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold px-6 gap-1 pt-2">
+        <div className="flex border-b border-[#DDE3EA] bg-slate-50 text-xs font-semibold px-6 gap-1 pt-2">
           <button
             type="button"
             onClick={() => setActiveTab('dados')}
             className={`px-4 py-2.5 border-b-2 rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === 'dados'
-                ? 'border-cyan-600 text-cyan-700 bg-white shadow-xs'
+                ? 'border-cyan-600 text-[#006282] bg-white shadow-xs'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
@@ -331,7 +331,7 @@ export const NewCustomerModal: React.FC = () => {
             onClick={() => setActiveTab('enderecos')}
             className={`px-4 py-2.5 border-b-2 rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === 'enderecos'
-                ? 'border-cyan-600 text-cyan-700 bg-white shadow-xs'
+                ? 'border-cyan-600 text-[#006282] bg-white shadow-xs'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
@@ -344,7 +344,7 @@ export const NewCustomerModal: React.FC = () => {
             onClick={() => setActiveTab('contatos')}
             className={`px-4 py-2.5 border-b-2 rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === 'contatos'
-                ? 'border-cyan-600 text-cyan-700 bg-white shadow-xs'
+                ? 'border-cyan-600 text-[#006282] bg-white shadow-xs'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
@@ -357,7 +357,7 @@ export const NewCustomerModal: React.FC = () => {
             onClick={() => setActiveTab('equipamento')}
             className={`px-4 py-2.5 border-b-2 rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === 'equipamento'
-                ? 'border-cyan-600 text-cyan-700 bg-white shadow-xs'
+                ? 'border-cyan-600 text-[#006282] bg-white shadow-xs'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
@@ -368,7 +368,7 @@ export const NewCustomerModal: React.FC = () => {
 
         {/* Error Alert if any */}
         {errorMsg && (
-          <div className="mx-6 mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 text-xs">
+          <div className="mx-6 mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 text-xs">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -387,13 +387,13 @@ export const NewCustomerModal: React.FC = () => {
                     setType('PESSOA_FISICA');
                     setDocument('');
                   }}
-                  className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                  className={`p-3 rounded-lg border flex items-center gap-3 text-left transition-all ${
                     type === 'PESSOA_FISICA'
-                      ? 'border-cyan-500 bg-cyan-50/50 ring-2 ring-cyan-500/20 shadow-xs'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
+                      ? 'border-[#006282] bg-[#E6F4F8]/50 ring-2 ring-cyan-500/20 shadow-xs'
+                      : 'border-[#DDE3EA] bg-slate-50/50 hover:bg-slate-100'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${type === 'PESSOA_FISICA' ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${type === 'PESSOA_FISICA' ? 'bg-[#006282] text-white' : 'bg-slate-200 text-slate-600'}`}>
                     <User className="w-4 h-4" />
                   </div>
                   <div>
@@ -408,13 +408,13 @@ export const NewCustomerModal: React.FC = () => {
                     setType('PESSOA_JURIDICA');
                     setDocument('');
                   }}
-                  className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                  className={`p-3 rounded-lg border flex items-center gap-3 text-left transition-all ${
                     type === 'PESSOA_JURIDICA'
-                      ? 'border-cyan-500 bg-cyan-50/50 ring-2 ring-cyan-500/20 shadow-xs'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
+                      ? 'border-[#006282] bg-[#E6F4F8]/50 ring-2 ring-cyan-500/20 shadow-xs'
+                      : 'border-[#DDE3EA] bg-slate-50/50 hover:bg-slate-100'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${type === 'PESSOA_JURIDICA' ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${type === 'PESSOA_JURIDICA' ? 'bg-[#006282] text-white' : 'bg-slate-200 text-slate-600'}`}>
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -435,7 +435,7 @@ export const NewCustomerModal: React.FC = () => {
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder={type === 'PESSOA_JURIDICA' ? 'Ex: Restaurante Maranhense Ltda' : 'Ex: Camila Vasconcelos Ribeiro'}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 text-slate-900 text-xs"
+                    className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282] text-slate-900 text-xs"
                     required
                   />
                 </div>
@@ -448,7 +448,7 @@ export const NewCustomerModal: React.FC = () => {
                       value={tradeName}
                       onChange={e => setTradeName(e.target.value)}
                       placeholder="Ex: Clínica São Marcos Renascença"
-                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 text-slate-900 text-xs"
+                      className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282] text-slate-900 text-xs"
                     />
                   </div>
                 )}
@@ -482,12 +482,12 @@ export const NewCustomerModal: React.FC = () => {
                     value={document}
                     onChange={handleDocumentChange}
                     placeholder={type === 'PESSOA_JURIDICA' ? '08.412.981/0001-44' : '654.891.203-40'}
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl font-mono text-xs focus:ring-2 transition-colors ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-lg font-mono text-xs focus:ring-2 transition-colors ${
                       docTouched && document.length > 0
                         ? isDocValid
                           ? 'border-emerald-400 focus:ring-emerald-500/20 focus:border-emerald-500 bg-emerald-50/20'
                           : 'border-rose-300 focus:ring-rose-500/20 focus:border-rose-500 bg-rose-50/20'
-                        : 'border-slate-200 focus:ring-cyan-500/20 focus:border-cyan-500'
+                        : 'border-[#DDE3EA] focus:ring-[#006282]/20 focus:border-[#006282]'
                     }`}
                     required
                   />
@@ -503,7 +503,7 @@ export const NewCustomerModal: React.FC = () => {
                     value={phone}
                     onChange={handlePhoneChange}
                     placeholder="(98) 98841-2090"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                    className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                     required
                   />
                   <p className="text-[10px] text-slate-400 mt-1">Notificações automáticas do DoctorBot e lembretes de refil.</p>
@@ -519,7 +519,7 @@ export const NewCustomerModal: React.FC = () => {
                     value={phoneSecondary}
                     onChange={e => setPhoneSecondary(formatPhone(e.target.value))}
                     placeholder="(98) 3235-4000"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                    className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                   />
                 </div>
 
@@ -530,7 +530,7 @@ export const NewCustomerModal: React.FC = () => {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="compras@empresa.com.br"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                    className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                   />
                 </div>
               </div>
@@ -542,7 +542,7 @@ export const NewCustomerModal: React.FC = () => {
                   <select
                     value={origin}
                     onChange={e => setOrigin(e.target.value as CustomerOrigin)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                    className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                   >
                     <option value="WHATSAPP">WhatsApp Direto</option>
                     <option value="INDICACAO">Indicação de Cliente Satisfeito</option>
@@ -555,12 +555,12 @@ export const NewCustomerModal: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col justify-end">
-                  <label className="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-[#DDE3EA] bg-slate-50/60 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={consentCommunication}
                       onChange={e => setConsentCommunication(e.target.checked)}
-                      className="mt-0.5 rounded text-cyan-600 focus:ring-cyan-500"
+                      className="mt-0.5 rounded text-[#006282] focus:ring-[#006282]"
                     />
                     <div>
                       <span className="font-semibold text-slate-800 block text-xs">Consentimento de Comunicação (LGPD)</span>
@@ -581,7 +581,7 @@ export const NewCustomerModal: React.FC = () => {
                         <select
                           value={consentOrigin}
                           onChange={(e) => setConsentOrigin(e.target.value)}
-                          className="border border-slate-200 rounded px-1.5 py-0.5 text-[10px] bg-white"
+                          className="border border-[#DDE3EA] rounded px-1.5 py-0.5 text-[10px] bg-white"
                         >
                           <option value="CADASTRO_LOJA">Origem: Loja</option>
                           <option value="WHATSAPP">Origem: WhatsApp</option>
@@ -602,7 +602,7 @@ export const NewCustomerModal: React.FC = () => {
                   onChange={e => setNotes(e.target.value)}
                   rows={2}
                   placeholder="Ex: Alta rotatividade de pessoas. Exige troca semestral rigorosa e laudo de água com TDS."
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                  className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                 />
               </div>
             </div>
@@ -621,7 +621,7 @@ export const NewCustomerModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddAddress}
-                  className="px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-700 hover:bg-cyan-100 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-cyan-200"
+                  className="px-3 py-1.5 rounded-lg bg-[#E6F4F8] text-[#006282] hover:bg-cyan-100 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-[#B3DCE8]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Adicionar Outro Endereço
@@ -630,16 +630,16 @@ export const NewCustomerModal: React.FC = () => {
 
               <div className="space-y-3">
                 {addresses.map((addr, idx) => (
-                  <div key={addr.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div key={addr.id} className="p-4 rounded-lg border border-[#DDE3EA] bg-slate-50/40 space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#DDE3EA]">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-cyan-600 text-white font-bold text-[10px] flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#006282] text-white font-bold text-[10px] flex items-center justify-center">
                           {idx + 1}
                         </span>
                         <select
                           value={addr.type}
                           onChange={e => handleUpdateAddress(addr.id, 'type', e.target.value)}
-                          className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800"
+                          className="bg-white border border-[#DDE3EA] rounded-lg px-2 py-1 text-xs font-semibold text-slate-800"
                         >
                           <option value="INSTALACAO">Endereço de Instalação</option>
                           <option value="COBRANCA">Endereço de Cobrança</option>
@@ -674,7 +674,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={addr.street}
                           onChange={e => handleUpdateAddress(addr.id, 'street', e.target.value)}
                           placeholder="Ex: Av. Colares Moreira"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                           required
                         />
                       </div>
@@ -686,7 +686,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={addr.number}
                           onChange={e => handleUpdateAddress(addr.id, 'number', e.target.value)}
                           placeholder="Ex: 440 ou S/N"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                           required
                         />
                       </div>
@@ -698,7 +698,7 @@ export const NewCustomerModal: React.FC = () => {
                         <select
                           value={addr.district}
                           onChange={e => handleUpdateAddress(addr.id, 'district', e.target.value)}
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                         >
                           {SAO_LUIS_DISTRICTS.map(dist => (
                             <option key={dist} value={dist}>{dist}</option>
@@ -713,7 +713,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={addr.complement || ''}
                           onChange={e => handleUpdateAddress(addr.id, 'complement', e.target.value)}
                           placeholder="Ex: Bloco B, Apto 802 / Sala 301"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                         />
                       </div>
 
@@ -724,7 +724,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={addr.zipCode}
                           onChange={e => handleUpdateAddress(addr.id, 'zipCode', e.target.value)}
                           placeholder="65075-650"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg font-mono text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg font-mono text-xs"
                         />
                       </div>
                     </div>
@@ -736,7 +736,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={addr.referencePoint || ''}
                         onChange={e => handleUpdateAddress(addr.id, 'referencePoint', e.target.value)}
                         placeholder="Ex: Em frente ao Tropical Shopping, portaria lateral"
-                        className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
                   </div>
@@ -758,7 +758,7 @@ export const NewCustomerModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddContact}
-                  className="px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-700 hover:bg-cyan-100 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-cyan-200"
+                  className="px-3 py-1.5 rounded-lg bg-[#E6F4F8] text-[#006282] hover:bg-cyan-100 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-[#B3DCE8]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Adicionar Contato
@@ -767,16 +767,16 @@ export const NewCustomerModal: React.FC = () => {
 
               <div className="space-y-3">
                 {contacts.map((cont, idx) => (
-                  <div key={cont.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <div key={cont.id} className="p-4 rounded-lg border border-[#DDE3EA] bg-slate-50/40 space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#DDE3EA]">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-cyan-600 text-white font-bold text-[10px] flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#006282] text-white font-bold text-[10px] flex items-center justify-center">
                           {idx + 1}
                         </span>
                         <select
                           value={cont.type}
                           onChange={e => handleUpdateContact(cont.id, 'type', e.target.value)}
-                          className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800"
+                          className="bg-white border border-[#DDE3EA] rounded-lg px-2 py-1 text-xs font-semibold text-slate-800"
                         >
                           <option value="WHATSAPP">WhatsApp</option>
                           <option value="TELEFONE">Telefone Fixo</option>
@@ -811,7 +811,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={cont.name}
                           onChange={e => handleUpdateContact(cont.id, 'name', e.target.value)}
                           placeholder="Ex: Adriana Soares"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                         />
                       </div>
 
@@ -822,7 +822,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={cont.phone}
                           onChange={e => handleUpdateContact(cont.id, 'phone', e.target.value)}
                           placeholder="(98) 98841-2090"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg font-mono text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg font-mono text-xs"
                         />
                       </div>
 
@@ -833,7 +833,7 @@ export const NewCustomerModal: React.FC = () => {
                           value={cont.role || ''}
                           onChange={e => handleUpdateContact(cont.id, 'role', e.target.value)}
                           placeholder="Ex: Gerente Administrativa"
-                          className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                         />
                       </div>
                     </div>
@@ -845,7 +845,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={cont.email || ''}
                         onChange={e => handleUpdateContact(cont.id, 'email', e.target.value)}
                         placeholder="contato.direto@empresa.com.br"
-                        className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
                   </div>
@@ -857,7 +857,7 @@ export const NewCustomerModal: React.FC = () => {
           {/* TAB 4: VINCULAR PURIFICADOR INICIAL (OPCIONAL) */}
           {activeTab === 'equipamento' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl border border-cyan-200 bg-cyan-50/50 flex items-center justify-between">
+              <div className="p-4 rounded-lg border border-[#B3DCE8] bg-[#E6F4F8]/50 flex items-center justify-between">
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm">Vincular Purificador Já Instalado?</h4>
                   <p className="text-[11px] text-slate-500">
@@ -871,12 +871,12 @@ export const NewCustomerModal: React.FC = () => {
                     onChange={e => setAttachEquipment(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#006282]"></div>
                 </label>
               </div>
 
               {attachEquipment && (
-                <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                <div className="p-4 rounded-lg border border-[#DDE3EA] bg-white space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="font-semibold text-slate-700 block mb-1">Marca do Purificador</label>
@@ -892,7 +892,7 @@ export const NewCustomerModal: React.FC = () => {
                             setEqRefillModel(catalog.compatibleRefills[0]);
                           }
                         }}
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold"
                       >
                         <option value="Everest Soft">Everest Soft</option>
                         <option value="IBBL">IBBL</option>
@@ -909,7 +909,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={eqModel}
                         onChange={e => setEqModel(e.target.value)}
                         placeholder="Ex: Soft Star Refrigerado"
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
                   </div>
@@ -922,7 +922,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={eqSerial}
                         onChange={e => setEqSerial(e.target.value)}
                         placeholder="Ex: EVR-STAR-9921"
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs"
                       />
                     </div>
 
@@ -933,7 +933,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={eqLocation}
                         onChange={e => setEqLocation(e.target.value)}
                         placeholder="Ex: Recepção ou Cozinha"
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
 
@@ -942,7 +942,7 @@ export const NewCustomerModal: React.FC = () => {
                       <select
                         value={eqCycleMonths}
                         onChange={e => setEqCycleMonths(Number(e.target.value))}
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold"
                       >
                         <option value={6}>6 Meses (Padrão Comercial/Água Pesada)</option>
                         <option value={9}>9 Meses (Everest / Uso Moderado)</option>
@@ -958,7 +958,7 @@ export const NewCustomerModal: React.FC = () => {
                         type="date"
                         value={eqLastReplacementDate}
                         onChange={e => setEqLastReplacementDate(e.target.value)}
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
 
@@ -969,7 +969,7 @@ export const NewCustomerModal: React.FC = () => {
                         value={eqRefillModel}
                         onChange={e => setEqRefillModel(e.target.value)}
                         placeholder="Ex: Refil Original 2 em 1"
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                        className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs"
                       />
                     </div>
                   </div>
@@ -979,7 +979,7 @@ export const NewCustomerModal: React.FC = () => {
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-between pt-4 border-t border-[#DDE3EA]">
             <div className="text-[11px] text-slate-500">
               {type === 'PESSOA_JURIDICA' ? 'Pessoa Jurídica' : 'Pessoa Física'} • {addresses.length} Endereço(s) • {contacts.length} Contato(s)
             </div>
@@ -988,13 +988,13 @@ export const NewCustomerModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsNewCustomerModalOpen(false)}
-                className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl transition-colors font-semibold"
+                className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg transition-colors font-semibold"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl transition-all shadow-md shadow-cyan-600/20 flex items-center gap-1.5"
+                className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-lg transition-all shadow-md shadow-cyan-600/20 flex items-center gap-1.5"
               >
                 <ShieldCheck className="w-4 h-4" />
                 Salvar Cadastro Completo

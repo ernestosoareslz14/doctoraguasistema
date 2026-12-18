@@ -63,7 +63,7 @@ export const DataImportPanel: React.FC = () => {
 
   if (currentUser?.role !== 'ADMIN') {
     return (
-      <div className="bg-white rounded-xl border border-rose-200 p-8 text-center space-y-2 text-xs">
+      <div className="bg-white rounded-lg border border-rose-200 p-8 text-center space-y-2 text-xs">
         <ShieldAlert className="w-8 h-8 text-rose-600 mx-auto" />
         <div className="font-bold text-slate-900">Acesso Restrito ao Administrador</div>
         <p className="text-slate-600">
@@ -166,7 +166,7 @@ export const DataImportPanel: React.FC = () => {
   return (
     <div className="space-y-5 text-xs">
       {/* Cabeçalho e Desfazer */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#006282] flex items-center gap-1.5">
             <FileSpreadsheet className="w-4 h-4" />
@@ -184,7 +184,7 @@ export const DataImportPanel: React.FC = () => {
           <button
             type="button"
             onClick={handleDownloadModel}
-            className="px-3.5 py-2 bg-cyan-50 text-[#006282] border border-cyan-200 rounded-xl font-semibold hover:bg-cyan-100 flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-[#E6F4F8] text-[#006282] border border-[#B3DCE8] rounded-lg font-semibold hover:bg-cyan-100 flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             Baixar Planilha Modelo (.xlsx)
@@ -197,7 +197,7 @@ export const DataImportPanel: React.FC = () => {
                 undoLastDataImportAction();
                 setLastResult(null);
               }}
-              className="px-3.5 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl font-semibold hover:bg-rose-100 flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-semibold hover:bg-rose-100 flex items-center gap-1.5"
               title={`Desfazer última importação (${lastImportInfo?.entityType})`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export const DataImportPanel: React.FC = () => {
       </div>
 
       {/* Passo 1: Tipo + Arquivo + Modo Duplicados */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label className="block font-bold text-slate-700 mb-1">1. Entidade de Importação</label>
           <select
@@ -221,7 +221,7 @@ export const DataImportPanel: React.FC = () => {
               setMapping({});
               setLastResult(null);
             }}
-            className="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-semibold"
+            className="w-full p-2.5 border border-slate-300 rounded-lg bg-white font-semibold"
           >
             {Object.entries(IMPORT_ENTITY_SPECS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -233,7 +233,7 @@ export const DataImportPanel: React.FC = () => {
 
         <div>
           <label className="block font-bold text-slate-700 mb-1">2. Arquivo CSV ou Excel (.xlsx)</label>
-          <label className="w-full p-2.5 border border-dashed border-[#006282] rounded-xl bg-cyan-50/40 hover:bg-cyan-50 cursor-pointer flex items-center justify-center gap-2 font-semibold text-[#006282]">
+          <label className="w-full p-2.5 border border-dashed border-[#006282] rounded-lg bg-[#E6F4F8]/40 hover:bg-[#E6F4F8] cursor-pointer flex items-center justify-center gap-2 font-semibold text-[#006282]">
             <Upload className="w-4 h-4" />
             <span className="truncate">{fileName || 'Selecionar arquivo .csv ou .xlsx'}</span>
             <input
@@ -250,7 +250,7 @@ export const DataImportPanel: React.FC = () => {
           <select
             value={duplicateMode}
             onChange={(e) => setDuplicateMode(e.target.value as DuplicateHandlingMode)}
-            className="w-full p-2.5 border border-slate-300 rounded-xl bg-white"
+            className="w-full p-2.5 border border-slate-300 rounded-lg bg-white"
           >
             <option value="ONLY_NEW">Só inserir novos (ignorar existentes)</option>
             <option value="UPDATE_EXISTING">Atualizar registros existentes</option>
@@ -260,7 +260,7 @@ export const DataImportPanel: React.FC = () => {
 
       {/* Passo 2: Mapeamento de Colunas + Modelos Salvos */}
       {fileHeaders.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Mapeamento de Colunas ({spec.label})</h3>
@@ -302,7 +302,7 @@ export const DataImportPanel: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {spec.fields.map((field) => (
-              <div key={field.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div key={field.key} className="p-2.5 rounded-lg bg-slate-50 border border-[#DDE3EA]">
                 <label className="block font-semibold text-slate-800 mb-1">
                   {field.label} {field.required && <span className="text-rose-600">*</span>}
                 </label>
@@ -324,7 +324,7 @@ export const DataImportPanel: React.FC = () => {
 
       {/* Passo 3: Pré-visualização e Validação */}
       {validation && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 da-tabular">
               <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
@@ -346,7 +346,7 @@ export const DataImportPanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDownloadErrors}
-                  className="px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl font-semibold hover:bg-rose-100 flex items-center gap-1.5"
+                  className="px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-semibold hover:bg-rose-100 flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Baixar Planilha de Erros ({validation.errorCount})
@@ -356,7 +356,7 @@ export const DataImportPanel: React.FC = () => {
                 type="button"
                 disabled={validation.newCount + validation.updateCount === 0}
                 onClick={handleCommitImport}
-                className="px-4 py-2 bg-[#006282] hover:bg-[#004d66] disabled:bg-slate-300 text-white font-bold rounded-xl flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#006282] hover:bg-[#004d66] disabled:bg-slate-300 text-white font-bold rounded-lg flex items-center gap-1.5"
               >
                 <Play className="w-3.5 h-3.5" />
                 Confirmar Importação em Lote
@@ -364,10 +364,10 @@ export const DataImportPanel: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-slate-200 rounded-xl max-h-72 overflow-y-auto">
+          <div className="overflow-x-auto border border-[#DDE3EA] rounded-lg max-h-72 overflow-y-auto">
             <table className="w-full text-left text-[11px] border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                <tr className="bg-slate-50 border-b border-[#DDE3EA] text-slate-500 uppercase text-[10px]">
                   <th className="py-2 px-3">Linha</th>
                   <th className="py-2 px-3">Ação</th>
                   <th className="py-2 px-3">Dados Mapeados</th>
@@ -404,7 +404,7 @@ export const DataImportPanel: React.FC = () => {
 
       {/* Relatório Final da Importação */}
       {lastResult && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+        <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-2">
           <div className="font-bold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             Relatório Final: {lastResult.imported} importado(s), {lastResult.updated} atualizado(s), {lastResult.ignored} ignorado(s), {lastResult.errors} com erro.

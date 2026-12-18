@@ -81,13 +81,13 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-lg max-w-lg w-full shadow-lg border border-[#DDE3EA] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="bg-gradient-to-r from-slate-900 to-[#0e2238] text-white p-5 flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-bold text-cyan-400">{order.code}</span>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#006282]/20 text-cyan-300 border border-[#006282]/30">
                 {order.district}
               </span>
             </div>
@@ -110,13 +110,13 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
           {/* Alternador de Ação: Reagendar vs Cancelar */}
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
             <button
               type="button"
               onClick={() => setActionType('REAGENDAR')}
               className={`py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 ${
                 actionType === 'REAGENDAR'
-                  ? 'bg-white text-cyan-700 shadow-xs'
+                  ? 'bg-white text-[#006282] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -142,7 +142,7 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
             <>
               {/* Alerta de Conflito de Horário */}
               {hasConflict && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-amber-900 animate-in fade-in">
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2.5 text-amber-900 animate-in fade-in">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block text-[11px]">Conflito de Horário Detectado!</span>
@@ -156,7 +156,7 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
               {/* Data do Atendimento */}
               <div className="space-y-1">
                 <label className="font-bold text-slate-700 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-cyan-600" />
+                  <Calendar className="w-3.5 h-3.5 text-[#006282]" />
                   <span>Data Programada</span>
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -165,10 +165,10 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
                       key={d}
                       type="button"
                       onClick={() => setDate(d)}
-                      className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+                      className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all ${
                         date === d 
-                          ? 'bg-cyan-50 border-cyan-500 text-cyan-800 shadow-xs' 
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[#E6F4F8] border-[#006282] text-cyan-800 shadow-xs' 
+                          : 'bg-white border-[#DDE3EA] text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       {d}
@@ -180,13 +180,13 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
               {/* Janela de Horário */}
               <div className="space-y-1">
                 <label className="font-bold text-slate-700 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-cyan-600" />
+                  <Clock className="w-3.5 h-3.5 text-[#006282]" />
                   <span>Janela de Atendimento (Turno)</span>
                 </label>
                 <select
                   value={timeWindow}
                   onChange={e => setTimeWindow(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                  className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                 >
                   <option value="09:00 - 10:30">09:00 - 10:30 (Manhã 1)</option>
                   <option value="11:00 - 12:30">11:00 - 12:30 (Manhã 2)</option>
@@ -199,13 +199,13 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
               {/* Técnico Responsável */}
               <div className="space-y-1">
                 <label className="font-bold text-slate-700 flex items-center gap-1.5">
-                  <Wrench className="w-3.5 h-3.5 text-cyan-600" />
+                  <Wrench className="w-3.5 h-3.5 text-[#006282]" />
                   <span>Técnico Responsável</span>
                 </label>
                 <select
                   value={selectedTechId}
                   onChange={e => setSelectedTechId(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                  className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                 >
                   {technicians.map(t => (
                     <option key={t.id} value={t.id}>
@@ -226,7 +226,7 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
                 value={cancelReason}
                 onChange={e => setCancelReason(e.target.value)}
                 placeholder="Ex: Cliente solicitou reagendamento para próxima semana devido a viagem..."
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
               />
             </div>
           )}
@@ -236,14 +236,14 @@ export const RescheduleOrderModal: React.FC<RescheduleOrderModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition-colors"
             >
               Voltar
             </button>
 
             <button
               type="submit"
-              className={`px-4 py-2 font-bold text-white rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 ${
+              className={`px-4 py-2 font-bold text-white rounded-lg text-xs shadow-xs transition-colors flex items-center gap-1.5 ${
                 actionType === 'CANCELAR'
                   ? 'bg-rose-600 hover:bg-rose-700'
                   : 'bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700'

@@ -161,7 +161,7 @@ export const QuotesProposalsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Vendas e Serviços · Propostas Comerciais"
         title="Orçamentos e Propostas"
@@ -201,7 +201,7 @@ export const QuotesProposalsView: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px] border-collapse">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase text-[#64748B]">
+              <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[12px] font-semibold uppercase text-[#64748B]">
                 <th className="py-3 px-4">Proposta / Validade</th>
                 <th className="py-3 px-4">Cliente</th>
                 <th className="py-3 px-4">Itens / Escopo</th>
@@ -330,13 +330,13 @@ export const QuotesProposalsView: React.FC = () => {
             />
           </div>
 
-          <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+          <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] space-y-3">
             <div className="text-xs font-semibold text-[#0F172A]">Adicionar Produtos do Estoque</div>
             <div className="flex gap-2">
               <select
                 value={selectedStockId || stock[0]?.id || ''}
                 onChange={(e) => setSelectedStockId(e.target.value)}
-                className="flex-1 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                className="flex-1 h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs"
               >
                 {stock
                   .filter((s) => !s.isDeleted)
@@ -357,13 +357,13 @@ export const QuotesProposalsView: React.FC = () => {
                 type="text"
                 value={serviceName}
                 onChange={(e) => setServiceName(e.target.value)}
-                className="flex-1 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                className="flex-1 h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs"
               />
               <input
                 type="number"
                 value={servicePrice}
                 onChange={(e) => setServicePrice(e.target.value)}
-                className="w-28 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                className="w-28 h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs"
               />
               <Button size="sm" variant="secondary" onClick={addServiceItem}>
                 + Serviço
@@ -372,7 +372,7 @@ export const QuotesProposalsView: React.FC = () => {
           </div>
 
           {draftItems.length > 0 && (
-            <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-lg px-3">
+            <div className="divide-y divide-[#E2E8F0] border border-[#DDE3EA] rounded-lg px-3">
               {draftItems.map((it) => (
                 <div key={it.id} className="py-2 flex items-center justify-between text-xs">
                   <span>

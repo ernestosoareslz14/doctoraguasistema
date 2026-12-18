@@ -178,29 +178,29 @@ export const AdministrationView: React.FC = () => {
 
   const roleColors: Record<Role, string> = {
     ADMIN: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    GERENTE: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    GERENTE: 'bg-[#E6F4F8] text-[#006282] border-[#B3DCE8]',
     ATENDENTE_VENDEDOR: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     FINANCEIRO: 'bg-amber-50 text-amber-700 border-amber-200',
     ESTOQUISTA: 'bg-purple-50 text-purple-700 border-purple-200',
     TECNICO: 'bg-sky-50 text-sky-700 border-sky-200',
     CLIENTE: 'bg-rose-50 text-rose-700 border-rose-200',
-    GESTOR: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    GESTOR: 'bg-[#E6F4F8] text-[#006282] border-[#B3DCE8]',
     ATENDENTE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Cabeçalho da Visão */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
             Segurança, Acessos & Auditoria
           </div>
           <h1 className="da-title-main">
-            Usuários, Permissões & Configurações
+            Configurações
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Controle de acesso individual, sessões JWT, matriz de permissões por módulo e trilha de auditoria.
+          <p className="text-[13px] text-[#64748B]">
+            Usuários, permissões por módulo, auditoria, backup, importação de dados e LGPD.
           </p>
         </div>
 
@@ -209,10 +209,10 @@ export const AdministrationView: React.FC = () => {
             <button
               type="button"
               onClick={() => setCurrentModule('antigravity_export')}
-              className="h-9 px-3.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] font-semibold text-[13px] rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
+              className="h-8.5 px-3 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#DDE3EA] font-semibold text-[12px] rounded-md transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <Database className="w-4 h-4 text-[#006282]" />
-              <span>Infraestrutura & DB</span>
+              <Database className="w-3.5 h-3.5 text-[#006282]" />
+              <span>Sistema e Dados</span>
             </button>
           )}
           <button
@@ -227,12 +227,12 @@ export const AdministrationView: React.FC = () => {
       </div>
 
       {/* Tabs de Navegação */}
-      <div className="flex border-b border-[#E2E8F0] gap-2 bg-white px-4 rounded-xl shadow-xs overflow-x-auto">
+      <div className="flex border-b border-[#DDE3EA] gap-2 bg-white px-4 rounded-lg shadow-xs overflow-x-auto">
         <button
           onClick={() => setActiveTab('usuarios')}
           className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
             activeTab === 'usuarios'
-              ? 'border-cyan-600 text-cyan-700'
+              ? 'border-cyan-600 text-[#006282]'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -244,7 +244,7 @@ export const AdministrationView: React.FC = () => {
           onClick={() => setActiveTab('permissoes')}
           className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
             activeTab === 'permissoes'
-              ? 'border-cyan-600 text-cyan-700'
+              ? 'border-cyan-600 text-[#006282]'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -268,7 +268,7 @@ export const AdministrationView: React.FC = () => {
           onClick={() => setActiveTab('auditoria')}
           className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
             activeTab === 'auditoria'
-              ? 'border-cyan-600 text-cyan-700'
+              ? 'border-cyan-600 text-[#006282]'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -294,7 +294,7 @@ export const AdministrationView: React.FC = () => {
           onClick={() => setActiveTab('seguranca')}
           className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
             activeTab === 'seguranca'
-              ? 'border-cyan-600 text-cyan-700'
+              ? 'border-cyan-600 text-[#006282]'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -308,26 +308,26 @@ export const AdministrationView: React.FC = () => {
         <div className="space-y-4">
           {/* Métricas Rápidas */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
+            <div className="p-3.5 bg-white rounded-lg border border-[#DDE3EA] shadow-xs">
               <span className="text-[11px] text-slate-500 font-medium">Total de Contas</span>
               <div className="text-xl font-bold text-slate-900 mt-0.5">{users.length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
+            <div className="p-3.5 bg-white rounded-lg border border-[#DDE3EA] shadow-xs">
               <span className="text-[11px] text-emerald-600 font-medium">Contas Ativas</span>
               <div className="text-xl font-bold text-emerald-700 mt-0.5">{users.filter(u => u.active).length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
+            <div className="p-3.5 bg-white rounded-lg border border-[#DDE3EA] shadow-xs">
               <span className="text-[11px] text-rose-600 font-medium">Contas Desativadas</span>
               <div className="text-xl font-bold text-rose-700 mt-0.5">{users.filter(u => !u.active).length}</div>
             </div>
-            <div className="p-3.5 bg-white rounded-xl border border-[#E2E8F0] shadow-xs">
-              <span className="text-[11px] text-cyan-600 font-medium">Perfis no Sistema</span>
-              <div className="text-xl font-bold text-cyan-700 mt-0.5">7 Perfis</div>
+            <div className="p-3.5 bg-white rounded-lg border border-[#DDE3EA] shadow-xs">
+              <span className="text-[11px] text-[#006282] font-medium">Perfis no Sistema</span>
+              <div className="text-xl font-bold text-[#006282] mt-0.5">7 Perfis</div>
             </div>
           </div>
 
           {/* Barra de Filtros */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] p-3.5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -335,7 +335,7 @@ export const AdministrationView: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar por nome ou e-mail..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 text-slate-800"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20 text-slate-800"
               />
             </div>
 
@@ -344,7 +344,7 @@ export const AdministrationView: React.FC = () => {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none"
+                className="text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Todos os Perfis</option>
                 {RBAC_ROLE_OPTIONS.map((opt) => (
@@ -358,7 +358,7 @@ export const AdministrationView: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none"
+                className="text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Todos os Status</option>
                 <option value="ACTIVE">Apenas Ativos</option>
@@ -368,10 +368,10 @@ export const AdministrationView: React.FC = () => {
           </div>
 
           {/* Tabela de Usuários */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#E2E8F0]">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#DDE3EA]">
                   <tr>
                     <th className="py-3 px-4">Usuário</th>
                     <th className="py-3 px-4">Perfil / Cargo</th>
@@ -388,7 +388,7 @@ export const AdministrationView: React.FC = () => {
                       <tr key={user.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-slate-100 border border-[#DDE3EA] text-slate-700 font-bold flex items-center justify-center text-xs shrink-0">
                               {user.name.charAt(0)}
                             </div>
                             <div>
@@ -455,7 +455,7 @@ export const AdministrationView: React.FC = () => {
                               type="button"
                               onClick={() => resetUserPassword(user.id)}
                               title="Redefinir senha para padrão (DoctorAgua2026!)"
-                              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all"
+                              className="p-1.5 rounded-lg border border-[#DDE3EA] text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                             </button>
@@ -468,7 +468,7 @@ export const AdministrationView: React.FC = () => {
                                 setIsEditUserModalOpen(true);
                               }}
                               title="Editar Dados do Usuário"
-                              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 transition-all"
+                              className="p-1.5 rounded-lg border border-[#DDE3EA] text-slate-600 hover:bg-[#E6F4F8] hover:text-[#006282] transition-all"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -483,7 +483,7 @@ export const AdministrationView: React.FC = () => {
                               }}
                               disabled={isSelf}
                               title="Exclusão Lógica"
-                              className="p-1.5 rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="p-1.5 rounded-lg border border-[#DDE3EA] text-rose-600 hover:bg-rose-50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -502,7 +502,7 @@ export const AdministrationView: React.FC = () => {
       {/* ABA 2: MATRIZ DE PERFIS E PERMISSÕES (RBAC) */}
       {activeTab === 'permissoes' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -519,7 +519,7 @@ export const AdministrationView: React.FC = () => {
                 <select
                   value={selectedRoleForMatrix}
                   onChange={(e) => setSelectedRoleForMatrix(e.target.value as Role)}
-                  className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#006282]/20"
                 >
                   {RBAC_ROLE_OPTIONS.map((opt) => (
                     <option key={opt.role} value={opt.role}>
@@ -532,21 +532,21 @@ export const AdministrationView: React.FC = () => {
 
             {/* Aviso especial para Admin, Técnico e Cliente */}
             {selectedRoleForMatrix === 'ADMIN' && (
-              <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900 flex items-center gap-2">
+              <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-900 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
                 <span>O perfil <strong>Administrador</strong> possui acesso total e irrestrito permanente ao sistema por definição de segurança.</span>
               </div>
             )}
 
             {selectedRoleForMatrix === 'TECNICO' && (
-              <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-900 flex items-center gap-2">
+              <div className="p-3 bg-sky-50 border border-sky-200 rounded-lg text-xs text-sky-900 flex items-center gap-2">
                 <Info className="w-4 h-4 text-sky-600 shrink-0" />
                 <span>O perfil <strong>Técnico</strong> opera no app de campo e acessa estritamente as ordens atribuídas a ele, sem visibilidade financeira ou cadastral geral.</span>
               </div>
             )}
 
             {selectedRoleForMatrix === 'CLIENTE' && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-900 flex items-center gap-2">
                 <Info className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>O perfil <strong>Cliente</strong> possui acesso isolado ao Portal do Cliente para consultar purificadores, faturas e solicitar trocas de refis.</span>
               </div>
@@ -555,7 +555,7 @@ export const AdministrationView: React.FC = () => {
             {/* Tabela de Matriz */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#DDE3EA]">
                   <tr>
                     <th className="py-3 px-4">Módulo do Sistema</th>
                     <th className="py-3 px-4 text-center">Visualizar</th>
@@ -599,7 +599,7 @@ export const AdministrationView: React.FC = () => {
                                 onClick={() => handleToggle(action)}
                                 className={`w-6 h-6 rounded-md inline-flex items-center justify-center transition-all ${
                                   isChecked 
-                                    ? 'bg-cyan-600 text-white shadow-xs' 
+                                    ? 'bg-[#006282] text-white shadow-xs' 
                                     : 'bg-slate-100 text-slate-300 hover:bg-slate-200'
                                 } disabled:opacity-80 disabled:cursor-default`}
                               >
@@ -631,14 +631,14 @@ export const AdministrationView: React.FC = () => {
       {/* ABA 3: TRILHA DE AUDITORIA (EXCLUSIVO ADMINISTRADOR) */}
       {activeTab === 'auditoria' && (
         !isAdminUser ? (
-          <div className="bg-white rounded-xl border border-rose-200 p-8 text-center text-xs space-y-2">
+          <div className="bg-white rounded-lg border border-rose-200 p-8 text-center text-xs space-y-2">
             <ShieldCheck className="w-8 h-8 text-rose-600 mx-auto" />
             <div className="font-bold text-slate-900">Acesso Restrito ao Administrador</div>
             <p className="text-slate-600">Somente o perfil Administrador pode consultar a trilha imutável de auditoria.</p>
           </div>
         ) : (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Trilha Imutável de Auditoria (America/Fortaleza)</h2>
@@ -655,26 +655,26 @@ export const AdministrationView: React.FC = () => {
                 placeholder="Filtrar por usuário ou ID..."
                 value={auditFilterActor}
                 onChange={(e) => setAuditFilterActor(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                className="bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700"
               />
               <input
                 type="date"
                 value={auditStartDate}
                 onChange={(e) => setAuditStartDate(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                className="bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700"
                 title="Data inicial"
               />
               <input
                 type="date"
                 value={auditEndDate}
                 onChange={(e) => setAuditEndDate(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                className="bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700"
                 title="Data final"
               />
               <select
                 value={auditFilterEntity}
                 onChange={(e) => setAuditFilterEntity(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                className="bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700"
               >
                 <option value="TODAS">Todas as Entidades</option>
                 <option value="Customer">Clientes</option>
@@ -689,7 +689,7 @@ export const AdministrationView: React.FC = () => {
               <select
                 value={auditFilterAction}
                 onChange={(e) => setAuditFilterAction(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                className="bg-slate-50 border border-[#DDE3EA] rounded-lg px-3 py-1.5 text-slate-700"
               >
                 <option value="TODAS">Todas as Ações</option>
                 <option value="CREATE">Criações</option>
@@ -703,10 +703,10 @@ export const AdministrationView: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#DDE3EA]">
                   <tr>
                     <th className="py-3 px-4">Data / Hora (Fortaleza)</th>
                     <th className="py-3 px-4">Autor</th>
@@ -739,7 +739,7 @@ export const AdministrationView: React.FC = () => {
                               <span className="text-[10px] text-slate-400 da-tabular">{log.actorRole}</span>
                             </td>
                             <td className="py-3 px-4">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-[#DDE3EA]">
                                 {log.action}
                               </span>
                             </td>
@@ -752,7 +752,7 @@ export const AdministrationView: React.FC = () => {
                             <td className="py-3 px-4 text-right">
                               <button
                                 onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
-                                className="text-cyan-700 hover:text-cyan-900 font-semibold text-[11px] underline"
+                                className="text-[#006282] hover:text-cyan-900 font-semibold text-[11px] underline"
                               >
                                 {isExpanded ? 'Ocultar Diff' : 'Ver Diff'}
                               </button>
@@ -811,20 +811,20 @@ export const AdministrationView: React.FC = () => {
       {activeTab === 'seguranca' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Card Sessão JWT Ativa */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-cyan-700 font-bold text-sm">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 text-[#006282] font-bold text-sm">
               <KeyRound className="w-4 h-4" />
               <span>Sessão JWT e Tokens Atuais</span>
             </div>
 
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+            <div className="p-3.5 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-2 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Usuário Logado:</span>
                 <span className="font-bold text-slate-900">{currentUser?.name} ({currentUser?.role})</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Access Token JWT:</span>
-                <span className="da-tabular text-[11px] text-cyan-800 bg-white px-2 py-0.5 rounded border border-slate-200 truncate max-w-[200px]">
+                <span className="da-tabular text-[11px] text-cyan-800 bg-white px-2 py-0.5 rounded border border-[#DDE3EA] truncate max-w-[200px]">
                   {sessionToken || 'Não emitido'}
                 </span>
               </div>
@@ -840,7 +840,7 @@ export const AdministrationView: React.FC = () => {
               <button
                 type="button"
                 onClick={renewSession}
-                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2 bg-[#006282] hover:bg-[#004E68] text-white font-bold text-xs rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Renovar Sessão (+8 Horas)</span>
@@ -849,28 +849,28 @@ export const AdministrationView: React.FC = () => {
           </div>
 
           {/* Políticas Ativas no PostgreSQL 16 */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
               <ShieldCheck className="w-4 h-4" />
               <span>Políticas de Segurança em Vigor</span>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl space-y-1">
+              <div className="p-3 bg-emerald-50/60 border border-emerald-100 rounded-lg space-y-1">
                 <div className="font-bold text-emerald-900">Proteção contra Brute-Force (Lockout)</div>
                 <p className="text-emerald-700 text-[11px]">
                   Após 5 tentativas falhas de login consecutivas, a conta do usuário é bloqueada temporariamente por 30 segundos, registrando alerta na trilha de auditoria.
                 </p>
               </div>
 
-              <div className="p-3 bg-cyan-50/60 border border-cyan-100 rounded-xl space-y-1">
+              <div className="p-3 bg-[#E6F4F8]/60 border border-cyan-100 rounded-lg space-y-1">
                 <div className="font-bold text-cyan-900">Exclusão Lógica (Soft Delete)</div>
-                <p className="text-cyan-700 text-[11px]">
+                <p className="text-[#006282] text-[11px]">
                   Cadastros mestres utilizam <code className="bg-white px-1 py-0.5 rounded border text-cyan-900">isDeleted</code> e <code className="bg-white px-1 py-0.5 rounded border text-cyan-900">deletedAt</code> para nunca quebrar integridade referencial histórica de atendimentos em São Luís.
                 </p>
               </div>
 
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+              <div className="p-3 bg-slate-50 border border-[#DDE3EA] rounded-lg space-y-1">
                 <div className="font-bold text-slate-900">Integridade de Moeda em Centavos</div>
                 <p className="text-slate-600 text-[11px]">
                   100% dos valores no schema do banco são números inteiros representando centavos (ex: R$ 195,00 = 19500), eliminando perdas contábeis.
@@ -881,7 +881,7 @@ export const AdministrationView: React.FC = () => {
 
           {/* BACKUP DIÁRIO POSTGRESQL (EXCLUSIVO ADMINISTRADOR) */}
           {isAdminUser && (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="font-bold text-sm text-[#006282]">Backup Diário PostgreSQL (pg_dump)</div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${backupOverdueInfo.overdue ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
@@ -930,7 +930,7 @@ export const AdministrationView: React.FC = () => {
 
           {/* LGPD — EXPORTAÇÃO E ANONIMIZAÇÃO DE TITULARES (EXCLUSIVO ADMINISTRADOR) */}
           {isAdminUser && (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
               <div className="font-bold text-sm text-slate-900">LGPD · Portabilidade & Anonimização de Clientes</div>
               <p className="text-xs text-slate-500">
                 Exporte todos os dados do titular (JSON/Excel) ou execute anonimização irreversível preservando os lançamentos financeiros obrigatórios.
@@ -938,7 +938,7 @@ export const AdministrationView: React.FC = () => {
               <select
                 value={lgpdCustomerId}
                 onChange={(e) => setLgpdCustomerId(e.target.value)}
-                className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white"
+                className="w-full p-2.5 border border-slate-300 rounded-lg text-xs bg-white"
               >
                 <option value="">Selecione um cliente...</option>
                 {customers.map((c) => (
@@ -1001,7 +1001,7 @@ export const AdministrationView: React.FC = () => {
           {isAdminUser && (() => {
             const history6m = buildLast6MonthsAiHistory(aiUsageRecords);
             return (
-              <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 lg:col-span-2">
+              <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4 lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="font-bold text-sm text-[#006282]">Controle de Consumo de IA (Franquia Mensal)</div>
@@ -1023,7 +1023,7 @@ export const AdministrationView: React.FC = () => {
                 </div>
 
                 {/* Configurador */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-lg border border-[#DDE3EA]">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">Franquia Mensal (Tokens)</label>
                     <input
@@ -1061,17 +1061,17 @@ export const AdministrationView: React.FC = () => {
 
                 {/* Consumo do Mês */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs da-tabular">
-                  <div className="p-3 rounded-xl border border-slate-200">
+                  <div className="p-3 rounded-lg border border-[#DDE3EA]">
                     <div className="text-slate-500">DoctorBot (Mês)</div>
                     <div className="text-base font-bold text-slate-900">{aiMonthlySummary.doctorBotTokens.toLocaleString('pt-BR')} tokens</div>
                     <div className="text-[11px] text-slate-500">{aiMonthlySummary.doctorBotInteractions} interações</div>
                   </div>
-                  <div className="p-3 rounded-xl border border-slate-200">
+                  <div className="p-3 rounded-lg border border-[#DDE3EA]">
                     <div className="text-slate-500">Assistente Gerencial (Mês)</div>
                     <div className="text-base font-bold text-[#006282]">{aiMonthlySummary.assistantTokens.toLocaleString('pt-BR')} tokens</div>
                     <div className="text-[11px] text-slate-500">{aiMonthlySummary.assistantInteractions} interações</div>
                   </div>
-                  <div className="p-3 rounded-xl border border-slate-200">
+                  <div className="p-3 rounded-lg border border-[#DDE3EA]">
                     <div className="text-slate-500">Uso Total & Excedente</div>
                     <div className="text-base font-bold text-slate-900">{aiMonthlySummary.maxUsagePercent}% da franquia</div>
                     <div className="text-[11px] text-rose-600">
@@ -1081,10 +1081,10 @@ export const AdministrationView: React.FC = () => {
                 </div>
 
                 {/* Histórico Últimos 6 Meses */}
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <div className="overflow-x-auto border border-[#DDE3EA] rounded-lg">
                   <table className="w-full text-left text-[11px] border-collapse da-tabular">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                      <tr className="bg-slate-50 border-b border-[#DDE3EA] text-slate-500 uppercase text-[10px]">
                         <th className="py-2 px-3">Mês</th>
                         <th className="py-2 px-3 text-right">DoctorBot (Tokens / Int.)</th>
                         <th className="py-2 px-3 text-right">Assistente (Tokens / Int.)</th>
@@ -1138,7 +1138,7 @@ export const AdministrationView: React.FC = () => {
                   value={newUserName}
                   onChange={(e) => setNewUserName(e.target.value)}
                   placeholder="ex: Mariana Carvalho"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20"
                 />
               </div>
 
@@ -1150,7 +1150,7 @@ export const AdministrationView: React.FC = () => {
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
                   placeholder="ex: mariana@doctoragua.com.br"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20"
                 />
               </div>
 
@@ -1161,7 +1161,7 @@ export const AdministrationView: React.FC = () => {
                   value={newUserPhone}
                   onChange={(e) => setNewUserPhone(e.target.value)}
                   placeholder="(98) 99999-0000"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20"
                 />
               </div>
 
@@ -1170,7 +1170,7 @@ export const AdministrationView: React.FC = () => {
                 <select
                   value={newUserRole}
                   onChange={(e) => setNewUserRole(e.target.value as Role)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-medium"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-medium"
                 >
                   {RBAC_ROLE_OPTIONS.map((opt) => (
                     <option key={opt.role} value={opt.role}>
@@ -1184,13 +1184,13 @@ export const AdministrationView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddUserModalOpen(false)}
-                  className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs"
+                  className="px-4 py-2 text-xs font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs"
                 >
                   Criar Conta
                 </button>
@@ -1222,7 +1222,7 @@ export const AdministrationView: React.FC = () => {
                   required
                   value={userToEdit.name}
                   onChange={(e) => setUserToEdit({ ...userToEdit, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -1233,7 +1233,7 @@ export const AdministrationView: React.FC = () => {
                   required
                   value={userToEdit.email}
                   onChange={(e) => setUserToEdit({ ...userToEdit, email: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -1243,7 +1243,7 @@ export const AdministrationView: React.FC = () => {
                   type="text"
                   value={userToEdit.phone}
                   onChange={(e) => setUserToEdit({ ...userToEdit, phone: e.target.value })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -1252,7 +1252,7 @@ export const AdministrationView: React.FC = () => {
                 <select
                   value={userToEdit.role}
                   onChange={(e) => setUserToEdit({ ...userToEdit, role: e.target.value as Role })}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-medium"
+                  className="w-full px-3 py-2 text-xs border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-medium"
                 >
                   {RBAC_ROLE_OPTIONS.map((opt) => (
                     <option key={opt.role} value={opt.role}>
@@ -1266,13 +1266,13 @@ export const AdministrationView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditUserModalOpen(false)}
-                  className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs"
+                  className="px-4 py-2 text-xs font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs"
                 >
                   Salvar Alterações
                 </button>

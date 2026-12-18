@@ -74,7 +74,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
 
   if (!canManage) {
     return (
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 text-center space-y-2">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-6 text-center space-y-2">
         <Lock className="w-6 h-6 text-[#64748B] mx-auto" />
         <h3 className="text-sm font-semibold text-[#0F172A]">Acesso Restrito</h3>
         <p className="text-xs text-[#64748B]">
@@ -85,28 +85,28 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Resumo Consolidado */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4">
           <div className="text-xs text-[#64748B]">Meta Diária Consolidada</div>
           <div className="text-xl font-bold da-tabular text-[#0F172A] mt-1">
             R$ {consolidated.dailyTarget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4">
           <div className="text-xs text-[#64748B]">Vendido Hoje (Equipe)</div>
           <div className="text-xl font-bold da-tabular text-[#059669] mt-1">
             R$ {consolidated.soldToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4">
           <div className="text-xs text-[#64748B]">Meta Mensal Consolidada</div>
           <div className="text-xl font-bold da-tabular text-[#006282] mt-1">
             R$ {consolidated.monthlyTarget.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4">
           <div className="text-xs text-[#64748B]">Faturamento Mês (Equipe)</div>
           <div className="text-xl font-bold da-tabular text-[#0F172A] mt-1">
             R$ {consolidated.soldThisMonth.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} ({consolidated.monthlyCompletionPercent}%)
@@ -117,9 +117,9 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
       {/* Formulário de Definição / Alteração de Metas */}
       <form
         onSubmit={handleSaveGoal}
-        className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4"
+        className="bg-white rounded-lg border border-[#DDE3EA] p-5 space-y-4"
       >
-        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+        <div className="flex items-center gap-2 border-b border-[#DDE3EA] pb-3">
           <Target className="w-4 h-4 text-[#006282]" />
           <h3 className="text-sm font-semibold text-[#0F172A]">
             Definir ou Atualizar Meta Individual por Vendedor
@@ -132,7 +132,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
             <select
               value={sellerId || sellers[0]?.id || ''}
               onChange={(e) => setSellerId(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
             >
               {sellers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -148,7 +148,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
               type="month"
               value={periodMonth}
               onChange={(e) => setPeriodMonth(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
               required
             />
           </div>
@@ -161,7 +161,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
               step="0.01"
               value={dailyTarget}
               onChange={(e) => setDailyTarget(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
               required
             />
           </div>
@@ -174,7 +174,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
               step="0.01"
               value={monthlyTarget}
               onChange={(e) => setMonthlyTarget(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
               required
             />
           </div>
@@ -185,7 +185,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
               type="date"
               value={effectiveFrom}
               onChange={(e) => setEffectiveFrom(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+              className="w-full h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
             />
           </div>
         </div>
@@ -196,7 +196,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Observação / campanha (opcional)"
-            className="flex-1 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+            className="flex-1 h-9 px-3 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
           />
           <button
             type="submit"
@@ -209,8 +209,8 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
       </form>
 
       {/* Resultados Individuais por Vendedor */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
-        <div className="p-4 border-b border-[#E2E8F0] flex items-center gap-2">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] overflow-hidden">
+        <div className="p-4 border-b border-[#DDE3EA] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#059669]" />
           <h3 className="text-sm font-semibold text-[#0F172A]">
             Desempenho Individual por Vendedor ({consolidated.currentMonthKey})
@@ -219,7 +219,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold uppercase">
+              <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[#64748B] font-semibold uppercase">
                 <th className="py-3 px-4">Vendedor</th>
                 <th className="py-3 px-4">Meta Diária</th>
                 <th className="py-3 px-4">Vendido Hoje</th>
@@ -266,8 +266,8 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
       </div>
 
       {/* Histórico de Metas */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
-        <div className="p-4 border-b border-[#E2E8F0] flex items-center gap-2">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] overflow-hidden">
+        <div className="p-4 border-b border-[#DDE3EA] flex items-center gap-2">
           <History className="w-4 h-4 text-[#64748B]" />
           <h3 className="text-sm font-semibold text-[#0F172A]">
             Histórico de Metas Configuradas ({commercialGoals.length})
@@ -276,7 +276,7 @@ export const CommercialGoalsAdminPanel: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold uppercase">
+              <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[#64748B] font-semibold uppercase">
                 <th className="py-3 px-4">Vendedor</th>
                 <th className="py-3 px-4">Mês</th>
                 <th className="py-3 px-4">Meta Diária</th>

@@ -88,7 +88,7 @@ export const ServiceCenterView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Clientes e Atendimento · Multicanal"
         title="Central de Atendimento"
@@ -140,7 +140,7 @@ export const ServiceCenterView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Lista de Atendimentos */}
         <Card padding="none" className="lg:col-span-5 overflow-hidden">
-          <div className="p-4 border-b border-[#E2E8F0] space-y-3">
+          <div className="p-4 border-b border-[#DDE3EA] space-y-3">
             <Tabs<'ALL' | ServiceTicket['status']>
               value={statusTab}
               onChange={setStatusTab}
@@ -240,13 +240,13 @@ export const ServiceCenterView: React.FC = () => {
 
                 {/* Transferência entre atendentes */}
                 {activeTicket.status !== 'CONCLUIDO' && (
-                  <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA]">
                     <ArrowRightLeft className="w-4 h-4 text-[#006282]" />
                     <select
                       aria-label="Transferir para atendente"
                       value={transferUserId}
                       onChange={(e) => setTransferUserId(e.target.value)}
-                      className="h-8 px-2.5 rounded-lg border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+                      className="h-8 px-2.5 rounded-lg border border-[#DDE3EA] bg-white text-xs text-[#0F172A]"
                     >
                       <option value="">Selecionar responsável para transferir...</option>
                       {users
@@ -276,7 +276,7 @@ export const ServiceCenterView: React.FC = () => {
                   {activeTicket.interactions.map((inter) => (
                     <div
                       key={inter.id}
-                      className="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-xs space-y-1"
+                      className="p-3 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-[#0F172A]">
@@ -299,7 +299,7 @@ export const ServiceCenterView: React.FC = () => {
                     addTicketInteraction(activeTicket.id, replyMessage);
                     setReplyMessage('');
                   }}
-                  className="flex items-center gap-2 pt-3 border-t border-[#E2E8F0]"
+                  className="flex items-center gap-2 pt-3 border-t border-[#DDE3EA]"
                 >
                   <Input
                     value={replyMessage}

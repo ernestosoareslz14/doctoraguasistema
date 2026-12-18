@@ -125,9 +125,9 @@ export const InventoryForecastPanel: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Nota de transparência obrigatória */}
-      <div className="p-3.5 rounded-xl bg-[#E6F4F8] border border-[#B3DCE8] flex items-start gap-2.5 text-[13px] text-[#003B4F]">
+      <div className="p-3.5 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8] flex items-start gap-2.5 text-[13px] text-[#003B4F]">
         <Info className="w-4 h-4 text-[#006282] shrink-0 mt-0.5" />
         <span>
           <strong>Previsão de apoio à decisão:</strong> {inventoryForecastSummary.disclaimer} Saldos físicos não são alterados durante os cálculos e transferências entre loja e técnicos não são contabilizadas em duplicidade.
@@ -238,7 +238,7 @@ export const InventoryForecastPanel: React.FC = () => {
             {criticalItems.map((item) => (
               <div
                 key={item.stockItemId}
-                className="p-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/40 space-y-2.5 flex flex-col justify-between"
+                className="p-4 rounded-lg border border-[#FECACA] bg-[#FEF2F2]/40 space-y-2.5 flex flex-col justify-between"
               >
                 <div className="space-y-1">
                   <div className="flex items-start justify-between gap-2">
@@ -289,7 +289,7 @@ export const InventoryForecastPanel: React.FC = () => {
 
       {/* Tabela Completa de Previsão por Produto */}
       <Card padding="none" className="overflow-hidden">
-        <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 border-b border-[#DDE3EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold text-[#0F172A]">
               Análise Preditiva por Produto & Refil
@@ -322,7 +322,7 @@ export const InventoryForecastPanel: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px] border-collapse">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase text-[#64748B]">
+              <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[12px] font-semibold uppercase text-[#64748B]">
                 <th className="py-3 px-4">Produto / Fornecedor</th>
                 <th className="py-3 px-4">Saldos (Loja / Téc / Res.)</th>
                 <th className="py-3 px-4">Consumo 30/60/90d</th>

@@ -454,7 +454,7 @@ export const FilterReplacementsView: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Cabeçalho com título, descrição e ações principais */}
       <PageHeader
         eyebrow="Manutenção Preditiva Inteligente · Fabricantes & Histórico"
@@ -505,7 +505,7 @@ export const FilterReplacementsView: React.FC = () => {
       />
 
       {/* Aviso obrigatório de transparência técnica */}
-      <div className="p-3.5 rounded-xl bg-[#E6F4F8] border border-[#B3DCE8] flex items-start gap-2.5 text-[13px] text-[#003B4F]">
+      <div className="p-3.5 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8] flex items-start gap-2.5 text-[13px] text-[#003B4F]">
         <Info className="w-4 h-4 text-[#006282] shrink-0 mt-0.5" />
         <span>
           <strong>Nota técnica:</strong> As previsões abaixo calculam a data estimada com base na periodicidade recomendada por cada fabricante (6, 9 ou 12 meses) e no histórico real de trocas — não substituem a medição física do elemento filtrante (TDS/vazão) em campo.
@@ -666,7 +666,7 @@ export const FilterReplacementsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-[#E2E8F0]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-[#DDE3EA]">
           <SearchInput
             value={localSearch}
             onChange={(v) => {
@@ -754,7 +754,7 @@ export const FilterReplacementsView: React.FC = () => {
                 aria-label="Mês do calendário de trocas"
                 value={calendarMonth}
                 onChange={(e) => setCalendarMonth(e.target.value)}
-                className="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs font-medium text-[#0F172A]"
+                className="h-9 px-3 rounded-lg border border-[#DDE3EA] text-xs font-medium text-[#0F172A]"
               />
             }
           />
@@ -783,9 +783,9 @@ export const FilterReplacementsView: React.FC = () => {
                 {sortedDates.map((dateKey) => (
                   <div
                     key={dateKey}
-                    className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-2.5"
+                    className="p-4 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] space-y-2.5"
                   >
-                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                    <div className="flex items-center justify-between border-b border-[#DDE3EA] pb-2">
                       <span className="font-bold text-sm text-[#006282] da-tabular">
                         {dateKey}
                       </span>
@@ -797,7 +797,7 @@ export const FilterReplacementsView: React.FC = () => {
                           key={rec.purifierId}
                           type="button"
                           onClick={() => setDetailPurifierId(rec.purifierId)}
-                          className="w-full text-left p-2.5 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#006282] transition-colors cursor-pointer"
+                          className="w-full text-left p-2.5 rounded-lg bg-white border border-[#DDE3EA] hover:border-[#006282] transition-colors cursor-pointer"
                         >
                           <div className="font-semibold text-xs text-[#0F172A]">
                             {rec.customerName}
@@ -875,9 +875,9 @@ export const FilterReplacementsView: React.FC = () => {
         }
       >
         {detailItem && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Status e Prioridade */}
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+            <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {renderPriorityBadge(detailItem.priority)}
                 {renderStatusBadge(detailItem)}
@@ -894,7 +894,7 @@ export const FilterReplacementsView: React.FC = () => {
                 <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Revisão Humana da Recomendação
                 </h3>
-                <div className="p-4 rounded-xl border border-[#E2E8F0] space-y-3">
+                <div className="p-4 rounded-lg border border-[#DDE3EA] space-y-3">
                   <div className="flex items-center justify-between text-[13px]">
                     <span className="text-[#64748B]">Status atual:</span>
                     <Badge
@@ -952,7 +952,7 @@ export const FilterReplacementsView: React.FC = () => {
               <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
                 Perfil do Cliente & Frequência
               </h3>
-              <div className="p-4 rounded-xl border border-[#E2E8F0] space-y-2.5 text-sm">
+              <div className="p-4 rounded-lg border border-[#DDE3EA] space-y-2.5 text-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5 text-[#0F172A] font-semibold">
                     {detailCustomer?.type === 'PESSOA_JURIDICA' ? (
@@ -986,7 +986,7 @@ export const FilterReplacementsView: React.FC = () => {
               <h3 className="text-[13px] font-semibold uppercase tracking-wider text-[#64748B]">
                 Equipamento & Fabricante
               </h3>
-              <div className="p-4 rounded-xl border border-[#E2E8F0] grid grid-cols-2 gap-3 text-[13px]">
+              <div className="p-4 rounded-lg border border-[#DDE3EA] grid grid-cols-2 gap-3 text-[13px]">
                 <div>
                   <div className="text-[#64748B]">Equipamento</div>
                   <div className="font-semibold text-[#0F172A] mt-0.5">
@@ -1027,7 +1027,7 @@ export const FilterReplacementsView: React.FC = () => {
                   {detailPurifier.replacementHistory.map((hist) => (
                     <div
                       key={hist.id}
-                      className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1 text-[13px]"
+                      className="p-3.5 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] space-y-1 text-[13px]"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-[#0F172A]">
@@ -1050,7 +1050,7 @@ export const FilterReplacementsView: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[13px] text-[#64748B]">
+                <div className="p-4 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] text-[13px] text-[#64748B]">
                   Última substituição registrada em{' '}
                   <strong className="text-[#0F172A]">{detailItem.lastReplacementDate}</strong>.
                 </div>
@@ -1104,7 +1104,7 @@ export const FilterReplacementsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl space-y-2 text-[13px] text-[#0F172A] leading-relaxed">
+            <div className="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg space-y-2 text-[13px] text-[#0F172A] leading-relaxed">
               <div className="font-semibold text-[#065F46] flex items-center gap-1.5">
                 <Droplets className="w-4 h-4 text-[#006282]" />
                 Doctor Água — Saúde e Pureza em São Luís

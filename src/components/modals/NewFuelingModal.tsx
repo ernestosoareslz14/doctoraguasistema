@@ -70,11 +70,11 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-lg max-w-lg w-full shadow-lg border border-[#DDE3EA] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="bg-gradient-to-r from-slate-900 to-[#0e2238] text-white p-5 flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
               <Fuel className="w-5 h-5" />
             </div>
             <div>
@@ -111,7 +111,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
                 const m = motorcycles.find(moto => moto.id === id);
                 if (m) setOdometerKm(m.currentKm + 100);
               }}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-semibold text-slate-900 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
             >
               {motorcycles.map(m => (
                 <option key={m.id} value={m.id}>
@@ -125,7 +125,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
             {/* Data */}
             <div className="space-y-1">
               <label className="font-bold text-slate-700 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-cyan-600" />
+                <Calendar className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Data</span>
               </label>
               <input
@@ -133,14 +133,14 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
                 required
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-slate-900 font-medium"
               />
             </div>
 
             {/* Odômetro KM */}
             <div className="space-y-1">
               <label className="font-bold text-slate-700 flex items-center gap-1">
-                <Gauge className="w-3.5 h-3.5 text-cyan-600" />
+                <Gauge className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Odômetro no Momento (KM) *</span>
               </label>
               <input
@@ -149,7 +149,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
                 min={0}
                 value={odometerKm}
                 onChange={e => setOdometerKm(Number(e.target.value))}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900 font-bold"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-slate-900 font-bold"
               />
             </div>
           </div>
@@ -168,7 +168,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
                 max={30}
                 value={liters}
                 onChange={e => setLiters(Number(e.target.value))}
-                className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold text-slate-900"
+                className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs font-semibold text-slate-900"
               />
             </div>
 
@@ -185,7 +185,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
                 max={12}
                 value={pricePerLiter}
                 onChange={e => setPricePerLiter(Number(e.target.value))}
-                className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold text-slate-900"
+                className="w-full p-2 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs font-semibold text-slate-900"
               />
             </div>
 
@@ -194,7 +194,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
               <label className="font-bold text-slate-700 block text-[11px]">
                 Total da Nota
               </label>
-              <div className="w-full p-2 bg-emerald-50 border border-emerald-200 rounded-xl font-mono text-xs font-bold text-emerald-800">
+              <div className="w-full p-2 bg-emerald-50 border border-emerald-200 rounded-lg font-mono text-xs font-bold text-emerald-800">
                 R$ {totalAmount.toFixed(2)}
               </div>
             </div>
@@ -208,7 +208,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
             <select
               value={gasStation}
               onChange={e => setGasStation(e.target.value)}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-slate-900 font-medium"
             >
               <option value="Posto Shell Renascença (Av. Colares Moreira)">Posto Shell Renascença (Av. Colares Moreira)</option>
               <option value="Posto Ipiranga Calhau (Av. dos Holandeses)">Posto Ipiranga Calhau (Av. dos Holandeses)</option>
@@ -228,7 +228,7 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
               placeholder="Ex: NFCe-84912"
               value={receiptNumber}
               onChange={e => setReceiptNumber(e.target.value)}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-slate-800"
+              className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs text-slate-800"
             />
           </div>
 
@@ -237,14 +237,14 @@ export const NewFuelingModal: React.FC<NewFuelingModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition-colors"
             >
               Cancelar
             </button>
 
             <button
               type="submit"
-              className="px-4 py-2 font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl text-xs shadow-xs transition-all flex items-center gap-1.5"
+              className="px-4 py-2 font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-lg text-xs shadow-xs transition-all flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Registrar Abastecimento</span>

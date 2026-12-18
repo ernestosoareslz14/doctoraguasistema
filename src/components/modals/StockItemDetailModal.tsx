@@ -49,18 +49,18 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
-        className="bg-white w-full max-w-xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-xl rounded-lg border border-[#DDE3EA] shadow-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`p-5 border-b flex items-start justify-between ${
-          item.isDeleted ? 'bg-slate-100 border-slate-200' : 'bg-slate-50 border-slate-200'
+          item.isDeleted ? 'bg-slate-100 border-[#DDE3EA]' : 'bg-slate-50 border-[#DDE3EA]'
         }`}>
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
               item.isDeleted 
                 ? 'bg-slate-400 text-white' 
-                : 'bg-cyan-600 text-white shadow-xs'
+                : 'bg-[#006282] text-white shadow-xs'
             }`}>
               <Package className="w-5 h-5" />
             </div>
@@ -97,7 +97,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4 text-xs">
           {/* Se estiver desativado, exibir card de auditoria de exclusão */}
           {item.isDeleted && (
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg space-y-2">
               <div className="flex items-center gap-2 text-rose-900 font-bold">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
                 <span>Produto Desativado do Estoque Ativo</span>
@@ -121,8 +121,8 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
 
           {/* Grid de Métricas Principais */}
           <div className="grid grid-cols-3 gap-3">
-            <div className={`p-3 rounded-xl border ${
-              isLowStock && !item.isDeleted ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-800'
+            <div className={`p-3 rounded-lg border ${
+              isLowStock && !item.isDeleted ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-slate-50 border-[#DDE3EA] text-slate-800'
             }`}>
               <div className="text-[10px] uppercase font-bold text-slate-400">Saldo Atual</div>
               <div className="text-lg font-bold font-mono mt-0.5">
@@ -133,7 +133,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+            <div className="p-3 bg-slate-50 rounded-lg border border-[#DDE3EA] text-slate-800">
               <div className="text-[10px] uppercase font-bold text-slate-400">Preço de Venda</div>
               <div className="text-lg font-bold font-mono text-cyan-900 mt-0.5">
                 R$ {item.salePrice.toFixed(2)}
@@ -143,7 +143,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+            <div className="p-3 bg-slate-50 rounded-lg border border-[#DDE3EA] text-slate-800">
               <div className="text-[10px] uppercase font-bold text-slate-400">Margem Bruta</div>
               <div className="text-lg font-bold font-mono text-emerald-700 mt-0.5">
                 +{marginPercent}%
@@ -156,9 +156,9 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
 
           {/* Localização e Categoria */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-[#DDE3EA] space-y-1">
               <div className="flex items-center gap-1.5 text-slate-500 font-medium">
-                <MapPin className="w-3.5 h-3.5 text-cyan-600" />
+                <MapPin className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Localização Matriz São Luís</span>
               </div>
               <div className="font-semibold text-slate-900 font-mono text-[11px]">
@@ -166,9 +166,9 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+            <div className="p-3 bg-white rounded-lg border border-[#DDE3EA] space-y-1">
               <div className="flex items-center gap-1.5 text-slate-500 font-medium">
-                <Tag className="w-3.5 h-3.5 text-cyan-600" />
+                <Tag className="w-3.5 h-3.5 text-[#006282]" />
                 <span>Categoria de Produto</span>
               </div>
               <div className="font-semibold text-slate-900 text-[11px]">
@@ -181,7 +181,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
           </div>
 
           {/* Modelos Compatíveis */}
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div className="p-3.5 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-2">
             <div className="font-bold text-slate-800 flex items-center justify-between">
               <span>Purificadores & Equipamentos Compatíveis</span>
               <span className="text-[10px] text-slate-400 font-normal">
@@ -192,7 +192,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
               {item.compatibleModels.map((m, idx) => (
                 <span 
                   key={idx}
-                  className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium text-[11px] shadow-2xs"
+                  className="px-2.5 py-1 bg-white border border-[#DDE3EA] rounded-lg text-slate-700 font-medium text-[11px] shadow-2xs"
                 >
                   {m}
                 </span>
@@ -201,7 +201,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
           </div>
 
           {/* Painel RBAC Informativo de Exclusão */}
-          <div className="p-3 bg-slate-100 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <div className="p-3 bg-slate-100 rounded-lg border border-[#DDE3EA] text-[11px] text-slate-600 space-y-1">
             <div className="flex items-center justify-between">
               <span className="font-medium text-slate-700">Seu Perfil Conectado:</span>
               <span className="font-bold text-slate-900 font-mono">
@@ -224,7 +224,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <div className="p-4 bg-slate-50 border-t border-[#DDE3EA] flex items-center justify-between gap-3">
           <div className="text-[11px] text-slate-500">
             {!canDelete && !item.isDeleted && (
               <span className="text-slate-400 italic">
@@ -237,7 +237,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
             >
               Fechar
             </button>
@@ -250,7 +250,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
                   onClose();
                   onOpenDeleteModal(item);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
                 title="Excluir item do estoque (Soft Delete)"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -266,7 +266,7 @@ export const StockItemDetailModal: React.FC<StockItemDetailModalProps> = ({
                   onRestoreItem(item.id);
                   onClose();
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restaurar Produto</span>

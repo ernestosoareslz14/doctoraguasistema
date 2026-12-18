@@ -99,7 +99,7 @@ export const ClientPortalView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-4 max-w-5xl mx-auto">
       {/* Banner de Boas-Vindas ao Cliente */}
       <div className="bg-[#003B4F] text-white rounded-lg p-5 sm:p-6 relative overflow-hidden border border-[#004E68]">
         <div className="absolute right-0 top-0 bottom-0 w-80 opacity-20 pointer-events-none">
@@ -110,14 +110,14 @@ export const ClientPortalView: React.FC = () => {
 
         <div className="relative z-10 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/30 text-cyan-300 da-tabular text-[10px] font-bold border border-cyan-400/40 uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#006282]/30 text-cyan-300 da-tabular text-[10px] font-bold border border-cyan-400/40 uppercase tracking-wider">
               Área Exclusiva do Cliente
             </span>
             <span className="text-[11px] text-slate-300">São Luís – MA</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Olá, {clientName}! 👋
+          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-white">
+            Portal do Cliente — {clientName}
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 max-w-xl leading-relaxed">
             Bem-vindo(a) ao seu Portal Doctor Água. Acompanhe a pureza da água da sua residência/empresa, a saúde dos elementos filtrantes e abra chamados técnicos prioritários.
@@ -135,7 +135,7 @@ export const ClientPortalView: React.FC = () => {
               href="https://wa.me/5598988000000"
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl border border-slate-700 transition-colors flex items-center gap-2"
+              className="px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900 text-white font-semibold text-xs rounded-lg border border-slate-700 transition-colors flex items-center gap-2"
             >
               <Phone className="w-4 h-4 text-emerald-400" />
               <span>Falar com DoctorBot no WhatsApp</span>
@@ -147,7 +147,7 @@ export const ClientPortalView: React.FC = () => {
       {/* Grid: Meus Purificadores & Saúde do Refil */}
       <div className="space-y-3">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <Droplets className="w-4 h-4 text-cyan-600" />
+          <Droplets className="w-4 h-4 text-[#006282]" />
           <span>Meus Purificadores Instalados</span>
         </h2>
 
@@ -158,10 +158,10 @@ export const ClientPortalView: React.FC = () => {
               const isExpired = p.filterStatus === 'VENCIDO';
 
               return (
-                <div key={p.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 hover:border-cyan-400/50 transition-all">
+                <div key={p.id} className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4 hover:border-cyan-400/50 transition-all">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-[10px] font-bold text-cyan-700 uppercase tracking-wider da-tabular">
+                      <div className="text-[10px] font-bold text-[#006282] uppercase tracking-wider da-tabular">
                         {p.brand} · {p.voltage}
                       </div>
                       <h3 className="text-base font-bold text-slate-900">{p.model}</h3>
@@ -171,7 +171,7 @@ export const ClientPortalView: React.FC = () => {
                       </div>
                     </div>
 
-                    <span className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border ${
+                    <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
                       isExpired
                         ? 'bg-rose-50 text-rose-700 border-rose-200'
                         : isAlert
@@ -182,7 +182,7 @@ export const ClientPortalView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2 text-xs">
+                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-2 text-xs">
                     <div className="flex justify-between items-center text-slate-600">
                       <span>Elemento Filtrante Homologado:</span>
                       <span className="font-semibold text-slate-900">{p.refillModel || 'Refil Original 2X Everest Soft'}</span>
@@ -205,7 +205,7 @@ export const ClientPortalView: React.FC = () => {
                         setRequestServiceType('TROCA_REFIL');
                         setIsRequestModalOpen(true);
                       }}
-                      className="text-xs font-bold text-cyan-700 hover:text-cyan-800 flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[#006282] hover:text-cyan-800 flex items-center gap-1 cursor-pointer"
                     >
                       <span>Agendar Troca</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -215,8 +215,8 @@ export const ClientPortalView: React.FC = () => {
               );
             })
           ) : (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 text-center space-y-2 col-span-2">
-              <Droplets className="w-8 h-8 text-cyan-600 mx-auto" />
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-6 text-center space-y-2 col-span-2">
+              <Droplets className="w-8 h-8 text-[#006282] mx-auto" />
               <div className="text-sm font-bold text-slate-900">Purificador Soft Star 220V</div>
               <p className="text-xs text-slate-500">
                 Instalado na Copa / Cozinha · Ponta d'Areia · Próxima troca em 15 dias
@@ -227,9 +227,9 @@ export const ClientPortalView: React.FC = () => {
       </div>
 
       {/* Histórico de Atendimentos & Laudos de Qualidade da Água */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <Wrench className="w-4 h-4 text-cyan-600" />
+          <Wrench className="w-4 h-4 text-[#006282]" />
           <span>Histórico de Visitas e Laudos de Água (TDS ppm)</span>
         </h2>
 
@@ -267,7 +267,7 @@ export const ClientPortalView: React.FC = () => {
                         showToast('Não foi possível gerar o PDF do laudo técnico.', 'error');
                       }
                     }}
-                    className="text-[11px] text-cyan-700 hover:underline flex items-center justify-end gap-1 mt-0.5 cursor-pointer"
+                    className="text-[11px] text-[#006282] hover:underline flex items-center justify-end gap-1 mt-0.5 cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Baixar Laudo PDF</span>
@@ -284,7 +284,7 @@ export const ClientPortalView: React.FC = () => {
       </div>
 
       {/* Meus Orçamentos & Propostas */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <FileText className="w-4 h-4 text-[#006282]" />
           <span>Meus Orçamentos & Propostas ({clientQuotes.length})</span>
@@ -347,13 +347,13 @@ export const ClientPortalView: React.FC = () => {
       </div>
 
       {/* Faturas e Boletos Disponíveis */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-cyan-600" />
+          <FileText className="w-4 h-4 text-[#006282]" />
           <span>Faturas & Boletos Disponíveis</span>
         </h2>
 
-        <div className="p-4 bg-slate-50 rounded-xl border border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 text-xs">
             <div className="font-bold text-slate-900 flex items-center gap-2">
               <span>Fatura Mensalidade Purificador Soft Star (Novembro/2026)</span>
@@ -366,9 +366,9 @@ export const ClientPortalView: React.FC = () => {
 
           <button
             onClick={() => showToast('Recibo de pagamento oficial enviado para seu e-mail cadastrado!', 'success')}
-            className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-white border border-[#DDE3EA] text-slate-700 hover:bg-slate-100 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-600" />
+            <Download className="w-3.5 h-3.5 text-[#006282]" />
             <span>Baixar Recibo PIX</span>
           </button>
         </div>
@@ -389,7 +389,7 @@ export const ClientPortalView: React.FC = () => {
                 <select
                   value={requestServiceType}
                   onChange={(e) => setRequestServiceType(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-bold"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-bold"
                 >
                   <option value="TROCA_REFIL">Troca Preventiva de Refil (Semestral)</option>
                   <option value="HIGIENIZACAO_PREVENTIVA">Higienização Completa e Sanitização</option>
@@ -405,7 +405,7 @@ export const ClientPortalView: React.FC = () => {
                   value={requestNotes}
                   onChange={(e) => setRequestNotes(e.target.value)}
                   placeholder="Ex: Preferência no turno da manhã no condomínio..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -413,13 +413,13 @@ export const ClientPortalView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsRequestModalOpen(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs cursor-pointer"
+                  className="px-4 py-2 font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs cursor-pointer"
                 >
                   Confirmar Solicitação
                 </button>

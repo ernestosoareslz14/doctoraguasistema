@@ -59,12 +59,12 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
-        className="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-lg rounded-lg border border-[#DDE3EA] shadow-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-start justify-between">
+        <div className="p-5 border-b border-[#DDE3EA] bg-slate-50 flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-lg bg-[#006282] text-white flex items-center justify-center shadow-xs">
               <Package className="w-5 h-5" />
             </div>
             <div>
@@ -96,7 +96,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 placeholder="Ex: REF-EUROPA-HF"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-mono text-xs uppercase"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg font-mono text-xs uppercase"
               />
             </div>
             <div>
@@ -106,7 +106,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as StockItem['category'])}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
               >
                 <option value="REFIL">Refil / Filtro</option>
                 <option value="PURIFICADOR">Purificador Completo</option>
@@ -127,7 +127,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
               placeholder="Ex: Refil Original Europa HF Master Prata"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
             />
           </div>
 
@@ -141,7 +141,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 min={0}
                 value={currentStock}
                 onChange={(e) => setCurrentStock(Number(e.target.value))}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
               />
             </div>
             <div>
@@ -153,7 +153,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 min={1}
                 value={minStockAlert}
                 onChange={(e) => setMinStockAlert(Number(e.target.value))}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
               />
             </div>
           </div>
@@ -169,7 +169,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 min={0}
                 value={costPrice}
                 onChange={(e) => setCostPrice(Number(e.target.value))}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
               />
             </div>
             <div>
@@ -182,7 +182,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
                 min={0}
                 value={salePrice}
                 onChange={(e) => setSalePrice(Number(e.target.value))}
-                className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono"
+                className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
               />
             </div>
           </div>
@@ -196,7 +196,7 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
               placeholder="Ex: Prateleira B2 - Refis Europa"
               value={locationBin}
               onChange={(e) => setLocationBin(e.target.value)}
-              className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono"
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
             />
           </div>
 
@@ -209,21 +209,21 @@ export const NewStockItemModal: React.FC<NewStockItemModalProps> = ({
               placeholder="Ex: DaVinci Ice, Master, Summer"
               value={compatibleModels}
               onChange={(e) => setCompatibleModels(e.target.value)}
-              className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
             />
           </div>
 
-          <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 -mx-5 -mb-5 mt-5">
+          <div className="p-4 bg-slate-50 border-t border-[#DDE3EA] flex items-center justify-end gap-3 -mx-5 -mb-5 mt-5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Salvar Produto</span>

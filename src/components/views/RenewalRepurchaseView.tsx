@@ -42,7 +42,7 @@ export const RenewalRepurchaseView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Vendas e Serviços · Retenção & Pós-Venda"
         title="Renovação e Recompra"
@@ -107,7 +107,7 @@ export const RenewalRepurchaseView: React.FC = () => {
               </Badge>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs space-y-1">
+            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] text-xs space-y-1">
               <div>
                 <strong>Equipamento:</strong> {rec.purifierBrand} {rec.purifierModel}
               </div>

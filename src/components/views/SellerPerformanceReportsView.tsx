@@ -77,7 +77,7 @@ export const SellerPerformanceReportsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Painel Comercial · Análise de Produtividade"
         title="Relatórios de Desempenho"

@@ -211,12 +211,12 @@ export const TechniciansView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* 1. Header Executivo com Indicadores de Jornada */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
-            <Wrench className="w-3.5 h-3.5 text-cyan-600" />
+          <div className="flex items-center gap-2 text-xs text-[#006282] font-semibold uppercase tracking-wider">
+            <Wrench className="w-3.5 h-3.5 text-[#006282]" />
             Controle Operacional & Equipe de Campo · São Luís–MA
           </div>
           <h1 className="da-title-main mt-1">
@@ -230,7 +230,7 @@ export const TechniciansView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setIsOccurrenceModalOpen(true)}
-            className="px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors flex items-center gap-1.5"
           >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
             <span>Registrar Ocorrência / Atraso</span>
@@ -239,7 +239,7 @@ export const TechniciansView: React.FC = () => {
           {hasPermission('tecnicos', 'canCreate') && (
             <button
               onClick={() => setIsNewTechModalOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-cyan-700 hover:bg-cyan-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-white bg-cyan-700 hover:bg-cyan-800 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Cadastrar Técnico</span>
@@ -249,9 +249,9 @@ export const TechniciansView: React.FC = () => {
       </div>
 
       {/* 2. Banner de Conformidade Legal e Privacidade (Regra Obrigatória) */}
-      <div className="bg-gradient-to-r from-blue-900 to-cyan-950 text-white rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-cyan-800/40">
+      <div className="bg-gradient-to-r from-blue-900 to-cyan-950 text-white rounded-lg p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-cyan-800/40">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300">
+          <div className="w-10 h-10 rounded-lg bg-[#006282]/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -268,11 +268,11 @@ export const TechniciansView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 shrink-0 text-xs">
-          <div className="bg-black/25 px-3 py-2 rounded-xl border border-white/10 text-center">
+          <div className="bg-black/25 px-3 py-2 rounded-lg border border-white/10 text-center">
             <div className="text-[10px] text-cyan-300 uppercase da-tabular">Em Jornada Ativa</div>
             <div className="text-lg font-bold da-tabular text-emerald-400">{activeTechniciansInWorkday.length}</div>
           </div>
-          <div className="bg-black/25 px-3 py-2 rounded-xl border border-white/10 text-center">
+          <div className="bg-black/25 px-3 py-2 rounded-lg border border-white/10 text-center">
             <div className="text-[10px] text-cyan-300 uppercase da-tabular">Pausa / Fora</div>
             <div className="text-lg font-bold da-tabular text-slate-300">{techniciansOffDuty.length}</div>
           </div>
@@ -280,10 +280,10 @@ export const TechniciansView: React.FC = () => {
       </div>
 
       {/* 3. Abas de Navegação */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#DDE3EA] pb-2 text-xs font-semibold">
         <button
           onClick={() => setActiveTab('mapa')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'mapa'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -296,7 +296,7 @@ export const TechniciansView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('jornadas')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'jornadas'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -308,7 +308,7 @@ export const TechniciansView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('checkins')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'checkins'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -320,7 +320,7 @@ export const TechniciansView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('produtividade')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'produtividade'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -332,7 +332,7 @@ export const TechniciansView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('ocorrencias')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'ocorrencias'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -347,7 +347,7 @@ export const TechniciansView: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('equipe')}
-          className={`px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors ${
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-colors ${
             activeTab === 'equipe'
               ? 'bg-cyan-700 text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
@@ -363,7 +363,7 @@ export const TechniciansView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Coluna Esquerda: Status da Equipe e Privacidade (1 col) */}
           <div className="space-y-4">
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Técnicos em Campo</h3>
                 <span className="text-[10px] text-slate-500 da-tabular">São Luís/MA</span>
@@ -377,12 +377,12 @@ export const TechniciansView: React.FC = () => {
                   return (
                     <div 
                       key={tech.id} 
-                      className={`p-3 rounded-xl border transition-all text-xs space-y-2 ${
+                      className={`p-3 rounded-lg border transition-all text-xs space-y-2 ${
                         isInWorkday 
-                          ? 'bg-cyan-50/40 border-cyan-200' 
+                          ? 'bg-[#E6F4F8]/40 border-[#B3DCE8]' 
                           : isOnPause
                           ? 'bg-amber-50/40 border-amber-200'
-                          : 'bg-slate-50 border-slate-200 opacity-80'
+                          : 'bg-slate-50 border-[#DDE3EA] opacity-80'
                       }`}
                     >
                       <div className="flex items-start justify-between">
@@ -405,7 +405,7 @@ export const TechniciansView: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/50">
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#DDE3EA]/50">
                         <span className="text-slate-600">
                           Bairro: <strong>{tech.currentDistrict}</strong>
                         </span>
@@ -422,7 +422,7 @@ export const TechniciansView: React.FC = () => {
                             setActiveTechnicianId(tech.id);
                             setTechnicianMode(true);
                           }}
-                          className="py-1 px-2 text-[10px] font-semibold text-cyan-700 bg-white hover:bg-cyan-100 border border-cyan-200 rounded-lg flex items-center justify-center gap-1 transition-colors"
+                          className="py-1 px-2 text-[10px] font-semibold text-[#006282] bg-white hover:bg-cyan-100 border border-[#B3DCE8] rounded-lg flex items-center justify-center gap-1 transition-colors"
                         >
                           <Smartphone className="w-3 h-3" />
                           <span>Abrir App</span>
@@ -430,10 +430,10 @@ export const TechniciansView: React.FC = () => {
 
                         <button
                           onClick={() => handleSimulateGpsMove(tech.id)}
-                          className="py-1 px-2 text-[10px] font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center gap-1 transition-colors"
+                          className="py-1 px-2 text-[10px] font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-[#DDE3EA] rounded-lg flex items-center justify-center gap-1 transition-colors"
                           title="Simular leitura de GPS"
                         >
-                          <Navigation className="w-3 h-3 text-cyan-600" />
+                          <Navigation className="w-3 h-3 text-[#006282]" />
                           <span>Simular GPS</span>
                         </button>
                       </div>
@@ -452,11 +452,11 @@ export const TechniciansView: React.FC = () => {
             </div>
 
             {/* Guia de Legenda do Mapa */}
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs text-xs space-y-2">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs text-xs space-y-2">
               <div className="font-bold text-slate-800">Legenda de Cores no Mapa</div>
               <div className="space-y-1.5 text-[11px] text-slate-600">
                 <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-cyan-600"></span>
+                  <span className="w-3 h-3 rounded-full bg-[#006282]"></span>
                   <span>Técnico em Atendimento</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -477,7 +477,7 @@ export const TechniciansView: React.FC = () => {
 
           {/* Coluna Direita: Mapa Leaflet Interativo de São Luís (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">Mapa de Cobertura Geográfica — São Luís / MA</h2>
@@ -491,7 +491,7 @@ export const TechniciansView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="h-[520px] rounded-xl overflow-hidden relative border border-slate-200">
+              <div className="h-[520px] rounded-lg overflow-hidden relative border border-[#DDE3EA]">
                 <MapContainer 
                   center={centerSaoLuis} 
                   zoom={13} 
@@ -513,13 +513,13 @@ export const TechniciansView: React.FC = () => {
                       <Popup>
                         <div className="p-1 space-y-2 text-xs min-w-[200px]">
                           <div className="border-b border-slate-100 pb-1">
-                            <span className="text-[10px] font-bold text-cyan-600 uppercase da-tabular">Técnico em Campo</span>
+                            <span className="text-[10px] font-bold text-[#006282] uppercase da-tabular">Técnico em Campo</span>
                             <div className="font-bold text-slate-900 text-sm">{tech.name}</div>
                             <div className="text-[11px] text-slate-500">{tech.vehicle}</div>
                           </div>
 
                           <div className="space-y-1 text-slate-700 text-[11px]">
-                            <div>Status: <strong className="text-cyan-700">{(tech.status || 'DISPONIVEL').replace(/_/g, ' ')}</strong></div>
+                            <div>Status: <strong className="text-[#006282]">{(tech.status || 'DISPONIVEL').replace(/_/g, ' ')}</strong></div>
                             <div>Bairro: <strong>{tech.currentDistrict}</strong></div>
                             <div>OS Hoje: <strong>{tech.completedOrdersToday} / {tech.assignedOrdersToday}</strong></div>
                             <div>Bateria: <strong>{tech.batteryLevel || 85}%</strong> · GPS: <em>{tech.lastGpsUpdate}</em></div>
@@ -531,7 +531,7 @@ export const TechniciansView: React.FC = () => {
                                 setActiveTechnicianId(tech.id);
                                 setTechnicianMode(true);
                               }}
-                              className="w-full py-1 text-center font-bold text-cyan-700 bg-cyan-50 rounded text-[11px] hover:bg-cyan-100"
+                              className="w-full py-1 text-center font-bold text-[#006282] bg-[#E6F4F8] rounded text-[11px] hover:bg-cyan-100"
                             >
                               Ver Terminal Mobile
                             </button>
@@ -559,7 +559,7 @@ export const TechniciansView: React.FC = () => {
                           <div className="font-bold text-slate-900">{order.customerName}</div>
                           <div className="text-slate-600 text-[11px]">{order.district} · {order.address}</div>
                           <div className="text-slate-500 text-[11px]">{(order.type || 'SERVICO').replace(/_/g, ' ')}</div>
-                          <div className="text-cyan-700 font-medium text-[11px]">
+                          <div className="text-[#006282] font-medium text-[11px]">
                             Técnico: {order.assignedTechName || 'Aguardando despacho'}
                           </div>
                         </div>
@@ -575,7 +575,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 5. CONTEÚDO DA ABA 2: CONTROLE DE PONTO & JORNADAS */}
       {activeTab === 'jornadas' && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Registro de Jornadas & Ponto Eletrônico</h2>
@@ -585,7 +585,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#DDE3EA]">
                 <tr>
                   <th className="py-3 px-4">Técnico</th>
                   <th className="py-3 px-4">Data</th>
@@ -631,7 +631,7 @@ export const TechniciansView: React.FC = () => {
                         {session.endedAt ? (
                           new Date(session.endedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
                         ) : (
-                          <span className="text-cyan-700 font-semibold da-tabular">Em andamento</span>
+                          <span className="text-[#006282] font-semibold da-tabular">Em andamento</span>
                         )}
                       </td>
                       <td className="py-3 px-4 da-tabular font-bold text-slate-800">
@@ -682,7 +682,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 6. CONTEÚDO DA ABA 3: CHECK-INS & TRILHA DE CAMPO */}
       {activeTab === 'checkins' && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Trilha de Check-in, Check-out e Atividades</h2>
@@ -692,7 +692,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#DDE3EA]">
                 <tr>
                   <th className="py-3 px-4">Horário</th>
                   <th className="py-3 px-4">Técnico</th>
@@ -713,7 +713,7 @@ export const TechniciansView: React.FC = () => {
                     <td className="py-3 px-4">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         log.type === 'CHECK_IN_CLIENTE'
-                          ? 'bg-cyan-100 text-cyan-800 border border-cyan-300'
+                          ? 'bg-cyan-100 text-cyan-800 border border-[#006282]'
                           : log.type === 'CHECK_OUT_CONCLUSAO'
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           : log.type === 'SAIDA_DESLOCAMENTO'
@@ -732,7 +732,7 @@ export const TechniciansView: React.FC = () => {
                     <td className="py-3 px-4">
                       {log.workOrderCode ? (
                         <div>
-                          <span className="da-tabular font-bold text-cyan-700">{log.workOrderCode}</span>
+                          <span className="da-tabular font-bold text-[#006282]">{log.workOrderCode}</span>
                           <div className="text-[11px] text-slate-600 truncate max-w-[180px]">{log.customerName}</div>
                         </div>
                       ) : (
@@ -741,7 +741,7 @@ export const TechniciansView: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1 font-semibold text-slate-800">
-                        <MapPin className="w-3 h-3 text-cyan-600 shrink-0" />
+                        <MapPin className="w-3 h-3 text-[#006282] shrink-0" />
                         <span>{log.district || 'São Luís'}</span>
                       </div>
                       {log.address && <div className="text-[10px] text-slate-500 truncate max-w-[160px]">{log.address}</div>}
@@ -769,10 +769,10 @@ export const TechniciansView: React.FC = () => {
 
       {/* 7. CONTEÚDO DA ABA 4: PRODUTIVIDADE & INDICADORES DE CAMPO */}
       {activeTab === 'produtividade' && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Grid de 4 Cards Grandes de Indicadores Globais */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Resolução 1ª Visita (Fix Rate)</span>
                 <Award className="w-4 h-4 text-emerald-600" />
@@ -781,16 +781,16 @@ export const TechniciansView: React.FC = () => {
               <p className="text-[11px] text-slate-500">Sem retrabalho ou retorno por falta de peças</p>
             </div>
 
-            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Tempo Médio Atendimento (TMA)</span>
-                <Clock className="w-4 h-4 text-cyan-600" />
+                <Clock className="w-4 h-4 text-[#006282]" />
               </div>
               <div className="text-2xl font-bold da-tabular text-cyan-800">38 min</div>
               <p className="text-[11px] text-slate-500">Tempo de execução no purificador do cliente</p>
             </div>
 
-            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>Índice de Pontualidade</span>
                 <CheckSquare className="w-4 h-4 text-blue-600" />
@@ -799,7 +799,7 @@ export const TechniciansView: React.FC = () => {
               <p className="text-[11px] text-slate-500">Chegadas dentro da janela de horário agendada</p>
             </div>
 
-            <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+            <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
               <div className="flex items-center justify-between text-slate-500 text-xs">
                 <span>NPS / Avaliação Média</span>
                 <Flame className="w-4 h-4 text-amber-500" />
@@ -810,7 +810,7 @@ export const TechniciansView: React.FC = () => {
           </div>
 
           {/* Tabela de Produtividade Individual por Técnico */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
             <div className="p-5 border-b border-slate-100">
               <h2 className="text-base font-bold text-slate-900">Desempenho Individual da Equipe</h2>
               <p className="text-xs text-slate-500 mt-0.5">Métricas consolidadas de eficiência, tempo em trânsito e qualidade técnica</p>
@@ -818,7 +818,7 @@ export const TechniciansView: React.FC = () => {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
+                <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#DDE3EA]">
                   <tr>
                     <th className="py-3 px-4">Técnico</th>
                     <th className="py-3 px-4">OS Hoje</th>
@@ -874,7 +874,7 @@ export const TechniciansView: React.FC = () => {
 
       {/* 8. CONTEÚDO DA ABA 5: OCORRÊNCIAS & ATRASOS */}
       {activeTab === 'ocorrencias' && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Ocorrências, Trânsito e Justificativas de Campo</h2>
@@ -883,7 +883,7 @@ export const TechniciansView: React.FC = () => {
 
             <button
               onClick={() => setIsOccurrenceModalOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Nova Ocorrência</span>
@@ -892,7 +892,7 @@ export const TechniciansView: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E2E8F0]">
+              <thead className="bg-slate-50/80 text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#DDE3EA]">
                 <tr>
                   <th className="py-3 px-4">Horário</th>
                   <th className="py-3 px-4">Técnico</th>
@@ -917,7 +917,7 @@ export const TechniciansView: React.FC = () => {
                         {occ.type.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 da-tabular font-bold text-cyan-700">
+                    <td className="py-3.5 px-4 da-tabular font-bold text-[#006282]">
                       {occ.workOrderCode || '—'}
                     </td>
                     <td className="py-3.5 px-4 text-slate-700">{occ.district || 'São Luís'}</td>
@@ -961,7 +961,7 @@ export const TechniciansView: React.FC = () => {
             const linkedUser = users.find(u => u.id === tech.userId || u.email === tech.userEmail);
 
             return (
-              <div key={tech.id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 flex flex-col justify-between">
+              <div key={tech.id} className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
@@ -974,7 +974,7 @@ export const TechniciansView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3 bg-slate-50 rounded-xl space-y-2 text-xs">
+                  <div className="p-3 bg-slate-50 rounded-lg space-y-2 text-xs">
                     <div className="flex items-center justify-between text-slate-600">
                       <span>CPF:</span>
                       <strong className="da-tabular text-slate-800">{tech.cpf || '812.449.012-33'}</strong>
@@ -987,22 +987,22 @@ export const TechniciansView: React.FC = () => {
                       <span>Veículo:</span>
                       <strong className="text-slate-800 truncate max-w-[180px]">{tech.vehicle}</strong>
                     </div>
-                    <div className="flex items-center justify-between text-slate-600 pt-1 border-t border-slate-200/60">
+                    <div className="flex items-center justify-between text-slate-600 pt-1 border-t border-[#DDE3EA]/60">
                       <span>Usuário Sistema:</span>
-                      <strong className="text-cyan-700 truncate max-w-[170px]">
+                      <strong className="text-[#006282] truncate max-w-[170px]">
                         {linkedUser ? `${linkedUser.name} (${linkedUser.role})` : 'Não vinculado'}
                       </strong>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                    <div className="p-2.5 rounded-xl border border-slate-100 bg-white">
+                    <div className="p-2.5 rounded-lg border border-slate-100 bg-white">
                       <span className="text-slate-400 block text-[10px]">OS Hoje</span>
                       <span className="da-tabular font-bold text-slate-800 text-base">
                         {tech.completedOrdersToday} / {tech.assignedOrdersToday}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl border border-slate-100 bg-white">
+                    <div className="p-2.5 rounded-lg border border-slate-100 bg-white">
                       <span className="text-slate-400 block text-[10px]">Avaliação</span>
                       <span className="da-tabular font-bold text-amber-600 text-base">
                         ★ {(tech.rating ?? 5).toFixed(2)}
@@ -1016,7 +1016,7 @@ export const TechniciansView: React.FC = () => {
                     setActiveTechnicianId(tech.id);
                     setTechnicianMode(true);
                   }}
-                  className="w-full py-2.5 text-xs font-semibold text-cyan-700 bg-cyan-50 hover:bg-cyan-100 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 text-xs font-semibold text-[#006282] bg-[#E6F4F8] hover:bg-cyan-100 rounded-lg transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Smartphone className="w-4 h-4" />
                   <span>Acessar Aplicativo de Campo</span>
@@ -1030,10 +1030,10 @@ export const TechniciansView: React.FC = () => {
       {/* MODAL: CADASTRAR TÉCNICO & VINCULAR A USUÁRIO */}
       {isNewTechModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-lg shadow-lg max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">Cadastrar Novo Técnico de Campo</h3>
@@ -1052,7 +1052,7 @@ export const TechniciansView: React.FC = () => {
                   placeholder="Ex: João Rafael Ferreira"
                   value={newTechName}
                   onChange={e => setNewTechName(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                 />
               </div>
 
@@ -1064,7 +1064,7 @@ export const TechniciansView: React.FC = () => {
                     required
                     value={newTechPhone}
                     onChange={e => setNewTechPhone(e.target.value)}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
                 <div>
@@ -1072,7 +1072,7 @@ export const TechniciansView: React.FC = () => {
                   <select
                     value={newTechContract}
                     onChange={e => setNewTechContract(e.target.value as 'CLT' | 'PJ')}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl bg-white focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:ring-1 focus:ring-[#006282]"
                   >
                     <option value="CLT">CLT (Efetivo)</option>
                     <option value="PJ">PJ (Prestador Homologado)</option>
@@ -1088,7 +1088,7 @@ export const TechniciansView: React.FC = () => {
                     placeholder="000.000.000-00"
                     value={newTechCpf}
                     onChange={e => setNewTechCpf(e.target.value)}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
                 <div>
@@ -1098,7 +1098,7 @@ export const TechniciansView: React.FC = () => {
                     placeholder="00000000000"
                     value={newTechCnh}
                     onChange={e => setNewTechCnh(e.target.value)}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
               </div>
@@ -1110,7 +1110,7 @@ export const TechniciansView: React.FC = () => {
                   placeholder="Ex: Honda CG 160 Cargo — Placa ROA-9J11"
                   value={newTechVehicle}
                   onChange={e => setNewTechVehicle(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                 />
               </div>
 
@@ -1119,7 +1119,7 @@ export const TechniciansView: React.FC = () => {
                 <select
                   value={newTechUserId}
                   onChange={e => setNewTechUserId(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl bg-white focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:ring-1 focus:ring-[#006282]"
                 >
                   <option value="">Selecione um usuário para login móvel...</option>
                   {users.map(u => (
@@ -1137,13 +1137,13 @@ export const TechniciansView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsNewTechModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 font-semibold"
+                  className="px-4 py-2 border border-[#DDE3EA] text-slate-700 rounded-lg hover:bg-slate-50 font-semibold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-cyan-700 hover:bg-cyan-800 text-white rounded-xl font-bold shadow-xs transition-colors"
+                  className="px-4 py-2 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg font-bold shadow-xs transition-colors"
                 >
                   Cadastrar Técnico
                 </button>
@@ -1156,7 +1156,7 @@ export const TechniciansView: React.FC = () => {
       {/* MODAL: REGISTRAR OCORRÊNCIA / ATRASO */}
       {isOccurrenceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-lg shadow-lg max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -1175,7 +1175,7 @@ export const TechniciansView: React.FC = () => {
                 <select
                   value={occTechId}
                   onChange={e => setOccTechId(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl bg-white focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:ring-1 focus:ring-[#006282]"
                 >
                   {technicians.map(t => (
                     <option key={t.id} value={t.id}>{t.name} ({t.currentDistrict})</option>
@@ -1188,7 +1188,7 @@ export const TechniciansView: React.FC = () => {
                 <select
                   value={occOrderId}
                   onChange={e => setOccOrderId(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl bg-white focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:ring-1 focus:ring-[#006282]"
                 >
                   <option value="">Nenhuma OS específica (deslocamento geral)</option>
                   {workOrders.map(o => (
@@ -1203,7 +1203,7 @@ export const TechniciansView: React.FC = () => {
                   <select
                     value={occType}
                     onChange={e => setOccType(e.target.value as OccurrenceType)}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl bg-white focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:ring-1 focus:ring-[#006282]"
                   >
                     <option value="TRANSITO_INTENSO">Trânsito Intenso / Obras</option>
                     <option value="CHUVA_TORRENCIAL">Chuva Torrencial / Alagamento</option>
@@ -1224,7 +1224,7 @@ export const TechniciansView: React.FC = () => {
                     step="5"
                     value={occDelay}
                     onChange={e => setOccDelay(parseInt(e.target.value))}
-                    className="w-full p-2.5 border border-slate-300 rounded-xl da-tabular focus:ring-1 focus:ring-cyan-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-lg da-tabular focus:ring-1 focus:ring-[#006282]"
                   />
                 </div>
               </div>
@@ -1237,7 +1237,7 @@ export const TechniciansView: React.FC = () => {
                   placeholder="Ex: Trânsito totalmente retido na rotatória do Calhau devido a reparo de asfalto. Previsão de chegada às 10:45."
                   value={occDescription}
                   onChange={e => setOccDescription(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-1 focus:ring-cyan-500"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-[#006282]"
                 ></textarea>
               </div>
 
@@ -1245,13 +1245,13 @@ export const TechniciansView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsOccurrenceModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 font-semibold"
+                  className="px-4 py-2 border border-[#DDE3EA] text-slate-700 rounded-lg hover:bg-slate-50 font-semibold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-xs transition-colors"
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold shadow-xs transition-colors"
                 >
                   Registrar Ocorrência
                 </button>

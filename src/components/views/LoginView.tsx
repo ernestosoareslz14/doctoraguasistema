@@ -80,7 +80,7 @@ export const LoginView: React.FC = () => {
       <div className="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         {/* Painel Esquerdo: Identidade e Seletor Rápido de Perfis (Demonstração) */}
-        <div className="lg:col-span-5 space-y-6 text-white">
+        <div className="lg:col-span-5 space-y-4 text-white">
           <div className="flex flex-col items-start gap-2">
             <BrandLogo background="dark" className="h-14 w-auto" />
             <p className="text-[13px] text-slate-400">São Luís–MA · Plataforma de Gestão Integrada</p>
@@ -96,7 +96,7 @@ export const LoginView: React.FC = () => {
           </div>
 
           {/* Destaque das 7 Personas / Perfis Obrigatórios */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-slate-900/90 border border-slate-800 rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[12px] font-semibold text-[#06B6D4] uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export const LoginView: React.FC = () => {
 
         {/* Painel Direito: Formulário de Login */}
         <div className="lg:col-span-7">
-          <div className="bg-white rounded-xl shadow-xl border border-[#E2E8F0] p-7 sm:p-9 space-y-6">
+          <div className="bg-white rounded-lg shadow-md border border-[#DDE3EA] p-7 sm:p-9 space-y-4">
             <div className="space-y-1">
               <h2 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
                 Entrar na Plataforma
@@ -162,7 +162,7 @@ export const LoginView: React.FC = () => {
 
             {/* Alerta de Erro */}
             {errorMessage && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-800 animate-in fade-in">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2.5 text-xs text-rose-800 animate-in fade-in">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <div className="font-semibold">Erro de Acesso</div>
@@ -173,7 +173,7 @@ export const LoginView: React.FC = () => {
 
             {/* Aviso de Lockout Ativo */}
             {lockoutCountdown !== null && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2.5 text-xs text-amber-900">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2.5 text-xs text-amber-900">
                 <Clock className="w-4 h-4 text-amber-600 shrink-0" />
                 <div>
                   <span className="font-bold">Bloqueio Temporário Ativo:</span> aguarde{' '}
@@ -196,7 +196,7 @@ export const LoginView: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ex: admin@doctoragua.com.br"
-                    className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 text-slate-900 transition-all placeholder:text-slate-400"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282] text-slate-900 transition-all placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -212,7 +212,7 @@ export const LoginView: React.FC = () => {
                     onClick={() => {
                       setPassword('DoctorAgua2026!');
                     }}
-                    className="text-[11px] text-cyan-700 hover:text-cyan-800 hover:underline"
+                    className="text-[11px] text-[#006282] hover:text-cyan-800 hover:underline"
                   >
                     Usar senha padrão
                   </button>
@@ -225,7 +225,7 @@ export const LoginView: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 text-slate-900 transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs bg-slate-50 border border-[#DDE3EA] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282] text-slate-900 transition-all"
                   />
                   <button
                     type="button"
@@ -244,7 +244,7 @@ export const LoginView: React.FC = () => {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500/20"
+                    className="rounded border-slate-300 text-[#006282] focus:ring-[#006282]/20"
                   />
                   <span>Manter conectado (Lembrar-me)</span>
                 </label>
@@ -273,7 +273,7 @@ export const LoginView: React.FC = () => {
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
               <span>Doctor Água 360 · Versão 2.4.0</span>
-              <span className="text-cyan-700 font-semibold">ACTUS 360°</span>
+              <span className="text-[#006282] font-semibold">ACTUS 360°</span>
             </div>
           </div>
         </div>

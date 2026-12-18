@@ -162,16 +162,16 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div
-        className="bg-white w-full max-w-xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="bg-white w-full max-w-xl rounded-lg border border-[#DDE3EA] shadow-lg overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-start justify-between">
+        <div className="p-5 border-b border-[#DDE3EA] bg-slate-50 flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#006282] text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-lg bg-[#006282] text-white flex items-center justify-center shadow-xs">
               <Package className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#006282] bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#006282] bg-[#E6F4F8] px-2 py-0.5 rounded-full border border-[#B3DCE8]">
                 Controle Multi-Local · Loja & Técnicos
               </span>
               <h2 className="text-base font-bold text-slate-900 mt-0.5">
@@ -224,7 +224,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
             <select
               value={stockItemId}
               onChange={(e) => setStockItemId(e.target.value)}
-              className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
               required
             >
               {activeItems.map((item) => (
@@ -250,7 +250,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                 <select
                   value={fromLocationId}
                   onChange={(e) => setFromLocationId(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 >
                   {locations.map((loc) => (
                     <option key={loc.id} value={loc.id}>
@@ -269,7 +269,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                 <select
                   value={toLocationId}
                   onChange={(e) => setToLocationId(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 >
                   {locations.map((loc) => (
                     <option key={loc.id} value={loc.id}>
@@ -281,7 +281,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
             )}
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-[11px]">
+          <div className="p-3 rounded-lg bg-slate-50 border border-[#DDE3EA] flex items-center justify-between text-[11px]">
             <span className="text-slate-600">
               Saldo atual no local selecionado:
             </span>
@@ -303,7 +303,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                   min={0}
                   value={newQuantity}
                   onChange={(e) => setNewQuantity(Number(e.target.value))}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs da-tabular font-bold"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs da-tabular font-bold"
                   required
                 />
               </div>
@@ -317,7 +317,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                   min={1}
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs da-tabular font-bold"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs da-tabular font-bold"
                   required
                 />
               </div>
@@ -331,7 +331,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                 <select
                   value={documentRef}
                   onChange={(e) => setDocumentRef(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 >
                   <option value="">Selecionar OS ou informar código</option>
                   {openWorkOrders.map((os) => (
@@ -349,7 +349,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                 <select
                   value={exitType}
                   onChange={(e) => setExitType(e.target.value as 'SAIDA_VENDA' | 'PERDA_AVARIA')}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 >
                   <option value="SAIDA_VENDA">Saída Comercial / Balcão</option>
                   <option value="PERDA_AVARIA">Perda / Avaria / Descarte</option>
@@ -365,7 +365,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
                   placeholder="Ex: NF-4410 ou OS-2026-0849"
                   value={documentRef}
                   onChange={(e) => setDocumentRef(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 />
               </div>
             )}
@@ -385,7 +385,7 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
               }
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs"
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
             />
           </div>
 
@@ -393,13 +393,13 @@ export const StockMovementModal: React.FC<StockMovementModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004d66] rounded-xl shadow-xs"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#006282] hover:bg-[#004d66] rounded-lg shadow-xs"
             >
               Confirmar Operação
             </button>

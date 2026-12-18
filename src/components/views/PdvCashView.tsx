@@ -291,7 +291,7 @@ export const PdvCashView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header PDV / Caixa */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#006282]">
             <CreditCard className="w-4 h-4" />
@@ -306,7 +306,7 @@ export const PdvCashView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {activeCashSession ? (
             <>
-              <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
+              <div className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
                 <Unlock className="w-3.5 h-3.5 text-emerald-700" />
                 <span>
                   <strong>{activeCashSession.code}</strong> · {activeCashSession.unitName} · Esperado:{' '}
@@ -316,7 +316,7 @@ export const PdvCashView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCashMovModal('SUPRIMENTO')}
-                className="px-3 py-1.5 text-xs font-semibold bg-cyan-50 text-[#006282] border border-cyan-200 rounded-xl hover:bg-cyan-100 flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-semibold bg-[#E6F4F8] text-[#006282] border border-[#B3DCE8] rounded-lg hover:bg-cyan-100 flex items-center gap-1"
               >
                 <ArrowUpCircle className="w-3.5 h-3.5" />
                 Suprimento
@@ -324,7 +324,7 @@ export const PdvCashView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCashMovModal('SANGRIA')}
-                className="px-3 py-1.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-xl hover:bg-amber-100 flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 flex items-center gap-1"
               >
                 <ArrowDownCircle className="w-3.5 h-3.5" />
                 Sangria
@@ -336,7 +336,7 @@ export const PdvCashView: React.FC = () => {
                     setCountedCash(activeCashSession.expectedAmount.toFixed(2));
                     setCloseModalOpen(true);
                   }}
-                  className="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-xl hover:bg-rose-700 flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700 flex items-center gap-1"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   Fechar Caixa
@@ -344,7 +344,7 @@ export const PdvCashView: React.FC = () => {
               )}
             </>
           ) : (
-            <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800 flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5" />
               Caixa Fechado — Abra um turno para vender
             </span>
@@ -353,7 +353,7 @@ export const PdvCashView: React.FC = () => {
       </div>
 
       {/* Navegação por Abas */}
-      <div className="flex items-center gap-2 p-1 bg-slate-200/80 rounded-xl w-fit">
+      <div className="flex items-center gap-2 p-1 bg-slate-200/80 rounded-lg w-fit">
         {(
           [
             { id: 'PDV', label: 'Caixa / Balcão (PDV)' },
@@ -376,7 +376,7 @@ export const PdvCashView: React.FC = () => {
 
       {/* Banner última venda concluída com botões de impressão */}
       {lastCompletedSale && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
@@ -412,7 +412,7 @@ export const PdvCashView: React.FC = () => {
       {activeTab === 'PDV' && (
         <>
           {!activeCashSession ? (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 max-w-lg shadow-xs space-y-4">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-6 max-w-lg shadow-xs space-y-4">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Unlock className="w-4 h-4 text-[#006282]" />
                 Abertura de Caixa
@@ -423,7 +423,7 @@ export const PdvCashView: React.FC = () => {
                 </p>
               ) : (
                 <form onSubmit={handleOpenCash} className="space-y-3 text-xs">
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
+                  <div className="p-3 rounded-lg bg-slate-50 border border-[#DDE3EA] text-slate-600">
                     Operador: <strong>{currentUser?.name}</strong> · Data/Hora:{' '}
                     <strong>{new Date().toLocaleString('pt-BR')}</strong>
                   </div>
@@ -434,7 +434,7 @@ export const PdvCashView: React.FC = () => {
                       required
                       value={unitName}
                       onChange={(e) => setUnitName(e.target.value)}
-                      className="w-full p-2.5 border border-slate-300 rounded-xl"
+                      className="w-full p-2.5 border border-slate-300 rounded-lg"
                     />
                   </div>
                   <div>
@@ -446,12 +446,12 @@ export const PdvCashView: React.FC = () => {
                       required
                       value={openingAmount}
                       onChange={(e) => setOpeningAmount(e.target.value)}
-                      className="w-full p-2.5 border border-slate-300 rounded-xl da-tabular font-bold"
+                      className="w-full p-2.5 border border-slate-300 rounded-lg da-tabular font-bold"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-[#006282] hover:bg-[#004d66] text-white font-bold rounded-xl"
+                    className="w-full py-2.5 bg-[#006282] hover:bg-[#004d66] text-white font-bold rounded-lg"
                   >
                     Abrir Caixa e Iniciar Vendas
                   </button>
@@ -461,7 +461,7 @@ export const PdvCashView: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Coluna Esquerda: Busca Rápida de Produtos */}
-              <div className="lg:col-span-7 bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-4">
+              <div className="lg:col-span-7 bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-4">
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -469,7 +469,7 @@ export const PdvCashView: React.FC = () => {
                     placeholder="Buscar produto por nome ou código SKU (ex: REF-IBBL-C3)..."
                     value={productQuery}
                     onChange={(e) => setProductQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-xl text-xs"
+                    className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg text-xs"
                   />
                 </div>
 
@@ -482,15 +482,15 @@ export const PdvCashView: React.FC = () => {
                         type="button"
                         disabled={avail <= 0}
                         onClick={() => addToCart(item.id)}
-                        className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                        className={`text-left p-3 rounded-lg border transition-all flex flex-col justify-between gap-2 ${
                           avail > 0
-                            ? 'border-slate-200 hover:border-[#006282] hover:bg-cyan-50/30 cursor-pointer'
+                            ? 'border-[#DDE3EA] hover:border-[#006282] hover:bg-[#E6F4F8]/30 cursor-pointer'
                             : 'border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-50 text-[#006282] da-tabular">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E6F4F8] text-[#006282] da-tabular">
                               {item.sku}
                             </span>
                             <span className={`text-[10px] font-semibold da-tabular ${avail <= item.minStockAlert ? 'text-amber-700' : 'text-slate-500'}`}>
@@ -516,7 +516,7 @@ export const PdvCashView: React.FC = () => {
               {/* Coluna Direita: Carrinho, Cliente, Desconto e Pagamento */}
               <form
                 onSubmit={handleFinalizeSale}
-                className="lg:col-span-5 bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-4 text-xs"
+                className="lg:col-span-5 bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-4 text-xs"
               >
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <span className="font-bold text-slate-900 flex items-center gap-1.5 text-sm">
@@ -542,7 +542,7 @@ export const PdvCashView: React.FC = () => {
                   <select
                     value={selectedCustomerId}
                     onChange={(e) => setSelectedCustomerId(e.target.value)}
-                    className="w-full p-2 border border-slate-300 rounded-xl bg-white"
+                    className="w-full p-2 border border-slate-300 rounded-lg bg-white"
                   >
                     <option value="">Consumidor Final (Balcão)</option>
                     {customers.map((c) => (
@@ -554,7 +554,7 @@ export const PdvCashView: React.FC = () => {
                 </div>
 
                 {/* Itens do Carrinho */}
-                <div className="max-h-48 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-xl p-2">
+                <div className="max-h-48 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-lg p-2">
                   {cartDetails.length === 0 ? (
                     <p className="py-6 text-center text-slate-400">
                       Clique nos produtos ao lado para adicionar ao carrinho.
@@ -619,10 +619,10 @@ export const PdvCashView: React.FC = () => {
                       min="0"
                       value={discountReais}
                       onChange={(e) => setDiscountReais(e.target.value)}
-                      className="w-full p-2 border border-slate-300 rounded-xl da-tabular"
+                      className="w-full p-2 border border-slate-300 rounded-lg da-tabular"
                     />
                   </div>
-                  <div className="bg-slate-50 rounded-xl p-2 border border-slate-200 flex flex-col justify-center text-right">
+                  <div className="bg-slate-50 rounded-lg p-2 border border-[#DDE3EA] flex flex-col justify-center text-right">
                     <span className="text-[10px] text-slate-500">Total a Pagar</span>
                     <span className="text-lg font-bold text-[#006282] da-tabular">
                       R$ {total.toFixed(2)}
@@ -631,7 +631,7 @@ export const PdvCashView: React.FC = () => {
                 </div>
 
                 {discountValidation.requiresApproval && (
-                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5">
                     <div className="text-[11px] font-semibold text-amber-900 flex items-center gap-1">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       Desconto de {discountValidation.discountPercent}% exige aprovação superior
@@ -674,7 +674,7 @@ export const PdvCashView: React.FC = () => {
                   </div>
 
                   {payments.map((pay, idx) => (
-                    <div key={idx} className="p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div key={idx} className="p-2 rounded-lg bg-slate-50 border border-[#DDE3EA] space-y-2">
                       <div className="grid grid-cols-12 gap-1.5 items-center">
                         <select
                           value={pay.method}
@@ -772,13 +772,13 @@ export const PdvCashView: React.FC = () => {
                   placeholder="Observações da venda (opcional)"
                   value={saleNotes}
                   onChange={(e) => setSaleNotes(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-xl text-xs"
+                  className="w-full p-2 border border-slate-300 rounded-lg text-xs"
                 />
 
                 <button
                   type="submit"
                   disabled={cartDetails.length === 0}
-                  className="w-full py-3 bg-[#006282] hover:bg-[#004d66] disabled:bg-slate-300 text-white font-bold rounded-xl shadow-xs transition-colors"
+                  className="w-full py-3 bg-[#006282] hover:bg-[#004d66] disabled:bg-slate-300 text-white font-bold rounded-lg shadow-xs transition-colors"
                 >
                   Finalizar Venda & Emitir Comprovante
                 </button>
@@ -789,11 +789,11 @@ export const PdvCashView: React.FC = () => {
       )}
 
       {activeTab === 'VENDAS' && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+                <tr className="bg-slate-50 border-b border-[#DDE3EA] text-[10px] uppercase text-slate-500 font-bold">
                   <th className="py-3 px-4">Código / Data</th>
                   <th className="py-3 px-4">Cliente</th>
                   <th className="py-3 px-4">Itens</th>
@@ -855,7 +855,7 @@ export const PdvCashView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => downloadSaleReceiptPdf(s)}
-                            className="p-1.5 text-[#006282] hover:bg-cyan-50 rounded-lg"
+                            className="p-1.5 text-[#006282] hover:bg-[#E6F4F8] rounded-lg"
                             title="Baixar Comprovante PDF"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -884,14 +884,14 @@ export const PdvCashView: React.FC = () => {
       {activeTab === 'CAIXAS' && (
         <div className="space-y-3">
           {cashSessions.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center text-xs text-slate-400">
+            <div className="bg-white rounded-lg border border-[#DDE3EA] p-8 text-center text-xs text-slate-400">
               Nenhuma sessão de caixa registrada ainda.
             </div>
           ) : (
             cashSessions.map((sess) => {
               const summary = buildCashClosingSummary(sess, sales);
               return (
-                <div key={sess.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs text-xs space-y-2">
+                <div key={sess.id} className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs text-xs space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="font-bold text-slate-900 da-tabular text-sm">{sess.code}</span>
@@ -942,7 +942,7 @@ export const PdvCashView: React.FC = () => {
                 required
                 value={cashMovAmount}
                 onChange={(e) => setCashMovAmount(e.target.value)}
-                className="w-full p-2.5 border border-slate-300 rounded-xl da-tabular font-bold"
+                className="w-full p-2.5 border border-slate-300 rounded-lg da-tabular font-bold"
               />
             </div>
             <div>
@@ -953,7 +953,7 @@ export const PdvCashView: React.FC = () => {
                 value={cashMovReason}
                 onChange={(e) => setCashMovReason(e.target.value)}
                 placeholder="Ex: Troco adicional ou retirada para depósito"
-                className="w-full p-2.5 border border-slate-300 rounded-xl"
+                className="w-full p-2.5 border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -975,14 +975,14 @@ export const PdvCashView: React.FC = () => {
             <h3 className="text-sm font-bold text-slate-900">
               Fechamento de Caixa — {closingPreview.session.code}
             </h3>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 da-tabular">
+            <div className="p-3 rounded-lg bg-slate-50 border border-[#DDE3EA] space-y-1 da-tabular">
               {Object.entries(closingPreview.byMethod).map(([m, v]) => (
                 <div key={m} className="flex justify-between">
                   <span>{m}:</span>
                   <strong>R$ {v.toFixed(2)}</strong>
                 </div>
               ))}
-              <div className="border-t border-slate-200 pt-1 mt-1 flex justify-between font-bold text-[#006282]">
+              <div className="border-t border-[#DDE3EA] pt-1 mt-1 flex justify-between font-bold text-[#006282]">
                 <span>Saldo Esperado em Dinheiro:</span>
                 <span>R$ {closingPreview.expectedCashAmount.toFixed(2)}</span>
               </div>
@@ -996,7 +996,7 @@ export const PdvCashView: React.FC = () => {
                 required
                 value={countedCash}
                 onChange={(e) => setCountedCash(e.target.value)}
-                className="w-full p-2.5 border border-slate-300 rounded-xl da-tabular font-bold"
+                className="w-full p-2.5 border border-slate-300 rounded-lg da-tabular font-bold"
               />
             </div>
             <div className={`p-2 rounded-lg font-bold da-tabular flex justify-between ${closingPreview.differenceAmount !== 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-800'}`}>
@@ -1012,7 +1012,7 @@ export const PdvCashView: React.FC = () => {
                 required={closingPreview.differenceAmount !== 0}
                 value={closingJustification}
                 onChange={(e) => setClosingJustification(e.target.value)}
-                className="w-full p-2 border border-slate-300 rounded-xl"
+                className="w-full p-2 border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -1045,7 +1045,7 @@ export const PdvCashView: React.FC = () => {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Informe o motivo do cancelamento..."
-                className="w-full p-2 border border-slate-300 rounded-xl"
+                className="w-full p-2 border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">

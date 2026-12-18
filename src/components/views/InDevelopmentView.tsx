@@ -139,18 +139,18 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
   const spec = getTechnicalSpec(moduleId);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 py-4">
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="max-w-4xl mx-auto space-y-4 py-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA]/90 p-6 sm:p-8 shadow-xs space-y-4">
         {/* Identificação de Status */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-600 animate-pulse" />
-              <span className="text-xs font-mono font-bold text-cyan-700 uppercase tracking-wider">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#006282] animate-pulse" />
+              <span className="text-xs font-mono font-bold text-[#006282] uppercase tracking-wider">
                 Módulo em Breve • {spec.phase}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            <h1 className="da-title-main">
               {spec.title}
             </h1>
             <p className="text-xs text-slate-500">
@@ -158,16 +158,16 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
             </p>
           </div>
 
-          <div className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-600 shrink-0 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-cyan-600" />
+          <div className="px-3 py-1.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-mono text-slate-600 shrink-0 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#006282]" />
             <span>Programado no Roadmap</span>
           </div>
         </div>
 
         {/* Aviso de Não-Simulação (Conforme Diretrizes do Projeto) */}
-        <div className="p-4 bg-slate-50/80 border border-slate-200 rounded-xl space-y-2 text-xs text-slate-700 leading-relaxed">
+        <div className="p-4 bg-slate-50/80 border border-[#DDE3EA] rounded-lg space-y-2 text-xs text-slate-700 leading-relaxed">
           <div className="font-semibold text-slate-900 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-cyan-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#006282] shrink-0" />
             <span>Transparência de Desenvolvimento</span>
           </div>
           <p>
@@ -177,9 +177,9 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
 
         {/* Especificação Técnica Planejada */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+          <div className="p-4 rounded-lg border border-[#DDE3EA] bg-white space-y-2">
             <div className="font-bold text-slate-900 flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-cyan-600" />
+              <Database className="w-4 h-4 text-[#006282]" />
               <span>Modelos Relacionais (Prisma ORM):</span>
             </div>
             <ul className="space-y-1 font-mono text-[11px] text-slate-600">
@@ -192,9 +192,9 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
             </ul>
           </div>
 
-          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+          <div className="p-4 rounded-lg border border-[#DDE3EA] bg-white space-y-2">
             <div className="font-bold text-slate-900 flex items-center gap-1.5">
-              <Terminal className="w-4 h-4 text-cyan-600" />
+              <Terminal className="w-4 h-4 text-[#006282]" />
               <span>Rotas da API Fastify Planejadas:</span>
             </div>
             <ul className="space-y-1 font-mono text-[11px] text-slate-600">
@@ -209,9 +209,9 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
         </div>
 
         {/* Dependências Externas Necessárias */}
-        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2 text-xs">
+        <div className="p-4 rounded-lg border border-[#DDE3EA] bg-slate-50/50 space-y-2 text-xs">
           <div className="font-bold text-slate-900 flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-cyan-600" />
+            <Layers className="w-4 h-4 text-[#006282]" />
             <span>Integrações & Especificações da Etapa:</span>
           </div>
           <ul className="space-y-1 text-slate-600 pl-5 list-disc">
@@ -225,7 +225,7 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={() => setCurrentModule('antigravity_export')}
-            className="px-4 py-2 text-xs font-semibold text-cyan-700 bg-cyan-50 hover:bg-cyan-100 rounded-xl transition-colors flex items-center gap-2 border border-cyan-200"
+            className="px-4 py-2 text-xs font-semibold text-[#006282] bg-[#E6F4F8] hover:bg-cyan-100 rounded-lg transition-colors flex items-center gap-2 border border-[#B3DCE8]"
           >
             <Code2 className="w-4 h-4" />
             <span>Inspecionar Schema PostgreSQL 16</span>
@@ -233,7 +233,7 @@ export const InDevelopmentView: React.FC<InDevelopmentViewProps> = ({ moduleId }
 
           <button
             onClick={() => setCurrentModule('dashboard')}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200"
+            className="px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-[#DDE3EA]"
           >
             Voltar ao Dashboard Inicial
           </button>

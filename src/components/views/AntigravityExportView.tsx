@@ -156,15 +156,15 @@ volumes:
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Banner */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA]/90 p-5 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-cyan-700 font-semibold uppercase tracking-wider">
-            <FolderGit2 className="w-3.5 h-3.5 text-cyan-600" />
+          <div className="flex items-center gap-2 text-xs text-[#006282] font-semibold uppercase tracking-wider">
+            <FolderGit2 className="w-3.5 h-3.5 text-[#006282]" />
             Engenharia de Software · ACTUS 360°
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          <h1 className="da-title-main mt-1">
             Arquitetura Técnica & Exportação Antigravity IDE
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl mt-0.5">
@@ -176,7 +176,7 @@ volumes:
           <a
             href="/doctor-agua-360.zip"
             download="doctor-agua-360.zip"
-            className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-cyan-600/20 transition-all flex items-center gap-1.5"
+            className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-bold text-xs rounded-lg shadow-md shadow-cyan-600/20 transition-all flex items-center gap-1.5"
           >
             <Download className="w-4 h-4" />
             <span>Baixar Projeto Completo (ZIP)</span>
@@ -190,7 +190,7 @@ volumes:
       </div>
 
       {/* Regra de Preservação do Banco */}
-      <div className="p-4 bg-cyan-950 text-cyan-100 rounded-xl border border-cyan-900 space-y-1.5 text-xs">
+      <div className="p-4 bg-cyan-950 text-cyan-100 rounded-lg border border-cyan-900 space-y-1.5 text-xs">
         <div className="font-bold text-white flex items-center gap-2 text-sm">
           <Database className="w-4 h-4 text-cyan-400" />
           <span>Diretriz de Banco de Dados: PostgreSQL 16 com Prisma ORM</span>
@@ -201,7 +201,7 @@ volumes:
       </div>
 
       {/* Navegação de Abas da Arquitetura */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto text-xs font-semibold">
+      <div className="flex items-center gap-2 border-b border-[#DDE3EA] pb-2 overflow-x-auto text-xs font-semibold">
         <button
           onClick={() => setActiveTab('SCHEMA')}
           className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-2 ${
@@ -241,7 +241,7 @@ volumes:
 
       {/* Conteúdo da Aba */}
       {activeTab === 'SCHEMA' && (
-        <div className="bg-slate-900 text-slate-100 rounded-xl p-5 shadow-xs border border-slate-800 space-y-4">
+        <div className="bg-slate-900 text-slate-100 rounded-lg p-5 shadow-xs border border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
             <div className="font-mono text-xs text-cyan-400">
               Arquivo: /api/prisma/schema.prisma (PostgreSQL 16)
@@ -261,21 +261,21 @@ volumes:
       )}
 
       {activeTab === 'ANTIGRAVITY' && (
-        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-5 text-xs text-slate-700 leading-relaxed">
+        <div className="bg-white rounded-lg border border-[#DDE3EA]/90 p-6 shadow-xs space-y-5 text-xs text-slate-700 leading-relaxed">
           <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-cyan-600" />
+            <Terminal className="w-4 h-4 text-[#006282]" />
             Passo a Passo de Continuidade no Antigravity IDE
           </h3>
 
           <div className="space-y-4">
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-2">
               <span className="font-bold text-slate-900">1. Subir Container Docker do PostgreSQL 16</span>
               <pre className="font-mono text-[11px] bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto">
                 {dockerComposeCode}
               </pre>
             </div>
 
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-2">
               <span className="font-bold text-slate-900">2. Variáveis de Ambiente no Antigravity (.env)</span>
               <pre className="font-mono text-[11px] bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto">
 DATABASE_URL="postgresql://doctoragua:doctoragua_secure_password_2026@localhost:5432/doctoragua360_db?schema=public"
@@ -284,7 +284,7 @@ API_PORT=3333
               </pre>
             </div>
 
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div className="p-4 bg-slate-50 rounded-lg border border-[#DDE3EA] space-y-2">
               <span className="font-bold text-slate-900">3. Gerar e Aplicar Migrações Prisma</span>
               <pre className="font-mono text-[11px] bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto">
 npx prisma migrate dev --name init_doctor_agua_schema
@@ -296,13 +296,13 @@ npx prisma generate
       )}
 
       {activeTab === 'MIGRACAO' && (
-        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-5 text-xs text-slate-700 leading-relaxed">
+        <div className="bg-white rounded-lg border border-[#DDE3EA]/90 p-6 shadow-xs space-y-5 text-xs text-slate-700 leading-relaxed">
           <h3 className="font-bold text-slate-900 text-sm">
             Estratégia de Desativação e Migração dos Softwares Legados
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div className="p-4 rounded-lg border border-[#DDE3EA] bg-slate-50 space-y-2">
               <span className="font-bold text-slate-900 block text-xs">Substituição do Field Control</span>
               <p className="text-slate-600 text-[11px]">
                 O Doctor Água 360 unifica a abertura de OS, agenda de técnicos com geolocalização em São Luís e checklist técnico com medição de TDS e pressão da água na mesma base onde estão os clientes.
@@ -312,7 +312,7 @@ npx prisma generate
               </div>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div className="p-4 rounded-lg border border-[#DDE3EA] bg-slate-50 space-y-2">
               <span className="font-bold text-slate-900 block text-xs">Substituição do QuantoSobra</span>
               <p className="text-slate-600 text-[11px]">
                 O estoque de refis (IBBL C+3, Everest Soft, Europa) agora é integrado ao ciclo semestral de vida útil do filtro, permitindo que uma OS concluída dê baixa imediata no almoxarifado da matriz.

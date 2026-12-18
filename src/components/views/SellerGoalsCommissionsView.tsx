@@ -84,7 +84,7 @@ export const SellerGoalsCommissionsView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Painel Comercial · Metas & Remuneração Variável"
         title="Minhas Metas e Comissões"

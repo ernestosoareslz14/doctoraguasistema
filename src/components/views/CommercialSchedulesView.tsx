@@ -79,7 +79,7 @@ export const CommercialSchedulesView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Vendas e Serviços · Agenda Técnica Integrada"
         title="Agendamentos Comerciais"
@@ -109,7 +109,7 @@ export const CommercialSchedulesView: React.FC = () => {
               aria-label="Data da agenda"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="h-9 px-3 rounded-lg border border-[#E2E8F0] text-xs font-medium text-[#0F172A]"
+              className="h-9 px-3 rounded-lg border border-[#DDE3EA] text-xs font-medium text-[#0F172A]"
             />
           }
         />
@@ -118,7 +118,7 @@ export const CommercialSchedulesView: React.FC = () => {
           {technicians.map((tech) => (
             <div
               key={tech.id}
-              className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-3"
+              className="p-4 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] space-y-3"
             >
               <div>
                 <div className="font-semibold text-[#0F172A] text-sm flex items-center gap-2">
@@ -137,7 +137,7 @@ export const CommercialSchedulesView: React.FC = () => {
                       className={`px-3 py-2 rounded-lg border text-xs flex items-center justify-between ${
                         busy
                           ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
-                          : 'bg-white border-[#E2E8F0] text-[#0F172A]'
+                          : 'bg-white border-[#DDE3EA] text-[#0F172A]'
                       }`}
                     >
                       <span className="da-tabular font-medium flex items-center gap-1.5">
@@ -158,7 +158,7 @@ export const CommercialSchedulesView: React.FC = () => {
 
       {/* Lista de Agendamentos Ativos */}
       <Card padding="none" className="overflow-hidden">
-        <div className="p-4 border-b border-[#E2E8F0]">
+        <div className="p-4 border-b border-[#DDE3EA]">
           <h3 className="text-sm font-semibold text-[#0F172A]">
             Agendamentos e Ordens Vinculadas ({scheduledOrders.length})
           </h3>

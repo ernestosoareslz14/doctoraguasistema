@@ -94,7 +94,7 @@ export const CustomerPortfolioView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Clientes e Atendimento · Carteira Comercial"
         title="Carteira de Clientes"
@@ -160,7 +160,7 @@ export const CustomerPortfolioView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px] border-collapse">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase text-[#64748B]">
+                <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[12px] font-semibold uppercase text-[#64748B]">
                   <th className="py-3 px-4">Cliente / Região</th>
                   <th className="py-3 px-4">Histórico</th>
                   <th className="py-3 px-4">Situação</th>
@@ -235,8 +235,8 @@ export const CustomerPortfolioView: React.FC = () => {
                   onClick={() => toggleCustomerReminder(rem.id)}
                   className={`p-3 rounded-lg border cursor-pointer transition-colors text-xs ${
                     rem.completed
-                      ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-60 line-through'
-                      : 'bg-white border-[#E2E8F0] hover:border-[#006282]'
+                      ? 'bg-[#F8FAFC] border-[#DDE3EA] opacity-60 line-through'
+                      : 'bg-white border-[#DDE3EA] hover:border-[#006282]'
                   }`}
                 >
                   <div className="font-semibold text-[#0F172A] flex justify-between">

@@ -53,7 +53,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
-        className="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-lg rounded-lg border border-[#DDE3EA] shadow-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
@@ -61,7 +61,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
           isBlocked ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'
         }`}>
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
               isBlocked ? 'bg-rose-600 text-white shadow-xs' : 'bg-amber-600 text-white shadow-xs'
             }`}>
               {isBlocked ? <ShieldAlert className="w-5 h-5" /> : <Trash2 className="w-5 h-5" />}
@@ -91,10 +91,10 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
         {/* Modal Body */}
         <div className="p-5 overflow-y-auto space-y-4 text-xs">
           {/* Cartão de Detalhes do Produto */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/90 space-y-2.5">
+          <div className="bg-slate-50 p-4 rounded-lg border border-[#DDE3EA]/90 space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10px] font-bold font-mono text-cyan-800 uppercase tracking-wider bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+                <span className="text-[10px] font-bold font-mono text-cyan-800 uppercase tracking-wider bg-[#E6F4F8] px-2 py-0.5 rounded border border-[#B3DCE8]">
                   SKU: {item.sku}
                 </span>
                 <h3 className="text-sm font-bold text-slate-900 mt-1">
@@ -106,7 +106,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-slate-600">
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DDE3EA] text-slate-600">
               <div>
                 <div className="text-[10px] text-slate-400 uppercase font-medium">Estoque Atual</div>
                 <div className="text-xs font-bold text-slate-900 font-mono">
@@ -130,7 +130,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
 
           {/* Bloqueio se houver reservas pendentes */}
           {isBlocked ? (
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-3">
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg space-y-3">
               <div className="flex items-start gap-2.5 text-rose-800">
                 <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
@@ -171,9 +171,9 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
           ) : (
             <>
               {/* Informativo de Soft Delete */}
-              <div className="p-3.5 bg-cyan-50/80 border border-cyan-200 rounded-xl space-y-1.5 text-cyan-900">
+              <div className="p-3.5 bg-[#E6F4F8]/80 border border-[#B3DCE8] rounded-lg space-y-1.5 text-cyan-900">
                 <div className="flex items-center gap-2 font-semibold text-xs text-cyan-950">
-                  <ShieldCheck className="w-4 h-4 text-cyan-700 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#006282] shrink-0" />
                   <span>Exclusão Lógica com Preservação de Histórico</span>
                 </div>
                 <p className="text-[11px] text-cyan-800 leading-relaxed">
@@ -189,7 +189,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
                 <select
                   value={selectedReasonPreset}
                   onChange={(e) => setSelectedReasonPreset(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-cyan-500"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#006282]"
                 >
                   <option value="Descontinuado pelo Fabricante">Descontinuado pelo Fabricante</option>
                   <option value="Substituído por Novo Modelo de Filtro">Substituído por Novo Modelo de Filtro</option>
@@ -204,12 +204,12 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
                   placeholder="Observação complementar (opcional)..."
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-cyan-500"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#006282]"
                 />
               </div>
 
               {/* Auditoria Info */}
-              <div className="p-3 bg-slate-100 rounded-xl border border-slate-200 text-[10px] text-slate-600 space-y-1">
+              <div className="p-3 bg-slate-100 rounded-lg border border-[#DDE3EA] text-[10px] text-slate-600 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-700">Responsável pela Ação:</span>
                   <span className="font-bold text-cyan-800 font-mono">
@@ -226,11 +226,11 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <div className="p-4 bg-slate-50 border-t border-[#DDE3EA] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
           >
             {isBlocked ? 'Fechar' : 'Cancelar'}
           </button>
@@ -239,7 +239,7 @@ export const DeleteStockItemModal: React.FC<DeleteStockItemModalProps> = ({
             <button
               type="button"
               onClick={handleConfirm}
-              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Confirmar Exclusão Lógica</span>

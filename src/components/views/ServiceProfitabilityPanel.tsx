@@ -102,7 +102,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
 
   if (!isAuthorized) {
     return (
-      <div className="bg-white rounded-xl border border-rose-200 p-8 text-center space-y-2">
+      <div className="bg-white rounded-lg border border-rose-200 p-8 text-center space-y-2">
         <ShieldAlert className="w-8 h-8 text-rose-600 mx-auto" />
         <h3 className="text-sm font-bold text-slate-900">Acesso Financeiro Restrito</h3>
         <p className="text-xs text-slate-600 max-w-md mx-auto">
@@ -136,7 +136,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Barra de Ações, Parâmetros e Exportação */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-[#006282]" />
@@ -177,7 +177,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
 
       {/* Parâmetros Configuráveis de Mão de Obra e Deslocamento */}
       {showParams && (
-        <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="bg-slate-50 rounded-lg border border-[#DDE3EA] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Mão de Obra (R$/hora)</label>
             <input
@@ -224,7 +224,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
       )}
 
       {/* Filtros por Período, Técnico, Bairro, Tipo e Margem Negativa */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
         <div>
           <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Início</label>
           <input
@@ -283,7 +283,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
           </select>
         </div>
         <div className="flex items-end">
-          <label className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 w-full cursor-pointer hover:bg-slate-50">
+          <label className="flex items-center gap-2 p-2 rounded-lg border border-[#DDE3EA] w-full cursor-pointer hover:bg-slate-50">
             <input
               type="checkbox"
               checked={onlyNegative}
@@ -296,7 +296,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
 
       {/* KPIs Separando Realizado vs Estimado */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-1">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="font-semibold">Faturado vs Recebido (Realizado)</span>
             <DollarSign className="w-4 h-4 text-[#006282]" />
@@ -312,7 +312,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-1">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="font-semibold">Materiais (Real) vs MO+Desl (Est.)</span>
             <Wrench className="w-4 h-4 text-sky-700" />
@@ -328,7 +328,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-1">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="font-semibold">Margem Estimada vs Caixa</span>
             {report.summary.estimatedContributionMargin >= 0 ? (
@@ -350,7 +350,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-1">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="font-semibold">Alertas de Margem & Custos</span>
             <AlertTriangle className="w-4 h-4 text-amber-600" />
@@ -365,7 +365,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
       </div>
 
       {/* Gráfico Recharts Comparativo */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
@@ -415,8 +415,8 @@ export const ServiceProfitabilityPanel: React.FC = () => {
       </div>
 
       {/* Tabela Detalhada de OS Concluídas */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white rounded-lg border border-[#DDE3EA] shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-[#DDE3EA] flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
             Detalhamento por Ordem de Serviço ({report.items.length})
           </span>
@@ -428,7 +428,7 @@ export const ServiceProfitabilityPanel: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-bold">
+              <tr className="bg-slate-50 border-b border-[#DDE3EA] text-[10px] uppercase text-slate-500 font-bold">
                 <th className="py-3 px-4">OS / Cliente</th>
                 <th className="py-3 px-4">Técnico / Bairro</th>
                 <th className="py-3 px-4 text-right">Faturado</th>

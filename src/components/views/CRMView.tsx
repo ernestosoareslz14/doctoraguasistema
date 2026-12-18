@@ -32,7 +32,7 @@ interface StageColumn {
 const STAGES: StageColumn[] = [
   { id: 'PROSPECCAO', label: 'Prospecção Inicial', color: 'border-slate-300 text-slate-700', badgeBg: 'bg-slate-100 text-slate-700' },
   { id: 'DIAGNOSTICO_AGUA', label: 'Diagnóstico & TDS', color: 'border-blue-300 text-blue-700', badgeBg: 'bg-blue-100 text-blue-700' },
-  { id: 'PROPOSTA', label: 'Proposta Comercial', color: 'border-cyan-300 text-cyan-700', badgeBg: 'bg-cyan-100 text-cyan-800' },
+  { id: 'PROPOSTA', label: 'Proposta Comercial', color: 'border-[#006282] text-[#006282]', badgeBg: 'bg-cyan-100 text-cyan-800' },
   { id: 'CONTRATO_LOCACAO', label: 'Contrato & Minuta', color: 'border-purple-300 text-purple-700', badgeBg: 'bg-purple-100 text-purple-800' },
   { id: 'FECHADO_GANHO', label: 'Fechado Ganho 🎉', color: 'border-emerald-300 text-emerald-700', badgeBg: 'bg-emerald-100 text-emerald-800' },
 ];
@@ -173,12 +173,12 @@ export const CRMView: React.FC = () => {
   }, [crmOpportunities, searchTerm]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* 1. Header do Módulo CRM */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#006282]" />
             <span className="text-xs da-tabular font-bold text-slate-500 uppercase">Pipeline Comercial & Conversão de Locações</span>
           </div>
           <h1 className="da-title-main mt-1">
@@ -193,7 +193,7 @@ export const CRMView: React.FC = () => {
           {canCreate && (
             <button
               onClick={() => setIsNewOppModalOpen(true)}
-              className="px-3.5 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 text-xs font-bold text-white bg-[#006282] hover:bg-[#004E68] rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Nova Oportunidade</span>
@@ -205,10 +205,10 @@ export const CRMView: React.FC = () => {
       {/* 2. Strip de 4 KPIs do Funil */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Pipeline Total */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Valor Total em Pipeline</span>
-            <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center font-bold">
               $
             </div>
           </div>
@@ -221,10 +221,10 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* MRR Potencial */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Receita Recorrente (MRR)</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -237,10 +237,10 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* Contratos Fechados */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Contratos Ganhos</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -253,10 +253,10 @@ export const CRMView: React.FC = () => {
         </div>
 
         {/* Taxa de Conversão */}
-        <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE3EA] shadow-xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span className="font-medium">Taxa de Conversão</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">
               %
             </div>
           </div>
@@ -270,7 +270,7 @@ export const CRMView: React.FC = () => {
       </div>
 
       {/* 3. Barra de Busca */}
-      <div className="bg-white p-3 rounded-xl border border-[#E2E8F0] shadow-xs flex items-center gap-3">
+      <div className="bg-white p-3 rounded-lg border border-[#DDE3EA] shadow-xs flex items-center gap-3">
         <Search className="w-4 h-4 text-slate-400 ml-2" />
         <input
           type="text"
@@ -283,7 +283,7 @@ export const CRMView: React.FC = () => {
 
       {/* Sugestões Preditivas de Pós-Venda & Renovação */}
       {predictiveRecommendations.filter(r => r.priority === 'CRITICA' || r.priority === 'ALTA' || r.priority === 'MEDIA').length > 0 && (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 space-y-3">
+        <div className="bg-white rounded-lg border border-[#DDE3EA] p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-[#0F172A]">
@@ -308,7 +308,7 @@ export const CRMView: React.FC = () => {
               .map(rec => (
                 <div
                   key={rec.purifierId}
-                  className="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-2"
+                  className="p-3 rounded-lg border border-[#DDE3EA] bg-[#F8FAFC] flex flex-col justify-between gap-2"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -365,10 +365,10 @@ export const CRMView: React.FC = () => {
           return (
             <div 
               key={stage.id} 
-              className="bg-slate-50/80 rounded-xl border border-[#E2E8F0] p-3.5 space-y-3 min-w-[240px]"
+              className="bg-slate-50/80 rounded-lg border border-[#DDE3EA] p-3.5 space-y-3 min-w-[240px]"
             >
               {/* Header da Coluna */}
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DDE3EA]">
                 <div>
                   <h3 className="font-bold text-slate-900 text-xs">{stage.label}</h3>
                   <span className="text-[10px] da-tabular text-slate-500">
@@ -386,7 +386,7 @@ export const CRMView: React.FC = () => {
                   stageOpps.map(opp => (
                     <div 
                       key={opp.id}
-                      className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs space-y-2 hover:border-cyan-400/60 transition-all text-xs"
+                      className="bg-white rounded-lg border border-[#DDE3EA] p-3.5 shadow-2xs space-y-2 hover:border-cyan-400/60 transition-all text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="font-bold text-slate-900 leading-snug">{opp.customerName}</div>
@@ -403,7 +403,7 @@ export const CRMView: React.FC = () => {
                           <span className="truncate">{opp.district}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Droplets className="w-3 h-3 text-cyan-600 shrink-0" />
+                          <Droplets className="w-3 h-3 text-[#006282] shrink-0" />
                           <span className="truncate font-medium text-slate-800">{opp.suggestedModel}</span>
                         </div>
                       </div>
@@ -450,7 +450,7 @@ export const CRMView: React.FC = () => {
                           {colIndex < STAGES.length - 1 && (
                             <button
                               onClick={() => advanceStage(opp.id, opp.stage)}
-                              className="px-2 py-1 text-[10px] font-bold text-cyan-700 hover:text-cyan-800 bg-cyan-50 hover:bg-cyan-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer ml-auto"
+                              className="px-2 py-1 text-[10px] font-bold text-[#006282] hover:text-cyan-800 bg-[#E6F4F8] hover:bg-cyan-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer ml-auto"
                               title="Avançar para próxima etapa"
                             >
                               <span>Avançar</span>
@@ -472,7 +472,7 @@ export const CRMView: React.FC = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 text-center text-slate-400 text-[11px] border border-dashed border-slate-200 rounded-xl">
+                  <div className="p-4 text-center text-slate-400 text-[11px] border border-dashed border-[#DDE3EA] rounded-lg">
                     Sem leads nesta etapa
                   </div>
                 )}
@@ -484,7 +484,7 @@ export const CRMView: React.FC = () => {
 
       {/* Resumo de Motivos de Perda */}
       {Object.keys(lossReasonsMap).length > 0 && (
-        <div className="bg-white rounded-xl border border-rose-200 p-4 text-xs space-y-2">
+        <div className="bg-white rounded-lg border border-rose-200 p-4 text-xs space-y-2">
           <div className="font-bold text-rose-900">Motivos de Perda Registrados no Funil</div>
           <div className="flex flex-wrap gap-2">
             {Object.entries(
@@ -528,7 +528,7 @@ export const CRMView: React.FC = () => {
               <select
                 value={lossReason}
                 onChange={(e) => setLossReason(e.target.value as NonNullable<CRMOpportunity['lossReason']>)}
-                className="w-full p-2.5 border border-slate-300 rounded-xl bg-white"
+                className="w-full p-2.5 border border-slate-300 rounded-lg bg-white"
               >
                 <option value="PRECO">Preço / Orçamento</option>
                 <option value="CONCORRENCIA">Fechou com Concorrência</option>
@@ -545,7 +545,7 @@ export const CRMView: React.FC = () => {
                 value={lossNotes}
                 onChange={(e) => setLossNotes(e.target.value)}
                 placeholder="Detalhes adicionais para análise comercial..."
-                className="w-full p-2 border border-slate-300 rounded-xl"
+                className="w-full p-2 border border-slate-300 rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -566,7 +566,7 @@ export const CRMView: React.FC = () => {
           <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-lg w-full p-5 space-y-3.5 shadow-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] flex items-center justify-center font-bold">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
@@ -588,7 +588,7 @@ export const CRMView: React.FC = () => {
                   value={formData.customerName}
                   onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
                   placeholder="Ex: Condomínio Atlântico ou Ana Paula"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -600,7 +600,7 @@ export const CRMView: React.FC = () => {
                     value={formData.contactPerson}
                     onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                     placeholder="Nome do responsável"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
 
@@ -611,7 +611,7 @@ export const CRMView: React.FC = () => {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="(98) 98800-0000"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                   />
                 </div>
               </div>
@@ -622,7 +622,7 @@ export const CRMView: React.FC = () => {
                   <select
                     value={formData.district}
                     onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="Jardim Renascença">Jardim Renascença</option>
                     <option value="Calhau">Calhau</option>
@@ -639,7 +639,7 @@ export const CRMView: React.FC = () => {
                   <select
                     value={formData.source}
                     onChange={(e) => setFormData({ ...formData, source: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50"
                   >
                     <option value="WHATSAPP">WhatsApp Direto</option>
                     <option value="INSTAGRAM">Instagram Direct</option>
@@ -658,7 +658,7 @@ export const CRMView: React.FC = () => {
                     value={formData.suggestedModel}
                     onChange={(e) => setFormData({ ...formData, suggestedModel: e.target.value })}
                     placeholder="Soft Star 220V"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                   />
                 </div>
 
@@ -667,7 +667,7 @@ export const CRMView: React.FC = () => {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none bg-slate-50 font-bold"
                   >
                     <option value="ALTA">Alta (Urgência)</option>
                     <option value="MEDIA">Média</option>
@@ -684,7 +684,7 @@ export const CRMView: React.FC = () => {
                     step="0.01"
                     value={formData.expectedValue}
                     onChange={(e) => setFormData({ ...formData, expectedValue: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular font-bold"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular font-bold"
                   />
                 </div>
 
@@ -695,7 +695,7 @@ export const CRMView: React.FC = () => {
                     step="0.01"
                     value={formData.monthlyRecurringValue}
                     onChange={(e) => setFormData({ ...formData, monthlyRecurringValue: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none da-tabular"
+                    className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none da-tabular"
                   />
                 </div>
               </div>
@@ -707,7 +707,7 @@ export const CRMView: React.FC = () => {
                   value={formData.waterQualityIssue}
                   onChange={(e) => setFormData({ ...formData, waterQualityIssue: e.target.value })}
                   placeholder="Ex: Cloro perceptível, gosto ferroso ou saturação de pré-filtro..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none"
+                  className="w-full px-3 py-2 border border-[#DDE3EA] rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -715,13 +715,13 @@ export const CRMView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsNewOppModalOpen(false)}
-                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="px-5 py-2 font-bold bg-[#006282] hover:bg-[#004E68] text-white rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   Cadastrar no Funil
                 </button>

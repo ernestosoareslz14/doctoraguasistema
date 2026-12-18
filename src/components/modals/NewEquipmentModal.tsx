@@ -171,11 +171,11 @@ export const NewEquipmentModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-lg max-w-xl w-full shadow-lg border border-[#DDE3EA] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-cyan-600/20">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-cyan-600/20">
               <Droplets className="w-5 h-5" />
             </div>
             <div>
@@ -197,7 +197,7 @@ export const NewEquipmentModal: React.FC = () => {
 
         {/* Error message */}
         {errorMsg && (
-          <div className="mx-6 mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 text-xs">
+          <div className="mx-6 mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 text-xs">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -206,9 +206,9 @@ export const NewEquipmentModal: React.FC = () => {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
           {/* Seção 1: Cliente e Endereço de Instalação */}
-          <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+          <div className="p-3.5 rounded-lg border border-[#DDE3EA] bg-slate-50/50 space-y-3">
             <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
-              <Building2 className="w-4 h-4 text-cyan-600" />
+              <Building2 className="w-4 h-4 text-[#006282]" />
               <span>Cliente & Local de Instalação</span>
             </div>
 
@@ -217,7 +217,7 @@ export const NewEquipmentModal: React.FC = () => {
               <select
                 value={selectedCustomerId}
                 onChange={e => setSelectedCustomerId(e.target.value)}
-                className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                className="w-full p-2.5 bg-white border border-[#DDE3EA] rounded-lg text-xs font-medium text-slate-800 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                 required
               >
                 {customers.map(c => (
@@ -237,7 +237,7 @@ export const NewEquipmentModal: React.FC = () => {
                 <select
                   value={selectedAddressId}
                   onChange={e => setSelectedAddressId(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
+                  className="w-full p-2.5 bg-white border border-[#DDE3EA] rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-[#006282]/20 focus:border-[#006282]"
                   required
                 >
                   {selectedCustomer.addresses.map(addr => (
@@ -247,7 +247,7 @@ export const NewEquipmentModal: React.FC = () => {
                   ))}
                 </select>
               ) : (
-                <div className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-600 text-xs">
+                <div className="p-2.5 bg-white border border-[#DDE3EA] rounded-lg text-slate-600 text-xs">
                   {selectedCustomer?.street ? `${selectedCustomer.street}, ${selectedCustomer.number} — ${selectedCustomer.district}` : 'Endereço padrão de São Luís'}
                 </div>
               )}
@@ -260,7 +260,7 @@ export const NewEquipmentModal: React.FC = () => {
                 value={locationInProperty}
                 onChange={e => setLocationInProperty(e.target.value)}
                 placeholder="Ex: Recepção 1º Andar, Copa Corporativa, Cozinha Gourmet"
-                className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
               />
             </div>
           </div>
@@ -272,7 +272,7 @@ export const NewEquipmentModal: React.FC = () => {
               <select
                 value={brand}
                 onChange={e => handleBrandChange(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-900"
               >
                 <option value="Everest Soft">Everest Soft</option>
                 <option value="IBBL">IBBL</option>
@@ -289,7 +289,7 @@ export const NewEquipmentModal: React.FC = () => {
                 value={model}
                 onChange={e => handleModelChange(e.target.value)}
                 placeholder="Ex: Soft Star Refrigerado"
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-900"
                 required
               />
             </div>
@@ -303,7 +303,7 @@ export const NewEquipmentModal: React.FC = () => {
                 value={serialNumber}
                 onChange={e => setSerialNumber(e.target.value)}
                 placeholder="EVR-STAR-10293"
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg font-mono text-xs text-slate-900"
                 required
               />
             </div>
@@ -313,7 +313,7 @@ export const NewEquipmentModal: React.FC = () => {
               <select
                 value={voltage}
                 onChange={e => setVoltage(e.target.value as any)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-900"
               >
                 <option value="220V">220V (Padrão São Luís)</option>
                 <option value="110V">110V</option>
@@ -327,16 +327,16 @@ export const NewEquipmentModal: React.FC = () => {
                 type="date"
                 value={installationDate}
                 onChange={e => setInstallationDate(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full p-2.5 bg-slate-50 border border-[#DDE3EA] rounded-lg text-xs"
               />
             </div>
           </div>
 
           {/* Seção 3: Refis Compatíveis & Modelo Atual */}
-          <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+          <div className="p-3.5 rounded-lg border border-[#DDE3EA] bg-slate-50/50 space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="font-semibold text-slate-700 flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-cyan-600" />
+                <Tag className="w-3.5 h-3.5 text-[#006282]" />
                 Refil Atualmente Instalado *
               </label>
               <span className="text-[10px] text-slate-400">Catálogo de Refis Homologados</span>
@@ -348,8 +348,8 @@ export const NewEquipmentModal: React.FC = () => {
                   key={ref} 
                   className={`flex items-center justify-between p-2 rounded-lg border cursor-pointer transition-all ${
                     refillModel === ref 
-                      ? 'bg-cyan-50 border-cyan-400 text-cyan-900 font-semibold shadow-xs' 
-                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#E6F4F8] border-cyan-400 text-cyan-900 font-semibold shadow-xs' 
+                      : 'bg-white border-[#DDE3EA] text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -358,11 +358,11 @@ export const NewEquipmentModal: React.FC = () => {
                       name="refillModelSelect"
                       checked={refillModel === ref}
                       onChange={() => setRefillModel(ref)}
-                      className="text-cyan-600 focus:ring-cyan-500"
+                      className="text-[#006282] focus:ring-[#006282]"
                     />
                     <span>{ref}</span>
                   </div>
-                  {refillModel === ref && <Check className="w-4 h-4 text-cyan-600" />}
+                  {refillModel === ref && <Check className="w-4 h-4 text-[#006282]" />}
                 </label>
               ))}
             </div>
@@ -374,7 +374,7 @@ export const NewEquipmentModal: React.FC = () => {
                 value={newRefillInput}
                 onChange={e => setNewRefillInput(e.target.value)}
                 placeholder="+ Cadastrar outro refil compatível..."
-                className="flex-1 p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                className="flex-1 p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
               />
               <button
                 type="button"
@@ -387,13 +387,13 @@ export const NewEquipmentModal: React.FC = () => {
           </div>
 
           {/* Seção 4: Regra de Troca & Cálculo Automático */}
-          <div className="p-4 rounded-xl border border-cyan-200 bg-gradient-to-br from-cyan-50/50 to-teal-50/40 space-y-3">
+          <div className="p-4 rounded-lg border border-[#B3DCE8] bg-gradient-to-br from-cyan-50/50 to-teal-50/40 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-700" />
+                <Clock className="w-4 h-4 text-[#006282]" />
                 <h4 className="font-bold text-slate-900 text-xs">Controle Automático da Próxima Troca</h4>
               </div>
-              <span className="text-[10px] font-semibold text-cyan-700 bg-cyan-100/70 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-semibold text-[#006282] bg-cyan-100/70 px-2 py-0.5 rounded-full">
                 Cálculo em Tempo Real
               </span>
             </div>
@@ -405,7 +405,7 @@ export const NewEquipmentModal: React.FC = () => {
                   type="date"
                   value={lastReplacementDate}
                   onChange={e => setLastReplacementDate(e.target.value)}
-                  className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs"
                   required
                 />
               </div>
@@ -415,7 +415,7 @@ export const NewEquipmentModal: React.FC = () => {
                 <select
                   value={cycleMonths}
                   onChange={e => setCycleMonths(Number(e.target.value))}
-                  className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800"
+                  className="w-full p-2 bg-white border border-[#DDE3EA] rounded-lg text-xs font-semibold text-slate-800"
                 >
                   <option value={6}>6 Meses (Padrão Comercial / Alta Demanda)</option>
                   <option value={9}>9 Meses (Everest Soft / Uso Moderado)</option>
@@ -425,11 +425,11 @@ export const NewEquipmentModal: React.FC = () => {
             </div>
 
             {/* Live Calculation Preview Banner */}
-            <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
+            <div className="p-3 rounded-lg bg-white border border-[#DDE3EA] shadow-xs flex items-center justify-between">
               <div>
                 <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Próxima Substituição Prevista</p>
                 <p className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 mt-0.5">
-                  <Calendar className="w-4 h-4 text-cyan-600" />
+                  <Calendar className="w-4 h-4 text-[#006282]" />
                   {new Date(nextDatePreview).toLocaleDateString('pt-BR')}
                 </p>
               </div>
@@ -446,17 +446,17 @@ export const NewEquipmentModal: React.FC = () => {
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#DDE3EA]">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl transition-colors font-semibold"
+              className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-lg transition-colors font-semibold"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-xl transition-all shadow-md shadow-cyan-600/20 flex items-center gap-1.5"
+              className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 rounded-lg transition-all shadow-md shadow-cyan-600/20 flex items-center gap-1.5"
             >
               <ShieldCheck className="w-4 h-4" />
               {equipmentToEdit ? 'Salvar Alterações' : 'Salvar Equipamento'}
