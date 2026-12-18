@@ -34,27 +34,47 @@ export const ReportsView: React.FC = () => {
     financialTransactions, 
     purifiers, 
     workOrders, 
-    filterReplacements, 
+    filterReplacements,
+    technicians,
+    stock,
     showToast 
   } = useApp();
 
-  // 1. Dados de Receita por Bairro de São Luís
+  const [techFilter, setTechFilter] = React.useState('TODOS');
+  const [districtFilter, setDistrictFilter] = React.useState('TODOS');
+  const [serviceFilter, setServiceFilter] = React.useState('TODOS');
+  const [categoryFilter, setCategoryFilter] = React.useState('TODOS');
+
+  const filteredOrders = useMemo(() => {
+    return workOrders.filter((w) => {
+      if (techFilter !== 'TODOS' && w.assignedTechId !== techFilter) return false;
+      if (districtFilter !== 'TODOS' && w.district !== districtFilter) return false;
+      if (serviceFilter !== 'TODOS' && w.type !== serviceFilter) return false;
+      return true;
+    });
+  }, [workOrders, techFilter, districtFilter, serviceFilter]);
+
+  // 1. Dados Reais de Receita e Parque por Bairro de São Luís (sem fallbacks fictícios)
   const districtData = useMemo(() => {
-    const districts = ['Jardim Renascença', 'Calhau', 'Ponta d\'Areia', 'Cohama', 'São Francisco', 'Olho d\'Água'];
-    return districts.map(district => {
-      // Filtrar purificadores no bairro
-      const count = purifiers.filter(p => (p.addressDistrict || '').includes(district)).length;
-      // Estimar faturamento por bairro com base nos purificadores e OS
-      const osCount = workOrders.filter(w => (w.district || '').includes(district)).length;
-      const revenue = (count * 180) + (osCount * 120);
+    const districts = Array.from(
+      new Set([
+        ...purifiers.map((p) => p.addressDistrict).filter(Boolean) as string[],
+        ...filteredOrders.map((w) => w.district).filter(Boolean),
+      ])
+    );
+    return districts.map((district) => {
+      const count = purifiers.filter((p) => (p.addressDistrict || '') === district).length;
+      const osRevenue = filteredOrders
+        .filter((w) => w.district === district && w.status === 'CONCLUIDA')
+        .reduce((acc, w) => acc + (w.totalAmount || 0), 0);
       return {
-        name: district.replace('Jardim ', '').replace('d\'', ''),
+        name: district.replace('Jardim ', '').replace("d'", ''),
         fullName: district,
-        faturamento: revenue > 0 ? revenue : 1200,
-        purificadores: count > 0 ? count : 4,
+        faturamento: Number(osRevenue.toFixed(2)),
+        purificadores: count,
       };
     });
-  }, [purifiers, workOrders]);
+  }, [purifiers, filteredOrders]);
 
   // 2. Dados por Marca de Purificador
   const brandData = useMemo(() => {
@@ -80,7 +100,7 @@ export const ReportsView: React.FC = () => {
       'Corretiva': 0,
     };
 
-    workOrders.forEach(w => {
+    filteredOrders.forEach(w => {
       if (w.type === 'TROCA_REFIL') types['Troca Refil']++;
       else if (w.type === 'INSTALACAO_PURIFICADOR' || w.type === 'INSTALACAO_NOVA') types['Instalação']++;
       else if (w.type === 'HIGIENIZACAO_PREVENTIVA') types['Higienização']++;
@@ -88,7 +108,19 @@ export const ReportsView: React.FC = () => {
     });
 
     return Object.entries(types).map(([name, total]) => ({ name, total }));
-  }, [workOrders]);
+  }, [filteredOrders]);
+
+  // Clientes sem manutenção há mais de 6 meses (dados reais)
+  const customersWithoutMaintenance = useMemo(() => {
+    const cutoff = new Date();
+    cutoff.setMonth(cutoff.getMonth() - 6);
+    const cutoffIso = cutoff.toISOString().slice(0, 10);
+    return purifiers.filter((p) => {
+      if (districtFilter !== 'TODOS' && p.addressDistrict !== districtFilter) return false;
+      const last = (p.lastReplacementDate || p.installationDate || '').slice(0, 10);
+      return !last || last < cutoffIso;
+    });
+  }, [purifiers, districtFilter]);
 
   // KPIs
   const totalRevenue = useMemo(() => {
@@ -99,7 +131,7 @@ export const ReportsView: React.FC = () => {
 
   const replacementRate = useMemo(() => {
     const onTime = filterReplacements.filter(f => f.status === 'EM_DIA').length;
-    return filterReplacements.length > 0 ? ((onTime / filterReplacements.length) * 100).toFixed(1) : '94.2';
+    return filterReplacements.length > 0 ? ((onTime / filterReplacements.length) * 100).toFixed(1) : '0.0';
   }, [filterReplacements]);
 
   // Exportar Relatório Executivo CSV

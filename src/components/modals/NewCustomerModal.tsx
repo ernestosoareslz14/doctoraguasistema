@@ -47,6 +47,10 @@ export const NewCustomerModal: React.FC = () => {
   const [email, setEmail] = useState('');
   const [origin, setOrigin] = useState<CustomerOrigin>('WHATSAPP');
   const [consentCommunication, setConsentCommunication] = useState(true);
+  const [consentWhatsapp, setConsentWhatsapp] = useState(true);
+  const [consentEmail, setConsentEmail] = useState(false);
+  const [consentSms, setConsentSms] = useState(false);
+  const [consentOrigin, setConsentOrigin] = useState('CADASTRO_LOJA');
   const [notes, setNotes] = useState('');
 
   // Multiple Addresses State
@@ -251,7 +255,12 @@ export const NewCustomerModal: React.FC = () => {
       zipCode: primaryAddress.zipCode,
       referencePoint: primaryAddress.referencePoint?.trim(),
       origin,
-      consentCommunication,
+      consentCommunication: consentWhatsapp || consentEmail || consentSms || consentCommunication,
+      consentWhatsapp,
+      consentEmail,
+      consentSms,
+      consentDate: new Date().toISOString(),
+      consentOrigin,
       notes: notes.trim() || undefined,
       addresses: customerAddresses,
       contacts: customerContacts,
@@ -555,7 +564,31 @@ export const NewCustomerModal: React.FC = () => {
                     />
                     <div>
                       <span className="font-semibold text-slate-800 block text-xs">Consentimento de Comunicação (LGPD)</span>
-                      <span className="text-[10px] text-slate-500 block leading-tight">Autoriza lembretes de troca de refil e agendamentos via WhatsApp.</span>
+                      <span className="text-[10px] text-slate-500 block leading-tight">Autoriza lembretes de troca de refil e agendamentos por canal:</span>
+                      <div className="flex flex-wrap gap-3 mt-1.5 text-[11px] text-slate-700">
+                        <label className="inline-flex items-center gap-1">
+                          <input type="checkbox" checked={consentWhatsapp} onChange={(e) => { setConsentWhatsapp(e.target.checked); setConsentCommunication(e.target.checked); }} />
+                          WhatsApp
+                        </label>
+                        <label className="inline-flex items-center gap-1">
+                          <input type="checkbox" checked={consentEmail} onChange={(e) => setConsentEmail(e.target.checked)} />
+                          E-mail
+                        </label>
+                        <label className="inline-flex items-center gap-1">
+                          <input type="checkbox" checked={consentSms} onChange={(e) => setConsentSms(e.target.checked)} />
+                          SMS
+                        </label>
+                        <select
+                          value={consentOrigin}
+                          onChange={(e) => setConsentOrigin(e.target.value)}
+                          className="border border-slate-200 rounded px-1.5 py-0.5 text-[10px] bg-white"
+                        >
+                          <option value="CADASTRO_LOJA">Origem: Loja</option>
+                          <option value="WHATSAPP">Origem: WhatsApp</option>
+                          <option value="CONTRATO">Origem: Contrato</option>
+                          <option value="PORTAL_CLIENTE">Origem: Portal</option>
+                        </select>
+                      </div>
                     </div>
                   </label>
                 </div>

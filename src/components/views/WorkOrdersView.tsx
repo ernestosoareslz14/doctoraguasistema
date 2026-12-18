@@ -36,6 +36,10 @@ import {
   FileDown
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import {
+  DEFAULT_CONFERENCE_CONFIG,
+  evaluateWorkOrderEvidence,
+} from '../../services/workOrderAuditService';
 import BrandLogo from '../BrandLogo';
 import logoColorida from '../../assets/brand/logo-doctor-agua-colorida.png';
 import {
@@ -79,6 +83,7 @@ export const WorkOrdersView: React.FC = () => {
     stock,
     customers,
     purifiers,
+    reviewWorkOrderConferenceAction,
     showToast
   } = useApp();
 
@@ -88,11 +93,14 @@ export const WorkOrdersView: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<'ALL' | WorkOrderType>('ALL');
   const [techFilter, setTechFilter] = useState<string>('ALL');
   const [localSearch, setLocalSearch] = useState('');
+  const [onlyForConference, setOnlyForConference] = useState(false);
+  const [maxConferenceDistance, setMaxConferenceDistance] = useState<number>(DEFAULT_CONFERENCE_CONFIG.maxCheckInDistanceMeters);
+  const [conferenceNotesInput, setConferenceNotesInput] = useState('');
 
   // OS selecionada para visualização/edição
   const [activeOrder, setActiveOrder] = useState<WorkOrder | null>(null);
   const [activeTab, setActiveTab] = useState<
-    'chamado' | 'checklist' | 'laudo' | 'materiais' | 'fotos' | 'assinatura' | 'historico' | 'satisfacao'
+    'chamado' | 'checklist' | 'laudo' | 'materiais' | 'fotos' | 'assinatura' | 'conferencia' | 'historico' | 'satisfacao'
   >('chamado');
 
   // Modal de Impressão / PDF
@@ -182,8 +190,12 @@ export const WorkOrdersView: React.FC = () => {
     const matchesPriority = priorityFilter === 'ALL' || order.priority === priorityFilter;
     const matchesType = typeFilter === 'ALL' || order.type === typeFilter;
     const matchesTech = techFilter === 'ALL' || order.assignedTechId === techFilter;
+    const matchesConference =
+      !onlyForConference ||
+      (order.status === 'CONCLUIDA' &&
+        (!order.conferenceStatus || order.conferenceStatus === 'PENDENTE_CONFERENCIA' || order.conferenceStatus === 'CONTESTADA'));
 
-    return matchesSearch && matchesStatus && matchesPriority && matchesType && matchesTech;
+    return matchesSearch && matchesStatus && matchesPriority && matchesType && matchesTech && matchesConference;
   });
 
   // Métricas rápidas de contagem
@@ -352,6 +364,21 @@ export const WorkOrdersView: React.FC = () => {
           >
             <Smartphone className="w-3.5 h-3.5 text-slate-500" />
             <span>Visão Mobile do Técnico</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOnlyForConference((p) => !p)}
+            className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition-all flex items-center gap-1.5 ${
+              onlyForConference
+                ? 'bg-amber-500 text-white border-amber-600'
+                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>
+              OS para Conferir ({workOrders.filter((w) => w.status === 'CONCLUIDA' && (!w.conferenceStatus || w.conferenceStatus === 'PENDENTE_CONFERENCIA')).length})
+            </span>
           </button>
 
           {hasPermission('ordens_servico', 'canCreate') && (
@@ -774,6 +801,16 @@ export const WorkOrdersView: React.FC = () => {
               >
                 <PenTool className="w-3.5 h-3.5" />
                 <span>Assinatura Digital</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('conferencia')}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === 'conferencia' ? 'bg-[#006282] text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Conferência</span>
               </button>
 
               <button
@@ -1344,6 +1381,163 @@ export const WorkOrdersView: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* ABA: CONFERÊNCIA DE EVIDÊNCIAS (MÓDULOS 04 E 05) */}
+              {activeTab === 'conferencia' && (() => {
+                const cust = customers.find((c) => c.id === activeOrder.customerId);
+                const evalRes = evaluateWorkOrderEvidence(activeOrder, cust, {
+                  maxCheckInDistanceMeters: maxConferenceDistance,
+                  minExecutionRatioOfAverage: 0.35,
+                });
+                const canReviewConf = currentUser?.role === 'ADMIN' || currentUser?.role === 'GERENTE';
+                const hasCoords = typeof activeOrder.checkInLat === 'number' && typeof activeOrder.checkInLng === 'number';
+                return (
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-bold uppercase text-slate-500">Indicador de Conformidade</div>
+                        <div className="text-lg font-bold text-slate-900 da-tabular">
+                          {evalRes.score}/{evalRes.maxScore} evidências ({evalRes.compliancePercent}%)
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label className="text-[11px] text-slate-600">Raio máx. GPS (m):</label>
+                        <input
+                          type="number"
+                          min="50"
+                          step="50"
+                          value={maxConferenceDistance}
+                          onChange={(e) => setMaxConferenceDistance(Number(e.target.value) || 300)}
+                          className="w-20 p-1.5 border border-slate-300 rounded-lg text-xs da-tabular bg-white"
+                        />
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                          evalRes.conferenceStatus === 'APROVADA'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : evalRes.conferenceStatus === 'CONTESTADA'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {evalRes.conferenceStatus.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                    </div>
+
+                    {evalRes.isSuspicious && (
+                      <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
+                        <div className="font-bold flex items-center gap-1.5">
+                          <AlertTriangle className="w-4 h-4 text-rose-600" />
+                          OS Sinalizada para Conferência Detalhada
+                        </div>
+                        <ul className="list-disc pl-5 text-[11px] space-y-0.5">
+                          {evalRes.suspiciousReasons.map((r, i) => (
+                            <li key={i}>{r}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Grade Lado a Lado */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                        <div className="font-bold text-slate-800">1. Check-in / Check-out & Distância GPS</div>
+                        <div>Check-in: <strong className="da-tabular">{activeOrder.checkInAt ? new Date(activeOrder.checkInAt).toLocaleString('pt-BR') : 'Não registrado'}</strong></div>
+                        <div>Check-out: <strong className="da-tabular">{activeOrder.checkOutAt || activeOrder.completedAt ? new Date(activeOrder.checkOutAt || activeOrder.completedAt!).toLocaleString('pt-BR') : 'Não registrado'}</strong></div>
+                        <div>Execução: <strong className="da-tabular">{evalRes.executionMinutes !== null ? `${evalRes.executionMinutes} min` : '—'}</strong> (média: {evalRes.expectedAverageMinutes} min)</div>
+                        <div>Distância até cliente: <strong className="da-tabular">{evalRes.checkInDistanceMeters !== null ? `${evalRes.checkInDistanceMeters} m` : 'Sem coordenadas'}</strong></div>
+                        {hasCoords && (
+                          <a
+                            href={`https://www.openstreetmap.org/?mlat=${activeOrder.checkInLat}&mlon=${activeOrder.checkInLng}#map=16/${activeOrder.checkInLat}/${activeOrder.checkInLng}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-block text-[#006282] underline font-semibold text-[11px]"
+                          >
+                            Abrir ponto GPS no mapa
+                          </a>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                        <div className="font-bold text-slate-800">2. Checklist & Materiais Aplicados</div>
+                        <div>Checklist completo: <strong>{evalRes.evidences.hasCompletedChecklist ? 'Sim' : 'Pendente'}</strong> ({(activeOrder.checklists || []).length} item(ns))</div>
+                        <div>Materiais aplicados: <strong>{(activeOrder.materialsUsed || []).length} item(ns)</strong></div>
+                        {(activeOrder.materialsUsed || []).map((m) => (
+                          <div key={m.id} className="text-[11px] text-slate-600">• {m.quantity}x {m.name}</div>
+                        ))}
+                      </div>
+
+                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-2">
+                        <div className="font-bold text-slate-800">3. Fotos Antes e Depois ({(activeOrder.photos || []).length})</div>
+                        {(activeOrder.photos || []).length === 0 ? (
+                          <span className="text-rose-600">Nenhuma foto registrada.</span>
+                        ) : (
+                          <div className="flex gap-2 flex-wrap">
+                            {(activeOrder.photos || []).map((ph) => (
+                              <div key={ph.id} className="border rounded p-1 text-[10px]">
+                                <img src={ph.url} alt={ph.type} className="w-20 h-14 object-cover rounded" />
+                                <div className="font-semibold mt-0.5">{ph.type}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                        <div className="font-bold text-slate-800">4. Assinatura do Cliente</div>
+                        <div>Assinante: <strong>{activeOrder.clientSignerName || 'Não registrado'}</strong></div>
+                        {activeOrder.clientSignature ? (
+                          activeOrder.clientSignature.startsWith('data:image/') ? (
+                            <img src={activeOrder.clientSignature} alt="Assinatura" className="h-12 border rounded bg-white p-1" />
+                          ) : (
+                            <div className="text-emerald-700 font-semibold">{activeOrder.clientSignature}</div>
+                          )
+                        ) : (
+                          <span className="text-rose-600">Sem assinatura registrada.</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Aprovação / Contestação pelo Gerente ou Admin */}
+                    {canReviewConf && (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <label className="block font-bold text-slate-800">Parecer da Conferência (obrigatório para contestar)</label>
+                        <textarea
+                          rows={2}
+                          value={conferenceNotesInput}
+                          onChange={(e) => setConferenceNotesInput(e.target.value)}
+                          placeholder="Descreva observações ou motivo da contestação..."
+                          className="w-full p-2 border border-slate-300 rounded-xl bg-white"
+                        />
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const res = reviewWorkOrderConferenceAction(activeOrder.id, 'CONTESTADA', conferenceNotesInput);
+                              if (res.success) {
+                                setActiveOrder({ ...activeOrder, conferenceStatus: 'CONTESTADA', conferenceNotes: conferenceNotesInput });
+                              }
+                            }}
+                            className="px-3.5 py-2 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700"
+                          >
+                            Contestar OS
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const res = reviewWorkOrderConferenceAction(activeOrder.id, 'APROVADA', conferenceNotesInput);
+                              if (res.success) {
+                                setActiveOrder({ ...activeOrder, conferenceStatus: 'APROVADA', conferenceNotes: conferenceNotesInput || 'Aprovada' });
+                              }
+                            }}
+                            className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700"
+                          >
+                            Aprovar Evidências
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* ABA 8: PESQUISA DE SATISFAÇÃO (NPS) */}
               {activeTab === 'satisfacao' && (

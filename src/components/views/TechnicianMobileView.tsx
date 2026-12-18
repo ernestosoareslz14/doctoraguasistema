@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Smartphone, 
   MapPin, 
@@ -25,10 +25,20 @@ import {
   Award,
   Sparkles,
   Info,
-  Calendar
+  Calendar,
+  Wifi,
+  WifiOff,
+  RefreshCw
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { OccurrenceType, WorkOrderStatus } from '../../types';
+import {
+  OFFLINE_QUEUE_STORAGE_KEY,
+  OfflineQueuedEvent,
+  enqueueOfflineEvent,
+  flushOfflineQueue,
+} from '../../services/offlineSyncService';
+import { GPS_LGPD_TERM_VERSION } from '../../services/auditLgpdBackupService';
 
 export const TechnicianMobileView: React.FC = () => {
   const { 
@@ -62,6 +72,14 @@ export const TechnicianMobileView: React.FC = () => {
   // Modais de Controle
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
   const [consentCheckbox, setConsentCheckbox] = useState(false);
+  const [firstAccessAccepted, setFirstAccessAccepted] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(`da360_tech_lgpd_${currentTech.id}`);
+      return saved ? JSON.parse(saved)?.version === GPS_LGPD_TERM_VERSION : false;
+    } catch {
+      return false;
+    }
+  });
   const [isPauseModalOpen, setIsPauseModalOpen] = useState(false);
   const [pauseReason, setPauseReason] = useState('Intervalo intrajornada para almoço e descanso regulamentar');
   const [isOccurrenceModalOpen, setIsOccurrenceModalOpen] = useState(false);
@@ -80,6 +98,65 @@ export const TechnicianMobileView: React.FC = () => {
   const [clientSignerName, setClientSignerName] = useState<string>(activeOrder?.clientSignerName || '');
   const [clientSignature, setClientSignature] = useState<string>(activeOrder?.clientSignature || '');
   const [completionNotes, setCompletionNotes] = useState<string>('Substituição do refil e teste de pureza realizados com total conformidade.');
+
+  // Resiliência em conexão instável / offline
+  const [browserOnline, setBrowserOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [simulateOffline, setSimulateOffline] = useState<boolean>(false);
+  const [offlineQueue, setOfflineQueue] = useState<OfflineQueuedEvent[]>(() => {
+    try {
+      const raw = localStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const isConnectionOnline = browserOnline && !simulateOffline;
+
+  useEffect(() => {
+    const onOnline = () => setBrowserOnline(true);
+    const onOffline = () => setBrowserOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, JSON.stringify(offlineQueue));
+  }, [offlineQueue]);
+
+  const handleSyncOfflineQueue = () => {
+    if (!isConnectionOnline || offlineQueue.length === 0) return;
+    const result = flushOfflineQueue(offlineQueue, (ev) => {
+      if (ev.actionType === 'WORK_ORDER_COMPLETE') {
+        const p = ev.payload as {
+          techId: string;
+          lat?: number;
+          lng?: number;
+          completionData: Parameters<typeof completeWorkOrderWithFullData>[1];
+        };
+        registerWorkOrderCheckOut(ev.workOrderId, p.techId, { lat: p.lat, lng: p.lng });
+        completeWorkOrderWithFullData(ev.workOrderId, p.completionData);
+        return true;
+      }
+      return false;
+    });
+    setOfflineQueue(result.remainingQueue);
+    if (result.syncedCount > 0) {
+      showToast(`${result.syncedCount} operação(ões) de campo sincronizada(s) com sucesso.`, 'success');
+    }
+  };
+
+  useEffect(() => {
+    if (isConnectionOnline && offlineQueue.length > 0) {
+      handleSyncOfflineQueue();
+    }
+  }, [isConnectionOnline]);
 
   const isWorkdayActive = currentTech.workdayStatus === 'EM_JORNADA';
   const isWorkdayPaused = currentTech.workdayStatus === 'EM_PAUSA';
@@ -119,14 +196,7 @@ export const TechnicianMobileView: React.FC = () => {
       return;
     }
 
-    // Registrar Check-out com coordenadas
-    registerWorkOrderCheckOut(activeOrder.id, currentTech.id, {
-      lat: currentTech.latitude,
-      lng: currentTech.longitude,
-    });
-
-    // Concluir OS com dados completos
-    completeWorkOrderWithFullData(activeOrder.id, {
+    const completionData = {
       waterPressureBar: Number(pressure),
       tdsPpmInput: Number(tdsIn),
       tdsPpmOutput: Number(tdsOut),
@@ -135,7 +205,39 @@ export const TechnicianMobileView: React.FC = () => {
       signerName: clientSignerName || activeOrder.customerName,
       signature: clientSignature || `Assinatura digital coletada em tela por ${clientSignerName || activeOrder.customerName}`,
       completionNotes,
+    };
+
+    if (!isConnectionOnline) {
+      const enqueued = enqueueOfflineEvent(offlineQueue, {
+        idempotencyKey: `complete-${activeOrder.id}`,
+        actionType: 'WORK_ORDER_COMPLETE',
+        workOrderId: activeOrder.id,
+        workOrderCode: activeOrder.code,
+        payload: {
+          techId: currentTech.id,
+          lat: currentTech.latitude,
+          lng: currentTech.longitude,
+          completionData,
+        },
+      });
+      setOfflineQueue(enqueued.queue);
+      showToast(
+        enqueued.added
+          ? `Conexão instável: conclusão e evidências da ${activeOrder.code} salvas na fila offline.`
+          : `Operação da ${activeOrder.code} já está na fila offline aguardando conexão.`,
+        'alert'
+      );
+      return;
+    }
+
+    // Registrar Check-out com coordenadas
+    registerWorkOrderCheckOut(activeOrder.id, currentTech.id, {
+      lat: currentTech.latitude,
+      lng: currentTech.longitude,
     });
+
+    // Concluir OS com dados completos
+    completeWorkOrderWithFullData(activeOrder.id, completionData);
   };
 
   const handleSubmitOccurrence = (e: React.FormEvent) => {
@@ -195,7 +297,80 @@ export const TechnicianMobileView: React.FC = () => {
             <div className="text-[10px] text-slate-400">OS Concluídas Hoje</div>
           </div>
         </div>
+
+        {/* Barra de Conectividade e Fila Offline (Homologação de Conexão Instável) */}
+        <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5">
+            {isConnectionOnline ? (
+              <>
+                <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-emerald-300 font-semibold">Conectado</span>
+              </>
+            ) : (
+              <>
+                <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-amber-300 font-semibold">
+                  Modo Offline ({offlineQueue.length} pendente{offlineQueue.length === 1 ? '' : 's'})
+                </span>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            {offlineQueue.length > 0 && isConnectionOnline && (
+              <button
+                type="button"
+                onClick={handleSyncOfflineQueue}
+                className="px-2 py-0.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-semibold flex items-center gap-1"
+              >
+                <RefreshCw className="w-3 h-3" />
+                Sincronizar
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSimulateOffline((prev) => !prev)}
+              className={`px-2 py-0.5 rounded border text-[10px] font-semibold ${
+                simulateOffline
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+              }`}
+              title="Simular conexão instável para testar fila offline"
+            >
+              {simulateOffline ? 'Restaurar Rede' : 'Simular Offline'}
+            </button>
+          </div>
+        </div>
       </div>
+
+      {/* Aviso LGPD no Primeiro Acesso ao App */}
+      {!firstAccessAccepted && (
+        <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-4 text-xs space-y-2 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-cyan-950 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[#006282]" />
+              Aviso de Privacidade LGPD (Primeiro Acesso)
+            </span>
+            <span className="text-[10px] font-bold text-[#006282] da-tabular">{GPS_LGPD_TERM_VERSION}</span>
+          </div>
+          <p className="text-cyan-900 leading-relaxed">
+            A localização do aplicativo é coletada <strong>somente durante o expediente</strong> e exclusivamente para fins profissionais (roteirização, check-in/out e segurança).
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              localStorage.setItem(
+                `da360_tech_lgpd_${currentTech.id}`,
+                JSON.stringify({ version: GPS_LGPD_TERM_VERSION, acceptedAt: new Date().toISOString() })
+              );
+              setFirstAccessAccepted(true);
+              showToast(`Ciência registrada (${GPS_LGPD_TERM_VERSION}).`, 'success');
+            }}
+            className="w-full py-2 bg-[#006282] text-white font-bold rounded-lg hover:bg-[#004d66]"
+          >
+            Li e estou ciente ({GPS_LGPD_TERM_VERSION})
+          </button>
+        </div>
+      )}
 
       {/* 2. Cartão de Controle da Jornada & Ponto com Aviso Legal LGPD */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-sm space-y-3">
@@ -569,7 +744,7 @@ export const TechnicianMobileView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">Aviso de Monitoramento GPS</h3>
-                <span className="text-[10px] text-cyan-700 da-tabular">Conformidade Legal & LGPD</span>
+                <span className="text-[10px] text-cyan-700 da-tabular">Conformidade Legal & LGPD · Termo {GPS_LGPD_TERM_VERSION}</span>
               </div>
             </div>
 

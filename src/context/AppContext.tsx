@@ -45,8 +45,44 @@ import {
   StockLocation,
   StockLocationBalance,
   StockMovementRecord,
-  StockControlPolicy
+  StockControlPolicy,
+  CashRegisterSession,
+  SalePaymentEntry,
+  BackupLogEntry,
+  AiUsageRecord,
+  AiQuotaConfig,
+  AiChannelType
 } from '../types';
+import {
+  AI_QUOTA_CONFIG_STORAGE_KEY,
+  AI_USAGE_RECORDS_STORAGE_KEY,
+  AiMonthlySummary,
+  DEFAULT_AI_QUOTA_CONFIG,
+  summarizeMonthlyAiUsage,
+  tryRegisterAiUsage,
+} from '../services/aiQuotaService';
+import {
+  computeObjectDiff,
+  formatFortalezaTimestamp,
+  isBackupOverdue24h,
+  anonymizeCustomerRecord as svcAnonymizeCustomer,
+  buildCustomerLgpdExportPackage,
+  GPS_LGPD_TERM_VERSION,
+} from '../services/auditLgpdBackupService';
+import {
+  ImportEntityType,
+  ImportValidationReport,
+  executeTransactionalBatchImport,
+} from '../services/dataImportService';
+import {
+  openCashRegisterSession as svcOpenCashSession,
+  registerCashSessionMovement as svcRegisterCashMovement,
+  finalizePdvSale as svcFinalizePdvSale,
+  cancelPdvSale as svcCancelPdvSale,
+  closeCashRegisterSession as svcCloseCashSession,
+  PdvCartLineInput,
+  CashClosingSummary
+} from '../services/pdvCashService';
 import {
   ensureDefaultLocations,
   getStoreLocation,
@@ -104,6 +140,25 @@ interface AppContextType {
   renewSession: () => void;
   sessionToken: string | null;
   sessionExpiresAt: string | null;
+
+  // Backup Diário & LGPD (Admin)
+  backupLogs: BackupLogEntry[];
+  backupOverdueInfo: { overdue: boolean; hoursSinceLastSuccess: number | null; lastSuccess?: BackupLogEntry };
+  registerBackupExecutionAction: (params: { status: 'SUCESSO' | 'FALHA'; destinationType?: 'LOCAL' | 'S3'; destinationPath?: string; errorMessage?: string }) => void;
+  anonymizeCustomerLgpdAction: (customerId: string) => { success: boolean; message: string };
+  exportCustomerLgpdPackageAction: (customerId: string) => ReturnType<typeof buildCustomerLgpdExportPackage> | null;
+  canUndoLastImport: boolean;
+  lastImportInfo: { entityType: ImportEntityType; summary: { imported: number; updated: number; ignored: number; errors: number }; createdAt: string } | null;
+  executeDataImportAction: (entityType: ImportEntityType, validation: ImportValidationReport) => { imported: number; updated: number; ignored: number; errors: number };
+  undoLastDataImportAction: () => { success: boolean; message: string };
+
+  // Conferência de Evidências da OS & Franquia de IA
+  reviewWorkOrderConferenceAction: (orderId: string, decision: 'APROVADA' | 'CONTESTADA', notes: string) => { success: boolean; message: string };
+  aiUsageRecords: AiUsageRecord[];
+  aiQuotaConfig: AiQuotaConfig;
+  aiMonthlySummary: AiMonthlySummary;
+  updateAiQuotaConfigAction: (next: Partial<AiQuotaConfig>) => void;
+  registerAiUsageAction: (params: { channel: AiChannelType; tokensUsed: number; interactionsCount?: number }) => { allowed: boolean; message?: string };
 
   // Gerenciamento de Usuários
   users: User[];
@@ -276,8 +331,22 @@ interface AppContextType {
   addFinancialTransaction: (data: Partial<FinancialTransaction>) => void;
   updateTransactionStatus: (id: string, status: TransactionStatus, paymentDate?: string) => void;
 
-  // Gestão Comercial, Vendas (PDV) & Orçamentos
+  // Gestão Comercial, Vendas (PDV) & Caixa
   sales: SaleRecord[];
+  cashSessions: CashRegisterSession[];
+  activeCashSession: CashRegisterSession | null;
+  openCashSessionAction: (params: { unitName: string; openingAmount: number }) => { success: boolean; message: string };
+  registerCashMovementAction: (params: { type: 'SANGRIA' | 'SUPRIMENTO'; amount: number; reason: string }) => { success: boolean; message: string };
+  finalizePdvSaleAction: (params: {
+    cart: PdvCartLineInput[];
+    discountAmount: number;
+    payments: Omit<SalePaymentEntry, 'id'>[];
+    customer?: Customer | null;
+    notes?: string;
+    discountApprovedBy?: string;
+  }) => { success: boolean; message: string; sale?: SaleRecord };
+  cancelPdvSaleAction: (saleId: string, cancelReason: string) => { success: boolean; message: string };
+  closeCashSessionAction: (params: { countedAmount: number; justification?: string }) => { success: boolean; message: string; summary?: CashClosingSummary };
   addSale: (data: Partial<SaleRecord>) => SaleRecord;
   cancelSale: (saleId: string, reason: string) => void;
   commercialGoals: CommercialGoal[];
@@ -440,6 +509,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [maintenanceLogs, setMaintenanceLogs] = useState<MaintenanceLog[]>([]);
   const [financialTransactions, setFinancialTransactions] = useState<FinancialTransaction[]>([]);
   const [sales, setSales] = useState<SaleRecord[]>([]);
+  const [cashSessions, setCashSessions] = useState<CashRegisterSession[]>(() => {
+    try {
+      const saved = localStorage.getItem('da360_cash_sessions');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [backupLogs, setBackupLogs] = useState<BackupLogEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem('da360_backup_logs');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [lastImportSnapshot, setLastImportSnapshot] = useState<{
+    entityType: ImportEntityType;
+    summary: { imported: number; updated: number; ignored: number; errors: number };
+    createdAt: string;
+    customers: Customer[];
+    purifiers: Purifier[];
+    filterReplacements: FilterReplacementItem[];
+    stock: StockItem[];
+    workOrders: WorkOrder[];
+    financialTransactions: FinancialTransaction[];
+  } | null>(null);
+  const [aiUsageRecords, setAiUsageRecords] = useState<AiUsageRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem(AI_USAGE_RECORDS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [aiQuotaConfig, setAiQuotaConfig] = useState<AiQuotaConfig>(() => {
+    try {
+      const saved = localStorage.getItem(AI_QUOTA_CONFIG_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : DEFAULT_AI_QUOTA_CONFIG;
+    } catch {
+      return DEFAULT_AI_QUOTA_CONFIG;
+    }
+  });
   const [commercialGoals, setCommercialGoals] = useState<CommercialGoal[]>(() => {
     const saved = localStorage.getItem('da360_commercial_goals');
     return saved ? JSON.parse(saved) : [];
@@ -643,12 +755,313 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // 5. Trilha de Auditoria
   const addAuditLog = (entry: Omit<AuditLogEntry, 'id' | 'createdAt'>) => {
+    const diff = computeObjectDiff(entry.oldValuesJson, entry.newValuesJson);
+    const now = new Date();
     const newEntry: AuditLogEntry = {
       ...entry,
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      createdAt: new Date().toISOString(),
+      diffJson: Object.keys(diff).length > 0 ? JSON.stringify(diff) : entry.diffJson,
+      timestampFortaleza: formatFortalezaTimestamp(now),
+      ipAddress: entry.ipAddress || '192.168.1.100 (Intranet São Luís)',
+      createdAt: now.toISOString(),
     };
     setAuditLogs(prev => [newEntry, ...prev]);
+  };
+
+  const backupOverdueInfo = useMemo(
+    () => isBackupOverdue24h(backupLogs),
+    [backupLogs]
+  );
+
+  const registerBackupExecutionAction = (params: {
+    status: 'SUCESSO' | 'FALHA';
+    destinationType?: 'LOCAL' | 'S3';
+    destinationPath?: string;
+    errorMessage?: string;
+  }) => {
+    if (currentUser?.role !== 'ADMIN') {
+      showToast('Apenas o Administrador pode registrar execuções de backup.', 'error');
+      return;
+    }
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const entry: BackupLogEntry = {
+      id: `bkp-${Date.now()}`,
+      status: params.status,
+      destinationType: params.destinationType || 'LOCAL',
+      destinationPath: params.destinationPath || `/var/backups/doctoragua/daily/doctor_agua_360_${stamp}.sql.gz`,
+      fileName: `doctor_agua_360_${stamp}.sql.gz`,
+      fileSizeBytes: params.status === 'SUCESSO' ? 245760 : 0,
+      retentionRule: '7 diários + 4 semanais',
+      errorMessage: params.errorMessage,
+      startedAt: new Date().toISOString(),
+      finishedAt: new Date().toISOString(),
+      triggeredBy: `MANUAL (${currentUser.name})`,
+    };
+    const next = [entry, ...backupLogs].slice(0, 60);
+    setBackupLogs(next);
+    localStorage.setItem('da360_backup_logs', JSON.stringify(next));
+    showToast(
+      params.status === 'SUCESSO' ? 'Backup diário registrado com sucesso.' : 'Falha de backup registrada para monitoramento.',
+      params.status === 'SUCESSO' ? 'success' : 'alert'
+    );
+  };
+
+  const exportCustomerLgpdPackageAction = (customerId: string) => {
+    if (currentUser?.role !== 'ADMIN') {
+      showToast('Exportação completa LGPD restrita ao Administrador.', 'error');
+      return null;
+    }
+    const customer = customers.find((c) => c.id === customerId);
+    if (!customer) return null;
+    return buildCustomerLgpdExportPackage({
+      customer,
+      purifiers,
+      filterReplacements,
+      workOrders,
+      sales,
+      financialTransactions,
+    });
+  };
+
+  const anonymizeCustomerLgpdAction = (customerId: string) => {
+    if (currentUser?.role !== 'ADMIN') {
+      const msg = 'Anonimização LGPD restrita ao Administrador.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    const target = customers.find((c) => c.id === customerId);
+    if (!target) {
+      return { success: false, message: 'Cliente não encontrado.' };
+    }
+    const { anonymizedCustomer, oldSnapshot, newSnapshot } = svcAnonymizeCustomer(target);
+    setCustomers((prev) => prev.map((c) => (c.id === customerId ? anonymizedCustomer : c)));
+
+    addAuditLog({
+      userId: currentUser.id,
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      action: 'LGPD_ANONYMIZE',
+      entity: 'Customer',
+      entityId: customerId,
+      oldValuesJson: JSON.stringify(oldSnapshot),
+      newValuesJson: JSON.stringify(newSnapshot),
+    });
+
+    const msg = `Titular anonimizado conforme LGPD (${anonymizedCustomer.name}). Registros financeiros obrigatórios mantidos.`;
+    showToast(msg, 'success');
+    return { success: true, message: msg };
+  };
+
+  const executeDataImportAction = (
+    entityType: ImportEntityType,
+    validation: ImportValidationReport
+  ) => {
+    if (currentUser?.role !== 'ADMIN') {
+      showToast('Importação de dados restrita ao Administrador.', 'error');
+      return { imported: 0, updated: 0, ignored: 0, errors: validation.errorCount };
+    }
+
+    const snapshotBefore = {
+      entityType,
+      createdAt: new Date().toISOString(),
+      customers: [...customers],
+      purifiers: [...purifiers],
+      filterReplacements: [...filterReplacements],
+      stock: [...stock],
+      workOrders: [...workOrders],
+      financialTransactions: [...financialTransactions],
+    };
+
+    const result = executeTransactionalBatchImport({
+      entityType,
+      validation,
+      customers,
+      purifiers,
+      filterReplacements,
+      stock,
+      workOrders,
+      financialTransactions,
+    });
+
+    setCustomers(result.nextCustomers);
+    setPurifiers(result.nextPurifiers);
+    setFilterReplacements(result.nextFilterReplacements);
+    setStock(result.nextStock);
+    setWorkOrders(result.nextWorkOrders);
+    setFinancialTransactions(result.nextFinancialTransactions);
+
+    setLastImportSnapshot({
+      ...snapshotBefore,
+      summary: result.summary,
+    });
+
+    addAuditLog({
+      userId: currentUser.id,
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      action: 'CREATE',
+      entity: 'DataImport',
+      entityId: `${entityType}-${Date.now()}`,
+      newValuesJson: JSON.stringify({
+        entityType,
+        ...result.summary,
+      }),
+    });
+
+    showToast(
+      `Importação concluída (${entityType}): ${result.summary.imported} importado(s), ${result.summary.updated} atualizado(s), ${result.summary.ignored} ignorado(s), ${result.summary.errors} erro(s).`,
+      result.summary.errors > 0 ? 'alert' : 'success'
+    );
+
+    return result.summary;
+  };
+
+  const undoLastDataImportAction = () => {
+    if (currentUser?.role !== 'ADMIN') {
+      const msg = 'Desfazer importação restrito ao Administrador.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    if (!lastImportSnapshot) {
+      return { success: false, message: 'Nenhuma importação recente para desfazer.' };
+    }
+
+    setCustomers(lastImportSnapshot.customers);
+    setPurifiers(lastImportSnapshot.purifiers);
+    setFilterReplacements(lastImportSnapshot.filterReplacements);
+    setStock(lastImportSnapshot.stock);
+    setWorkOrders(lastImportSnapshot.workOrders);
+    setFinancialTransactions(lastImportSnapshot.financialTransactions);
+
+    addAuditLog({
+      userId: currentUser.id,
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      action: 'DELETE',
+      entity: 'DataImport',
+      entityId: `ROLLBACK-${lastImportSnapshot.entityType}`,
+      oldValuesJson: JSON.stringify(lastImportSnapshot.summary),
+      newValuesJson: JSON.stringify({ status: 'DESFEITA' }),
+    });
+
+    const msg = `Última importação (${lastImportSnapshot.entityType}) desfeita com restauração integral da base anterior.`;
+    setLastImportSnapshot(null);
+    showToast(msg, 'success');
+    return { success: true, message: msg };
+  };
+
+  const reviewWorkOrderConferenceAction = (
+    orderId: string,
+    decision: 'APROVADA' | 'CONTESTADA',
+    notes: string
+  ) => {
+    if (!currentUser || (currentUser.role !== 'ADMIN' && currentUser.role !== 'GERENTE')) {
+      const msg = 'Apenas Gerente ou Administrador podem aprovar ou contestar a conferência de OS.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    if (decision === 'CONTESTADA' && (!notes || notes.trim().length < 5)) {
+      const msg = 'Informe uma justificativa (mínimo 5 caracteres) ao contestar a OS.';
+      showToast(msg, 'alert');
+      return { success: false, message: msg };
+    }
+
+    const order = workOrders.find((w) => w.id === orderId);
+    if (!order) {
+      return { success: false, message: 'Ordem de Serviço não encontrada.' };
+    }
+
+    const now = new Date().toISOString();
+    setWorkOrders((prev) =>
+      prev.map((w) =>
+        w.id === orderId
+          ? {
+              ...w,
+              conferenceStatus: decision,
+              conferenceBy: currentUser.name,
+              conferenceAt: now,
+              conferenceNotes: notes.trim() || 'Evidências conferidas e aprovadas.',
+            }
+          : w
+      )
+    );
+
+    addAuditLog({
+      userId: currentUser.id,
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      action: decision === 'APROVADA' ? 'APPROVE' : 'UPDATE',
+      entity: 'WorkOrder',
+      entityId: order.id,
+      oldValuesJson: JSON.stringify({ conferenceStatus: order.conferenceStatus || 'PENDENTE_CONFERENCIA' }),
+      newValuesJson: JSON.stringify({ conferenceStatus: decision, conferenceNotes: notes.trim() }),
+    });
+
+    const msg =
+      decision === 'APROVADA'
+        ? `Conferência da ${order.code} aprovada com registro na auditoria.`
+        : `Conferência da ${order.code} contestada. Justificativa registrada na auditoria.`;
+    showToast(msg, decision === 'APROVADA' ? 'success' : 'alert');
+    return { success: true, message: msg };
+  };
+
+  const aiMonthlySummary = useMemo(
+    () => summarizeMonthlyAiUsage(aiUsageRecords, aiQuotaConfig),
+    [aiUsageRecords, aiQuotaConfig]
+  );
+
+  const updateAiQuotaConfigAction = (next: Partial<AiQuotaConfig>) => {
+    if (currentUser?.role !== 'ADMIN') {
+      showToast('Apenas o Administrador pode configurar a franquia de IA.', 'error');
+      return;
+    }
+    const updated: AiQuotaConfig = {
+      ...aiQuotaConfig,
+      ...next,
+      updatedBy: currentUser.name,
+      updatedAt: new Date().toISOString(),
+    };
+    setAiQuotaConfig(updated);
+    localStorage.setItem(AI_QUOTA_CONFIG_STORAGE_KEY, JSON.stringify(updated));
+    showToast('Configuração de franquia mensal de IA atualizada.', 'success');
+  };
+
+  const registerAiUsageAction = (params: {
+    channel: AiChannelType;
+    tokensUsed: number;
+    interactionsCount?: number;
+  }) => {
+    const res = tryRegisterAiUsage({
+      records: aiUsageRecords,
+      config: aiQuotaConfig,
+      channel: params.channel,
+      tokensUsed: params.tokensUsed,
+      interactionsCount: params.interactionsCount ?? 1,
+      userId: currentUser?.id,
+      userName: currentUser?.name,
+    });
+
+    if (!res.allowed) {
+      showToast(res.message || 'Franquia mensal de IA atingida.', 'error');
+      return { allowed: false, message: res.message };
+    }
+
+    setAiUsageRecords(res.records);
+    localStorage.setItem(AI_USAGE_RECORDS_STORAGE_KEY, JSON.stringify(res.records));
+
+    if (res.summary.alertLevel === 'ESTOURADA_100') {
+      showToast(
+        `Alerta 100%: Franquia mensal de IA atingida (${res.summary.maxUsagePercent}%). Excedente sendo registrado.`,
+        'alert'
+      );
+    } else if (res.summary.alertLevel === 'ALERTA_80') {
+      showToast(
+        `Alerta 80%: Consumo mensal de IA atingiu ${res.summary.maxUsagePercent}% da franquia.`,
+        'alert'
+      );
+    }
+
+    return { allowed: true };
   };
 
   // 6. Autenticação & Funções de Segurança
@@ -1958,6 +2371,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setWorkOrders(prev => prev.map(o => o.id === orderId ? updatedOrder : o));
 
+    // Lançamento automático no Financeiro ao concluir OS (sem duplicidade)
+    const alreadyHasOrderTx = financialTransactions.some(
+      (tx) => tx.workOrderId === orderId && tx.status !== 'CANCELADO'
+    );
+    if (!alreadyHasOrderTx && (existing.totalAmount || 0) > 0) {
+      const due = now.split('T')[0];
+      const osTx: FinancialTransaction = {
+        id: `fin-os-${Date.now()}`,
+        description: `Faturamento OS ${existing.code} - ${existing.customerName}`,
+        type: 'RECEITA',
+        amount: existing.totalAmount || 0,
+        dueDate: due,
+        status: 'PENDENTE',
+        category: existing.type === 'TROCA_REFIL' ? 'SERVICO_REFIL' : 'MANUTENCAO',
+        costCenter: 'OPERACAO_CAMPO',
+        paymentMethod: 'PIX',
+        customerId: existing.customerId,
+        customerName: existing.customerName,
+        workOrderId: existing.id,
+        documentNumber: existing.code,
+        notes: `Gerado automaticamente na conclusão da OS ${existing.code}.`,
+        createdAt: now,
+      };
+      setFinancialTransactions((prev) => [osTx, ...prev]);
+    }
+
     // Se a OS for de troca de refil ou instalação, sincronizar histórico do purificador
     if (existing.purifierId && (existing.type === 'TROCA_REFIL' || existing.type === 'INSTALACAO_PURIFICADOR' || existing.type === 'INSTALACAO_NOVA')) {
       recordRefillReplacement(existing.purifierId, {
@@ -2233,6 +2672,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'EM_JORNADA',
       gpsConsentGiven: true,
       gpsConsentTimestamp: now,
+      gpsConsentVersion: GPS_LGPD_TERM_VERSION,
       startLatitude: lat,
       startLongitude: lng,
       pauses: [],
@@ -3507,6 +3947,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       paymentDate: data.status === 'PAGO' ? (data.paymentDate || new Date().toISOString().split('T')[0]) : data.paymentDate,
       status: data.status || 'PENDENTE',
       category: data.category || 'OUTROS',
+      costCenter: data.costCenter || 'ADMINISTRATIVO',
       paymentMethod: data.paymentMethod || 'PIX',
       customerId: data.customerId,
       customerName: data.customerName,
@@ -3549,6 +3990,264 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // 14. Vendas, Orçamentos e PDV
+  const activeCashSession = useMemo(
+    () => cashSessions.find((s) => s.status === 'ABERTO') || null,
+    [cashSessions]
+  );
+
+  const persistCashSessions = (next: CashRegisterSession[]) => {
+    setCashSessions(next);
+    localStorage.setItem('da360_cash_sessions', JSON.stringify(next));
+  };
+
+  const openCashSessionAction = (params: { unitName: string; openingAmount: number }) => {
+    if (!hasPermission('pdv_abrir_caixa', 'canCreate') && currentUser?.role !== 'ADMIN' && currentUser?.role !== 'GERENTE') {
+      const msg = 'Seu perfil não possui permissão para abrir o caixa.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    const res = svcOpenCashSession({
+      sessions: cashSessions,
+      unitName: params.unitName,
+      openingAmount: params.openingAmount,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Operador' },
+    });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+    persistCashSessions(res.sessions);
+    if (currentUser && res.session) {
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: 'CREATE',
+        entity: 'CashRegisterSession',
+        entityId: res.session.id,
+        newValuesJson: JSON.stringify({ code: res.session.code, unit: res.session.unitName, openingAmount: res.session.openingAmount }),
+      });
+    }
+    showToast(res.message, 'success');
+    return { success: true, message: res.message };
+  };
+
+  const registerCashMovementAction = (params: { type: 'SANGRIA' | 'SUPRIMENTO'; amount: number; reason: string }) => {
+    if (!activeCashSession) {
+      const msg = 'Nenhum caixa aberto para registrar sangria/suprimento.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    const res = svcRegisterCashMovement({
+      sessions: cashSessions,
+      sessionId: activeCashSession.id,
+      ...params,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Operador' },
+    });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+    persistCashSessions(res.sessions);
+    if (currentUser && res.movement) {
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: 'CREATE',
+        entity: 'CashRegisterMovement',
+        entityId: res.movement.id,
+        newValuesJson: JSON.stringify(res.movement),
+      });
+    }
+    showToast(res.message, 'success');
+    return { success: true, message: res.message };
+  };
+
+  const finalizePdvSaleAction = (params: {
+    cart: PdvCartLineInput[];
+    discountAmount: number;
+    payments: Omit<SalePaymentEntry, 'id'>[];
+    customer?: Customer | null;
+    notes?: string;
+    discountApprovedBy?: string;
+  }) => {
+    if (!activeCashSession) {
+      const msg = 'Abra o caixa antes de realizar vendas no PDV.';
+      showToast(msg, 'alert');
+      return { success: false, message: msg };
+    }
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcFinalizePdvSale({
+      sessionId: activeCashSession.id,
+      sessions: cashSessions,
+      cart: params.cart,
+      discountAmount: params.discountAmount,
+      payments: params.payments,
+      customer: params.customer,
+      notes: params.notes,
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      existingSalesCount: sales.length,
+      user: {
+        id: currentUser?.id || 'system',
+        name: currentUser?.name || 'Operador PDV',
+        role: currentUser?.role || 'ATENDENTE_VENDEDOR',
+      },
+      sellerMaxDiscountPercent: commissionRule.maxSellerDiscountPercent,
+      discountApprovedBy: params.discountApprovedBy,
+    });
+
+    if (!res.success || !res.sale) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+
+    setStock(res.stock);
+    setStockBalances(res.balances);
+    setStockMovements(res.movements);
+    localStorage.setItem('da360_stock_movements', JSON.stringify(res.movements));
+    persistCashSessions(res.sessions);
+    setSales((prev) => [res.sale!, ...prev]);
+
+    if (res.financialTransaction) {
+      setFinancialTransactions((prev) => [res.financialTransaction!, ...prev]);
+    }
+
+    if (res.createdPurifiers.length > 0) {
+      setPurifiers((prev) => [...res.createdPurifiers, ...prev]);
+    }
+
+    if (currentUser) {
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: 'CREATE',
+        entity: 'Sale',
+        entityId: res.sale.id,
+        newValuesJson: JSON.stringify({
+          code: res.sale.code,
+          totalAmount: res.sale.totalAmount,
+          purifiersCreated: res.createdPurifiers.length,
+          cashSession: activeCashSession.code,
+        }),
+      });
+    }
+
+    showToast(res.message, 'success');
+    return { success: true, message: res.message, sale: res.sale };
+  };
+
+  const cancelPdvSaleAction = (saleId: string, cancelReason: string) => {
+    const sale = sales.find((s) => s.id === saleId);
+    if (!sale) {
+      const msg = 'Venda não localizada.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+
+    const canCancel =
+      currentUser?.role === 'ADMIN' ||
+      currentUser?.role === 'GERENTE' ||
+      currentUser?.role === 'FINANCEIRO' ||
+      hasPermission('pdv_cancelar_venda', 'canDelete') ||
+      hasPermission('pdv_cancelar_venda', 'canApprove');
+
+    const activeLocations = ensureDefaultLocations(stockLocations, technicians);
+    const res = svcCancelPdvSale({
+      sale,
+      cancelReason,
+      user: {
+        id: currentUser?.id || 'system',
+        name: currentUser?.name || 'Operador',
+        role: currentUser?.role || 'ATENDENTE_VENDEDOR',
+      },
+      hasCancelPermission: canCancel,
+      stock,
+      locations: activeLocations,
+      balances: stockBalances,
+      movements: stockMovements,
+      financialTransactions,
+      sessions: cashSessions,
+    });
+
+    if (!res.success || !res.cancelledSale) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+
+    setStock(res.stock);
+    setStockBalances(res.balances);
+    setStockMovements(res.movements);
+    localStorage.setItem('da360_stock_movements', JSON.stringify(res.movements));
+    setFinancialTransactions(res.financialTransactions);
+    persistCashSessions(res.sessions);
+    setSales((prev) => prev.map((s) => (s.id === sale.id ? res.cancelledSale! : s)));
+
+    if (currentUser) {
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: 'DELETE',
+        entity: 'Sale',
+        entityId: sale.id,
+        oldValuesJson: JSON.stringify({ status: sale.status, totalAmount: sale.totalAmount }),
+        newValuesJson: JSON.stringify({ status: 'CANCELADO', cancelReason }),
+      });
+    }
+
+    showToast(res.message, 'success');
+    return { success: true, message: res.message };
+  };
+
+  const closeCashSessionAction = (params: { countedAmount: number; justification?: string }) => {
+    if (!hasPermission('pdv_fechar_caixa', 'canCreate') && currentUser?.role !== 'ADMIN' && currentUser?.role !== 'GERENTE') {
+      const msg = 'Seu perfil não possui permissão para fechar o caixa.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    if (!activeCashSession) {
+      const msg = 'Não há caixa aberto para fechar.';
+      showToast(msg, 'error');
+      return { success: false, message: msg };
+    }
+    const res = svcCloseCashSession({
+      sessions: cashSessions,
+      sessionId: activeCashSession.id,
+      countedAmount: params.countedAmount,
+      justification: params.justification,
+      sales,
+      user: { id: currentUser?.id || 'system', name: currentUser?.name || 'Operador' },
+    });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return { success: false, message: res.message };
+    }
+    persistCashSessions(res.sessions);
+    if (currentUser && res.closedSession) {
+      addAuditLog({
+        userId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+        action: 'UPDATE',
+        entity: 'CashRegisterSession',
+        entityId: res.closedSession.id,
+        newValuesJson: JSON.stringify({
+          status: 'FECHADO',
+          expected: res.closedSession.expectedAmount,
+          counted: res.closedSession.countedAmount,
+          difference: res.closedSession.difference,
+        }),
+      });
+    }
+    showToast(res.message, 'success');
+    return { success: true, message: res.message, summary: res.summary };
+  };
+
   const addSale = (saleData: Partial<SaleRecord>): SaleRecord => {
     const saleId = `venda-${Date.now()}`;
     const date = getFortalezaDateKey();
@@ -4351,6 +5050,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addFinancialTransaction,
       updateTransactionStatus,
       sales,
+      cashSessions,
+      backupLogs,
+      backupOverdueInfo,
+      registerBackupExecutionAction,
+      anonymizeCustomerLgpdAction,
+      exportCustomerLgpdPackageAction,
+      canUndoLastImport: !!lastImportSnapshot,
+      lastImportInfo: lastImportSnapshot
+        ? {
+            entityType: lastImportSnapshot.entityType,
+            summary: lastImportSnapshot.summary,
+            createdAt: lastImportSnapshot.createdAt,
+          }
+        : null,
+      executeDataImportAction,
+      undoLastDataImportAction,
+      reviewWorkOrderConferenceAction,
+      aiUsageRecords,
+      aiQuotaConfig,
+      aiMonthlySummary,
+      updateAiQuotaConfigAction,
+      registerAiUsageAction,
+      activeCashSession,
+      openCashSessionAction,
+      registerCashMovementAction,
+      finalizePdvSaleAction,
+      cancelPdvSaleAction,
+      closeCashSessionAction,
       addSale,
       cancelSale,
       commercialGoals,

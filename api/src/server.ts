@@ -10,6 +10,12 @@ import { CommercialGoalsService } from './services/commercialGoals.service.js';
 import { registerCommercialGoalsRoutes } from './routes/commercialGoals.routes.js';
 import { StockControlService } from './services/stockControl.service.js';
 import { registerStockControlRoutes } from './routes/stockControl.routes.js';
+import { ServiceProfitabilityService } from './services/serviceProfitabilityService.js';
+import { registerServiceProfitabilityRoutes } from './routes/serviceProfitability.routes.js';
+import { ManagerialAssistantService } from './services/managerialAssistant.service.js';
+import { registerManagerialAssistantRoutes } from './routes/managerialAssistant.routes.js';
+import { AuditBackupLgpdService } from './services/auditBackupLgpd.service.js';
+import { registerAuditBackupLgpdRoutes } from './routes/auditBackupLgpd.routes.js';
 import { startPredictiveScheduler } from './jobs/predictiveScheduler.js';
 
 const app = Fastify({ logger: true });
@@ -18,6 +24,9 @@ const predictiveService = new PredictiveMaintenanceService(prisma);
 const inventoryForecastService = new InventoryForecastService(prisma);
 const commercialGoalsService = new CommercialGoalsService(prisma);
 const stockControlService = new StockControlService(prisma);
+const profitabilityService = new ServiceProfitabilityService(prisma);
+const managerialAssistantService = new ManagerialAssistantService(prisma);
+const auditBackupLgpdService = new AuditBackupLgpdService(prisma);
 
 await app.register(cors, { origin: true });
 
@@ -31,6 +40,9 @@ await registerPredictiveMaintenanceRoutes(app, predictiveService);
 await registerInventoryForecastRoutes(app, inventoryForecastService);
 await registerCommercialGoalsRoutes(app, commercialGoalsService);
 await registerStockControlRoutes(app, stockControlService);
+await registerServiceProfitabilityRoutes(app, profitabilityService);
+await registerManagerialAssistantRoutes(app, managerialAssistantService);
+await registerAuditBackupLgpdRoutes(app, auditBackupLgpdService);
 
 const scheduler = startPredictiveScheduler(predictiveService, inventoryForecastService);
 

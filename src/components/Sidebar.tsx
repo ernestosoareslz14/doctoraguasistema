@@ -28,6 +28,7 @@ import {
   CalendarClock,
   Briefcase,
   LineChart,
+  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ModuleId } from '../types';
@@ -63,6 +64,7 @@ const SELLER_SIDEBAR_GROUPS: SidebarGroup[] = [
     id: 'vendas_servicos',
     label: 'Vendas e Serviços',
     modules: [
+      'pdv',
       'vendas',
       'orcamentos_propostas',
       'renovacao_recompra',
@@ -105,6 +107,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     id: 'comercial',
     label: 'Comercial & Financeiro',
     modules: [
+      'pdv',
       'vendas',
       'orcamentos_propostas',
       'metas_comissoes',
@@ -119,6 +122,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     modules: [
       'central_atendimento',
       'ia_whatsapp',
+      'assistente_gerencial',
       'portal_cliente',
       'relatorios',
       'relatorios_desempenho',
@@ -191,12 +195,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return <Boxes className={cls} />;
       case 'financeiro':
         return <CreditCard className={cls} />;
+      case 'pdv':
+        return <CreditCard className={cls} />;
       case 'vendas':
         return <ShoppingBag className={cls} />;
       case 'crm':
         return <TrendingUp className={cls} />;
       case 'ia_whatsapp':
         return <Bot className={cls} />;
+      case 'assistente_gerencial':
+        return <Sparkles className={cls} />;
       case 'portal_cliente':
         return <UserCheck className={cls} />;
       case 'relatorios':

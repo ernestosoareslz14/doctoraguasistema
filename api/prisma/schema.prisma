@@ -182,6 +182,16 @@ enum SaleStatus {
   CANCELADA
 }
 
+enum CashRegisterStatus {
+  ABERTO
+  FECHADO
+}
+
+enum CashMovementType {
+  SANGRIA
+  SUPRIMENTO
+}
+
 enum SaleChannel {
   LOJA_FISICA
   WHATSAPP_IA
@@ -321,25 +331,45 @@ model UserPermission {
 }
 
 model AuditLog {
-  id             String    @id @default(uuid())
-  userId         String?
-  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  actorName      String
-  actorRole      String
-  action         String    // CREATE, UPDATE, DELETE, LOGIN, LOGOUT, PERMISSION_CHANGE, STATUS_CHANGE
-  entity         String    // User, Customer, WorkOrder, Purifier, FinancialRecord, StockItem
-  entityId       String
-  oldValuesJson  String?   // JSON snapshot anterior
-  newValuesJson  String?   // JSON snapshot posterior
-  ipAddress      String?
-  userAgent      String?
-  createdAt      DateTime  @default(now())
+  id                 String    @id @default(uuid())
+  userId             String?
+  user               User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorName          String
+  actorRole          String
+  action             String    // CREATE, UPDATE, DELETE, APPROVE, LOGIN, LOGOUT, PERMISSION_CHANGE, LGPD_ANONYMIZE
+  entity             String    // User, Customer, WorkOrder, Purifier, FinancialRecord, StockItem, Sale, Permission
+  entityId           String
+  oldValuesJson      String?   // JSON snapshot anterior
+  newValuesJson      String?   // JSON snapshot posterior
+  diffJson           String?   // JSON com diff campo a campo { field: { old, new } }
+  timestampFortaleza String?   // ISO/local formatado em America/Fortaleza
+  ipAddress          String?
+  userAgent          String?
+  createdAt          DateTime  @default(now())
 
   @@index([entity, entityId])
   @@index([userId])
   @@index([action])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model BackupLog {
+  id              String    @id @default(uuid())
+  status          String    // SUCESSO, FALHA
+  destinationType String    @default("LOCAL") // LOCAL, S3
+  destinationPath String
+  fileName        String
+  fileSizeBytes   Int       @default(0)
+  retentionRule   String    @default("7 diários + 4 semanais")
+  errorMessage    String?
+  startedAt       DateTime  @default(now())
+  finishedAt      DateTime?
+  triggeredBy     String    @default("CRON_DIARIO")
+
+  @@index([startedAt])
+  @@index([status])
+  @@map("backup_logs")
 }
 
 // ==========================================
@@ -359,6 +389,15 @@ model Customer {
   notes                String?
   isVip                Boolean                @default(false)
   creditLimitCents     Int                    @default(0) // Armazenado em centavos
+
+  // LGPD — Consentimentos granulares de comunicação e anonimização
+  consentWhatsapp      Boolean                @default(false)
+  consentEmail         Boolean                @default(false)
+  consentSms           Boolean                @default(false)
+  consentDate          DateTime?
+  consentOrigin        String?                // CADASTRO_LOJA, PORTAL_CLIENTE, WHATSAPP, CONTRATO
+  isAnonymized         Boolean                @default(false)
+  anonymizedAt         DateTime?
 
   // Relações obrigatórias: múltiplos endereços, contatos e purificadores
   addresses            CustomerAddress[]
@@ -741,6 +780,8 @@ model Technician {
   currentLatitude   Float?
   currentLongitude  Float?
   lastLocationAt    DateTime?
+  gpsConsentVersion String?                 // Ex: "LGPD-GPS-v1.0"
+  firstAccessConsentAt DateTime?
   
   // Link com usuário do sistema para login e controle de acesso
   user              User?                   @relation("UserTechnicianLink")
@@ -776,6 +817,8 @@ model TechnicianShift {
   lunchEndedAt       DateTime?
   totalWorkedMinutes Int         @default(0)
   totalOrdersDone    Int         @default(0)
+  gpsConsentVersion  String?
+  gpsConsentAt       DateTime?
   notes              String?
 
   @@index([technicianId, shiftDate])
@@ -1055,38 +1098,100 @@ model Invoice {
 // ==========================================
 
 model Sale {
-  id              String                @id @default(uuid())
-  code            String                @unique // VD-2026-1058
-  customerId      String
-  customer        Customer              @relation(fields: [customerId], references: [id])
-  quoteId         String?               @unique
-  quote           Quote?                @relation(fields: [quoteId], references: [id], onDelete: SetNull)
-  channel         SaleChannel           @default(LOJA_FISICA)
-  createdById     String?
-  createdBy       User?                 @relation("SaleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  id                String                 @id @default(uuid())
+  code              String                 @unique // VD-2026-1058
+  customerId        String?
+  customer          Customer?              @relation(fields: [customerId], references: [id])
+  quoteId           String?                @unique
+  quote             Quote?                 @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  cashSessionId     String?
+  cashSession       CashRegisterSession?   @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  channel           SaleChannel            @default(LOJA_FISICA)
+  createdById       String?
+  createdBy         User?                  @relation("SaleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
-  status          SaleStatus            @default(PAGO_APROVADO)
-  subtotalCents   Int                   @default(0) // em centavos
-  discountCents   Int                   @default(0) // em centavos
-  shippingCents   Int                   @default(0) // em centavos
-  totalCents      Int                   @default(0) // em centavos
+  status            SaleStatus             @default(PAGO_APROVADO)
+  subtotalCents     Int                    @default(0) // em centavos
+  discountCents     Int                    @default(0) // em centavos
+  shippingCents     Int                    @default(0) // em centavos
+  totalCents        Int                    @default(0) // em centavos
 
-  paymentMethod   PaymentMethod         @default(PIX)
-  installments    Int                   @default(1)
-  notes           String?
+  paymentMethod     PaymentMethod          @default(PIX)
+  installments      Int                    @default(1)
+  notes             String?
+  cancelledByUserId String?
+  cancelledAt       DateTime?
+  cancelReason      String?
 
-  items           SaleItem[]
-  financialRecord FinancialTransaction?
+  items             SaleItem[]
+  payments          SalePayment[]
+  financialRecord   FinancialTransaction?
 
-  isDeleted       Boolean               @default(false)
-  deletedAt       DateTime?
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+  isDeleted         Boolean                @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
 
   @@index([status])
+  @@index([cashSessionId])
   @@index([createdAt])
   @@index([isDeleted])
   @@map("sales")
+}
+
+model SalePayment {
+  id                  String        @id @default(uuid())
+  saleId              String
+  sale                Sale          @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  method              PaymentMethod
+  amountCents         Int           // em centavos
+  installments        Int           @default(1)
+  receivedAmountCents Int?          // em centavos (dinheiro)
+  changeCents         Int?          // em centavos (troco)
+  createdAt           DateTime      @default(now())
+
+  @@index([saleId])
+  @@map("sale_payments")
+}
+
+model CashRegisterSession {
+  id                   String                 @id @default(uuid())
+  code                 String                 @unique // CX-2026-0001
+  unitName             String                 @default("Matriz São Luís")
+  openedByUserId       String
+  openedByUserName     String
+  openedAt             DateTime               @default(now())
+  closedByUserId       String?
+  closedByUserName     String?
+  closedAt             DateTime?
+  openingAmountCents   Int                    @default(0) // troco inicial em centavos
+  expectedAmountCents  Int                    @default(0) // saldo esperado em centavos
+  countedAmountCents   Int?                   // saldo contado no fechamento em centavos
+  differenceCents      Int?                   // diferença em centavos
+  closingJustification String?
+  status               CashRegisterStatus     @default(ABERTO)
+
+  sales                Sale[]
+  movements            CashRegisterMovement[]
+
+  @@index([status])
+  @@index([openedAt])
+  @@map("cash_register_sessions")
+}
+
+model CashRegisterMovement {
+  id                String              @id @default(uuid())
+  sessionId         String
+  session           CashRegisterSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type              CashMovementType
+  amountCents       Int                 // em centavos
+  reason            String
+  performedByUserId String
+  performedByName   String
+  createdAt         DateTime            @default(now())
+
+  @@index([sessionId])
+  @@map("cash_register_movements")
 }
 
 model SaleItem {
@@ -1194,12 +1299,21 @@ model WhatsAppMessage {
 model AIAssistantQuery {
   id              String   @id @default(uuid())
   userId          String?
+  userName        String?
+  userRole        String?
+  unitName        String   @default("Matriz São Luís")
   promptQuery     String
   responseText    String
+  toolName        String?
+  toolParamsJson  String?
+  provider        String   @default("GEMINI")
+  tokensUsed      Int      @default(0)
   contextModule   String   @default("DASHBOARD") // DASHBOARD, ESTOQUE, FINANCEIRO, OPERACAO
   executionTimeMs Int      @default(0)
   createdAt       DateTime @default(now())
 
+  @@index([userId])
+  @@index([createdAt])
   @@map("ai_assistant_queries")
 }
 

@@ -1,0 +1,4 @@
+nome;cpf_cnpj;telefone;email;bairro;rua;numero;cidade;uf
+Clínica Saúde Renascença;11.222.333/0001-81;(98) 98811-2233;contato@sauderenascenca.com.br;Jardim Renascença;Av. Colares Moreira;450;São Luís;MA
+Restaurante Sabor do Calhau;52998224725;(98) 98822-3344;financeiro@saborcalhau.com.br;Calhau;Av. Litorânea;120;São Luís;MA
+Linha Com Erro CPF;111.111.111-11;(98) 98833-4455;erro@exemplo.com;Cohama;Rua 10;15;São Luís;MA

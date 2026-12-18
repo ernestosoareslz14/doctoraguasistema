@@ -70,6 +70,13 @@ export const SYSTEM_MODULES: ModuleDefinition[] = [
 
   // 3. Comercial & Financeiro
   {
+    id: 'pdv',
+    name: 'PDV / Caixa',
+    description: 'Frente de caixa rápida, abertura/fechamento, sangria, suprimento, pagamento misto e cupom 80mm/PDF.',
+    category: 'Comercial & Financeiro',
+    implemented: true,
+  },
+  {
     id: 'vendas',
     name: 'Vendas & Orçamentos',
     description: 'Frente de caixa (PDV), orçamentos e venda direta de purificadores e acessórios.',
@@ -96,6 +103,13 @@ export const SYSTEM_MODULES: ModuleDefinition[] = [
     id: 'ia_whatsapp',
     name: 'DoctorBot IA',
     description: 'Atendimento automatizado via WhatsApp Cloud para avisos preditivos de refil.',
+    category: 'Relacionamento & BI',
+    implemented: true,
+  },
+  {
+    id: 'assistente_gerencial',
+    name: 'Assistente Gerencial',
+    description: 'IA executiva com consultas seguras parametrizadas e controle de franquia (Admin e Gerente).',
     category: 'Relacionamento & BI',
     implemented: true,
   },

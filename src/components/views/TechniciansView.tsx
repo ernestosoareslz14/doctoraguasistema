@@ -401,7 +401,7 @@ export const TechniciansView: React.FC = () => {
                             ? 'bg-amber-100 text-amber-800 border border-amber-300'
                             : 'bg-slate-200 text-slate-700'
                         }`}>
-                          {tech.workdayStatus.replace(/_/g, ' ')}
+                          {(tech.workdayStatus || 'FORA_DE_JORNADA').replace(/_/g, ' ')}
                         </span>
                       </div>
 
@@ -507,7 +507,7 @@ export const TechniciansView: React.FC = () => {
                   {activeTechniciansInWorkday.map(tech => (
                     <Marker
                       key={tech.id}
-                      position={[tech.latitude, tech.longitude]}
+                      position={[tech.latitude ?? -2.5028, tech.longitude ?? -44.2789]}
                       icon={createActiveTechnicianIcon(tech)}
                     >
                       <Popup>
@@ -519,7 +519,7 @@ export const TechniciansView: React.FC = () => {
                           </div>
 
                           <div className="space-y-1 text-slate-700 text-[11px]">
-                            <div>Status: <strong className="text-cyan-700">{tech.status.replace(/_/g, ' ')}</strong></div>
+                            <div>Status: <strong className="text-cyan-700">{(tech.status || 'DISPONIVEL').replace(/_/g, ' ')}</strong></div>
                             <div>Bairro: <strong>{tech.currentDistrict}</strong></div>
                             <div>OS Hoje: <strong>{tech.completedOrdersToday} / {tech.assignedOrdersToday}</strong></div>
                             <div>Bateria: <strong>{tech.batteryLevel || 85}%</strong> · GPS: <em>{tech.lastGpsUpdate}</em></div>
@@ -558,7 +558,7 @@ export const TechniciansView: React.FC = () => {
                           </div>
                           <div className="font-bold text-slate-900">{order.customerName}</div>
                           <div className="text-slate-600 text-[11px]">{order.district} · {order.address}</div>
-                          <div className="text-slate-500 text-[11px]">{order.type.replace(/_/g, ' ')}</div>
+                          <div className="text-slate-500 text-[11px]">{(order.type || 'SERVICO').replace(/_/g, ' ')}</div>
                           <div className="text-cyan-700 font-medium text-[11px]">
                             Técnico: {order.assignedTechName || 'Aguardando despacho'}
                           </div>
@@ -858,7 +858,7 @@ export const TechniciansView: React.FC = () => {
                         {tech.punctualityRate || 96}%
                       </td>
                       <td className="py-3.5 px-4 da-tabular font-bold text-amber-600">
-                        ★ {tech.rating.toFixed(2)}
+                        ★ {(tech.rating ?? 5).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 da-tabular text-slate-800">
                         {tech.totalHoursWorkedMonth || 160}h
@@ -1005,7 +1005,7 @@ export const TechniciansView: React.FC = () => {
                     <div className="p-2.5 rounded-xl border border-slate-100 bg-white">
                       <span className="text-slate-400 block text-[10px]">Avaliação</span>
                       <span className="da-tabular font-bold text-amber-600 text-base">
-                        ★ {tech.rating.toFixed(2)}
+                        ★ {(tech.rating ?? 5).toFixed(2)}
                       </span>
                     </div>
                   </div>

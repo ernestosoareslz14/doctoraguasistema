@@ -19,6 +19,8 @@ import {
   Check
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { downloadTechnicalReportPdf } from '../../utils/technicalReportPdf';
+import { downloadQuotePdf } from '../../utils/commercialPdf';
 
 export const ClientPortalView: React.FC = () => {
   const { 
@@ -26,6 +28,8 @@ export const ClientPortalView: React.FC = () => {
     purifiers, 
     filterReplacements, 
     workOrders, 
+    quotes,
+    updateQuoteStatus,
     addWorkOrder,
     technicians,
     showToast 
@@ -56,6 +60,12 @@ export const ClientPortalView: React.FC = () => {
   const clientOrders = workOrders.filter(w => 
     w.customerName.toLowerCase().includes('camila') || 
     w.customerName.toLowerCase().includes(clientName.toLowerCase().split(' ')[0])
+  );
+
+  // Orçamentos do cliente
+  const clientQuotes = quotes.filter(q =>
+    (currentUser?.customerId && q.customerId === currentUser.customerId) ||
+    q.customerName.toLowerCase().includes(clientName.toLowerCase().split(' ')[0])
   );
 
   const handleSendServiceRequest = (e: React.FormEvent) => {
@@ -249,11 +259,18 @@ export const ClientPortalView: React.FC = () => {
                     R$ {order.totalAmount.toFixed(2).replace('.', ',')}
                   </div>
                   <button
-                    onClick={() => showToast(`Comprovante técnico com laudo TDS (${order.code}) baixado em PDF!`, 'info')}
+                    onClick={async () => {
+                      try {
+                        await downloadTechnicalReportPdf(order);
+                        showToast(`Laudo técnico da ${order.code} baixado em PDF!`, 'success');
+                      } catch {
+                        showToast('Não foi possível gerar o PDF do laudo técnico.', 'error');
+                      }
+                    }}
                     className="text-[11px] text-cyan-700 hover:underline flex items-center justify-end gap-1 mt-0.5 cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
-                    <span>Baixar Laudo Técnico</span>
+                    <span>Baixar Laudo PDF</span>
                   </button>
                 </div>
               </div>
@@ -262,6 +279,69 @@ export const ClientPortalView: React.FC = () => {
             <div className="py-4 text-center text-slate-400">
               Nenhuma ordem de serviço anterior registrada para este endereço.
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* Meus Orçamentos & Propostas */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <FileText className="w-4 h-4 text-[#006282]" />
+          <span>Meus Orçamentos & Propostas ({clientQuotes.length})</span>
+        </h2>
+
+        <div className="divide-y divide-slate-100 text-xs">
+          {clientQuotes.length === 0 ? (
+            <div className="py-4 text-center text-slate-400">
+              Nenhum orçamento enviado para sua conta no momento.
+            </div>
+          ) : (
+            clientQuotes.map((q) => (
+              <div key={q.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[#006282] da-tabular">{q.code}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">
+                      {q.status}
+                    </span>
+                  </div>
+                  <div className="text-slate-600">
+                    {q.items.map((it) => `${it.quantity}x ${it.name}`).join(', ')}
+                  </div>
+                  <div className="text-[10px] text-slate-400 da-tabular">
+                    Validade: {q.validUntil} · Total: <strong>R$ {q.totalAmount.toFixed(2)}</strong>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => downloadQuotePdf(q)}
+                    className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-semibold flex items-center gap-1"
+                  >
+                    <Download className="w-3 h-3" />
+                    PDF
+                  </button>
+                  {(q.status === 'ENVIADO' || q.status === 'EM_NEGOCIACAO') && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => updateQuoteStatus(q.id, 'APROVADO')}
+                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold"
+                      >
+                        Aprovar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateQuoteStatus(q.id, 'RECUSADO')}
+                        className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-semibold"
+                      >
+                        Recusar
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
           )}
         </div>
       </div>

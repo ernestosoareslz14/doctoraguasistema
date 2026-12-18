@@ -20,7 +20,8 @@ import {
   X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { TransactionType, TransactionStatus, PaymentMethod, FinancialCategory } from '../../types';
+import { TransactionType, TransactionStatus, PaymentMethod, FinancialCategory, CostCenter } from '../../types';
+import { ServiceProfitabilityPanel } from './ServiceProfitabilityPanel';
 
 export const FinancialView: React.FC = () => {
   const { 
@@ -35,7 +36,9 @@ export const FinancialView: React.FC = () => {
     setCurrentModule
   } = useApp();
 
+  const [activeTab, setActiveTab] = useState<'MOVIMENTACOES' | 'RENTABILIDADE'>('MOVIMENTACOES');
   const [filterType, setFilterType] = useState<'TODOS' | 'RECEITA' | 'DESPESA' | 'PENDENTE' | 'PAGO'>('TODOS');
+  const [costCenterFilter, setCostCenterFilter] = useState<'TODOS' | CostCenter>('TODOS');
   const [searchTerm, setSearchTerm] = useState('');
   const [isNewTxModalOpen, setIsNewTxModalOpen] = useState(false);
 
@@ -46,6 +49,7 @@ export const FinancialView: React.FC = () => {
     amount: '',
     dueDate: new Date().toISOString().split('T')[0],
     category: 'MENSALIDADE_LOCACAO' as FinancialCategory,
+    costCenter: 'OPERACAO_CAMPO' as CostCenter,
     paymentMethod: 'PIX' as PaymentMethod,
     customerName: '',
     supplierName: '',
@@ -91,6 +95,7 @@ export const FinancialView: React.FC = () => {
       if (filterType === 'DESPESA' && tx.type !== 'DESPESA') return false;
       if (filterType === 'PENDENTE' && tx.status !== 'PENDENTE') return false;
       if (filterType === 'PAGO' && tx.status !== 'PAGO') return false;
+      if (costCenterFilter !== 'TODOS' && (tx.costCenter || 'ADMINISTRATIVO') !== costCenterFilter) return false;
 
       if (searchTerm.trim()) {
         const term = searchTerm.toLowerCase();
@@ -118,6 +123,7 @@ export const FinancialView: React.FC = () => {
       amount: parseFloat(formData.amount),
       dueDate: formData.dueDate,
       category: formData.category,
+      costCenter: formData.costCenter,
       paymentMethod: formData.paymentMethod,
       customerName: formData.type === 'RECEITA' ? (formData.customerName || 'Cliente Geral') : undefined,
       supplierName: formData.type === 'DESPESA' ? (formData.supplierName || 'Fornecedor Geral') : undefined,
@@ -206,6 +212,37 @@ export const FinancialView: React.FC = () => {
         </div>
       </div>
 
+      {/* Abas: Movimentações Financeiras vs Rentabilidade por OS */}
+      <div className="flex items-center gap-2 p-1 bg-slate-200/80 rounded-xl w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('MOVIMENTACOES')}
+          className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+            activeTab === 'MOVIMENTACOES'
+              ? 'bg-white text-slate-900 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Movimentações & Caixa
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('RENTABILIDADE')}
+          className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'RENTABILIDADE'
+              ? 'bg-[#006282] text-white shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Rentabilidade por OS</span>
+        </button>
+      </div>
+
+      {activeTab === 'RENTABILIDADE' ? (
+        <ServiceProfitabilityPanel />
+      ) : (
+      <>
       {/* Grid de 4 Cards de Resumo Financeiro */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Entradas Realizadas */}
@@ -314,6 +351,18 @@ export const FinancialView: React.FC = () => {
               className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500"
             />
           </div>
+          <select
+            value={costCenterFilter}
+            onChange={(e) => setCostCenterFilter(e.target.value as 'TODOS' | CostCenter)}
+            className="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 font-semibold text-slate-700"
+          >
+            <option value="TODOS">Todos Centros de Custo</option>
+            <option value="OPERACAO_CAMPO">Operação Campo (OS)</option>
+            <option value="LOJA_BALCAO">Loja / Balcão PDV</option>
+            <option value="LOCACAO">Contratos de Locação</option>
+            <option value="FROTA">Frota & Motos</option>
+            <option value="ADMINISTRATIVO">Administrativo</option>
+          </select>
 
           {/* Abas de Filtros */}
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold overflow-x-auto">
@@ -596,6 +645,8 @@ export const FinancialView: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

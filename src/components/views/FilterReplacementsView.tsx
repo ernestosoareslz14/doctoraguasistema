@@ -35,6 +35,7 @@ import {
   Cell,
 } from 'recharts';
 import { useApp } from '../../context/AppContext';
+import { hasCustomerChannelConsent } from '../../services/auditLgpdBackupService';
 import { FilterStatus } from '../../types';
 import {
   PredictivePriority,
@@ -106,8 +107,7 @@ export const FilterReplacementsView: React.FC = () => {
     return predictiveRecommendations.filter((rec) => {
       if (rec.daysRemaining > 30) return false;
       const cust = customers.find((c) => c.id === rec.customerId);
-      const hasConsent = cust ? cust.consentCommunication !== false : false;
-      return hasConsent;
+      return cust ? hasCustomerChannelConsent(cust, 'WHATSAPP') : false;
     });
   }, [predictiveRecommendations, customers]);
 

@@ -304,6 +304,47 @@ export function generateTechnicalReportPdfDoc(
     y += wrapped.length * 4.5 + 6;
   }
 
+  // 5.5 Evidências Fotográficas (Antes / Depois)
+  const photos = order.photos || [];
+  if (photos.length > 0) {
+    ensureSpace(26);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`EVIDÊNCIAS FOTOGRÁFICAS (${photos.length})`, margin, y);
+    y += 5;
+
+    let xCursor = margin;
+    for (const photo of photos.slice(0, 4)) {
+      if (photo.url && photo.url.startsWith('data:image/')) {
+        try {
+          const fmt = photo.url.includes('image/jpeg') ? 'JPEG' : 'PNG';
+          doc.addImage(photo.url, fmt, xCursor, y, 40, 26);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(71, 85, 105);
+          doc.text(`${photo.type}${photo.caption ? `: ${photo.caption.slice(0, 22)}` : ''}`, xCursor, y + 29);
+          xCursor += 44;
+          if (xCursor + 40 > pageWidth - margin) {
+            xCursor = margin;
+            y += 33;
+            ensureSpace(34);
+          }
+        } catch {
+          // fallback textual se imagem não puder ser embutida
+        }
+      } else {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`• [${photo.type}] ${photo.caption || 'Foto registrada'}`, margin + 2, y);
+        y += 4.5;
+      }
+    }
+    if (xCursor > margin) y += 34;
+    else y += 4;
+  }
+
   // 6. Assinaturas (inclui assinatura digital Base64 se registrada)
   ensureSpace(42);
   y = Math.max(y + 4, 220);
@@ -484,6 +525,23 @@ export async function printTechnicalReport(
   ${
     order.completionNotes || order.description
       ? `<div class="section-title">Observações Técnicas</div><p style="margin:0;color:#334155;">${escapeHtml(order.completionNotes || order.description)}</p>`
+      : ''
+  }
+
+  ${
+    (order.photos || []).length > 0
+      ? `<div class="section-title">Evidências Fotográficas (${order.photos!.length})</div>
+         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+           ${order.photos!
+             .map(
+               (p) =>
+                 `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:4px;font-size:10px;">
+                    <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.type)}" style="width:110px;height:75px;object-fit:cover;display:block;border-radius:4px;" />
+                    <div style="margin-top:3px;"><strong>${escapeHtml(p.type)}</strong> ${p.caption ? escapeHtml(p.caption) : ''}</div>
+                  </div>`
+             )
+             .join('')}
+         </div>`
       : ''
   }
 

@@ -236,26 +236,29 @@ export async function fetchAllSystemDataFromSupabase(): Promise<SupabaseHydratio
     };
   });
 
-  const technicians: Technician[] = (techsRes.data || []).map((t: any) => ({
-    id: t.id,
-    userId: t.userId || undefined,
-    name: t.name,
-    phone: t.phone,
-    cpf: t.cpf || undefined,
-    cnh: t.cnh || undefined,
-    vehicle: t.vehicleModel ? `${t.vehicleModel} - ${t.vehiclePlate || ''}` : 'Motocicleta Operacional',
-    status: t.status,
-    workdayStatus: t.status === 'OFFLINE' ? 'FORA_DE_JORNADA' : 'EM_JORNADA',
-    gpsConsentAccepted: true,
-    currentDistrict: t.currentDistrict || 'Renascença',
-    assignedOrdersToday: 0,
-    completedOrdersToday: 0,
-    latitude: t.currentLat || -2.502,
-    longitude: t.currentLng || -44.289,
-    rating: Number(t.rating || 4.9),
-    isOnline: t.status !== 'OFFLINE',
-    lastGpsUpdate: t.lastGpsUpdateAt || undefined,
-  }));
+  const technicians: Technician[] = (techsRes.data || []).map((t: any) => {
+    const resolvedStatus = t.currentStatus || t.status || 'DISPONIVEL';
+    return {
+      id: t.id,
+      userId: t.userId || undefined,
+      name: t.name,
+      phone: t.phone,
+      cpf: t.document || t.cpf || undefined,
+      cnh: t.cnhNumber || t.cnh || undefined,
+      vehicle: t.vehicleModel ? `${t.vehicleModel} - ${t.vehiclePlate || ''}` : 'Motocicleta Operacional',
+      status: resolvedStatus,
+      workdayStatus: resolvedStatus === 'OFFLINE' ? 'FORA_DE_JORNADA' : 'EM_JORNADA',
+      gpsConsentAccepted: true,
+      currentDistrict: t.currentDistrict || 'Renascença',
+      assignedOrdersToday: 0,
+      completedOrdersToday: 0,
+      latitude: Number(t.currentLatitude ?? t.currentLat ?? -2.5028),
+      longitude: Number(t.currentLongitude ?? t.currentLng ?? -44.2789),
+      rating: Number(t.rating || 4.9),
+      isOnline: resolvedStatus !== 'OFFLINE',
+      lastGpsUpdate: t.lastLocationAt || t.lastGpsUpdateAt || undefined,
+    };
+  });
 
   const techMap = new Map(technicians.map((t) => [t.id, t]));
   const purifierMap = new Map(purifiers.map((p) => [p.id, p]));

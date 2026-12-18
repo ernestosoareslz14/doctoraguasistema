@@ -30,6 +30,13 @@ import { useApp } from '../../context/AppContext';
 import { User, Role, ModulePermission } from '../../types';
 import { CommercialGoalsAdminPanel } from './CommercialGoalsAdminPanel';
 import { RBAC_ROLE_LABELS, RBAC_ROLE_OPTIONS } from '../../data/rbacDefaults';
+import {
+  buildCustomerLgpdExcelCsv,
+  computeObjectDiff,
+  filterAuditLogs,
+} from '../../services/auditLgpdBackupService';
+import { DataImportPanel } from './DataImportPanel';
+import { buildLast6MonthsAiHistory } from '../../services/aiQuotaService';
 
 export const AdministrationView: React.FC = () => {
   const { 
@@ -43,6 +50,16 @@ export const AdministrationView: React.FC = () => {
     rolePermissions,
     updateRolePermission,
     auditLogs,
+    customers,
+    backupLogs,
+    backupOverdueInfo,
+    registerBackupExecutionAction,
+    anonymizeCustomerLgpdAction,
+    exportCustomerLgpdPackageAction,
+    aiUsageRecords,
+    aiQuotaConfig,
+    aiMonthlySummary,
+    updateAiQuotaConfigAction,
     sessionToken,
     sessionExpiresAt,
     renewSession,
@@ -50,7 +67,8 @@ export const AdministrationView: React.FC = () => {
     showToast
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'usuarios' | 'permissoes' | 'metas' | 'auditoria' | 'seguranca'>('usuarios');
+  const isAdminUser = currentUser?.role === 'ADMIN';
+  const [activeTab, setActiveTab] = useState<'usuarios' | 'permissoes' | 'metas' | 'auditoria' | 'seguranca' | 'importacao'>('usuarios');
   
   // Filtros de Usuários
   const [searchTerm, setSearchTerm] = useState('');
@@ -71,9 +89,16 @@ export const AdministrationView: React.FC = () => {
   // Matriz de Permissões: Perfil selecionado
   const [selectedRoleForMatrix, setSelectedRoleForMatrix] = useState<Role>('GERENTE');
 
-  // Trilha de Auditoria: Filtro
-  const [auditFilterAction, setAuditFilterAction] = useState<string>('ALL');
+  // Trilha de Auditoria: Filtros (Usuário, Período, Entidade, Ação)
+  const [auditFilterAction, setAuditFilterAction] = useState<string>('TODAS');
+  const [auditFilterEntity, setAuditFilterEntity] = useState<string>('TODAS');
+  const [auditFilterActor, setAuditFilterActor] = useState<string>('');
+  const [auditStartDate, setAuditStartDate] = useState<string>('');
+  const [auditEndDate, setAuditEndDate] = useState<string>('');
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+
+  // LGPD Cliente selecionado
+  const [lgpdCustomerId, setLgpdCustomerId] = useState<string>('');
 
   // Filtragem de Usuários
   const filteredUsers = users.filter(user => {
@@ -131,12 +156,22 @@ export const AdministrationView: React.FC = () => {
     { id: 'tecnicos', label: 'Técnicos & Frota', desc: 'Escala, motos e acompanhamento de equipe' },
     { id: 'agenda_rotas', label: 'Agenda & Rotas', desc: 'Despacho georreferenciado em São Luís' },
     { id: 'estoque', label: 'Estoque & Peças', desc: 'Depósito Matriz e estoque nas motos/vans' },
+    { id: 'pdv', label: 'PDV / Caixa', desc: 'Frente de caixa rápida, cupom 80mm e movimento de turno' },
+    { id: 'pdv_abrir_caixa', label: 'PDV · Abrir Caixa', desc: 'Autorização para abertura de turno de caixa' },
+    { id: 'pdv_fechar_caixa', label: 'PDV · Fechar Caixa', desc: 'Autorização para conferência e fechamento de caixa' },
+    { id: 'pdv_desconto', label: 'PDV · Descontos', desc: 'Aplicar desconto (Aprovar = liberar acima do limite)' },
+    { id: 'pdv_cancelar_venda', label: 'PDV · Cancelar Venda', desc: 'Cancelar venda com estorno de estoque e financeiro' },
     { id: 'vendas', label: 'Vendas & PDV', desc: 'Balcão, frente de caixa e orçamentos' },
     { id: 'financeiro', label: 'Financeiro & ERP', desc: 'Contas a pagar/receber, DRE e boletos/PIX' },
     { id: 'ia_whatsapp', label: 'DoctorBot IA & WhatsApp', desc: 'Disparos preditivos e autoatendimento' },
+    { id: 'assistente_gerencial', label: 'Assistente Gerencial IA', desc: 'Consultas gerenciais seguras com function calling (Admin e Gerente)' },
     { id: 'portal_cliente', label: 'Portal do Cliente', desc: 'Acesso exclusivo do cliente a seus dados' },
     { id: 'relatorios', label: 'Relatórios & BI', desc: 'Indicadores analíticos e métricas executivas' },
     { id: 'administracao', label: 'Administração & Segurança', desc: 'Controle de usuários, permissões e auditoria' },
+    { id: 'admin_auditoria', label: 'Auditoria Imutável', desc: 'Visualizar trilha de auditoria e diffs (exclusivo Administrador)' },
+    { id: 'admin_backup', label: 'Backup Diário PostgreSQL', desc: 'Monitoramento de backups e alerta 24h (exclusivo Administrador)' },
+    { id: 'admin_lgpd', label: 'LGPD Titulares', desc: 'Exportação e anonimização de clientes (exclusivo Administrador)' },
+    { id: 'admin_importacao', label: 'Importação de Dados', desc: 'Migração CSV/Excel Field Control e QuantoSobra (exclusivo Admin)' },
   ];
 
   const roleLabels: Record<Role, string> = RBAC_ROLE_LABELS;
@@ -240,6 +275,20 @@ export const AdministrationView: React.FC = () => {
           <History className="w-4 h-4" />
           <span>Trilha de Auditoria ({auditLogs.length})</span>
         </button>
+
+        {isAdminUser && (
+          <button
+            onClick={() => setActiveTab('importacao')}
+            className={`py-3.5 px-4 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
+              activeTab === 'importacao'
+                ? 'border-[#006282] text-[#006282]'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Download className="w-4 h-4" />
+            <span>Importação de Dados</span>
+          </button>
+        )}
 
         <button
           onClick={() => setActiveTab('seguranca')}
@@ -579,27 +628,79 @@ export const AdministrationView: React.FC = () => {
         </div>
       )}
 
-      {/* ABA 3: TRILHA DE AUDITORIA */}
+      {/* ABA 3: TRILHA DE AUDITORIA (EXCLUSIVO ADMINISTRADOR) */}
       {activeTab === 'auditoria' && (
+        !isAdminUser ? (
+          <div className="bg-white rounded-xl border border-rose-200 p-8 text-center text-xs space-y-2">
+            <ShieldCheck className="w-8 h-8 text-rose-600 mx-auto" />
+            <div className="font-bold text-slate-900">Acesso Restrito ao Administrador</div>
+            <p className="text-slate-600">Somente o perfil Administrador pode consultar a trilha imutável de auditoria.</p>
+          </div>
+        ) : (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Histórico de Alterações e Auditoria (Audit Log)</h2>
-              <p className="text-xs text-slate-500">Registro imutável com autor, cargo, IP e snapshots JSON antes/depois.</p>
+          <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Trilha Imutável de Auditoria (America/Fortaleza)</h2>
+                <p className="text-xs text-slate-500">Registros protegidos contra edição ou exclusão, com autor, IP, entidade, ação e diff campo a campo.</p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Somente Leitura · Imutável
+              </span>
             </div>
 
-            <select
-              value={auditFilterAction}
-              onChange={(e) => setAuditFilterAction(e.target.value)}
-              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none"
-            >
-              <option value="ALL">Todas as Ações</option>
-              <option value="LOGIN">Logins & Sessões</option>
-              <option value="CREATE">Criações</option>
-              <option value="UPDATE">Atualizações</option>
-              <option value="STATUS_CHANGE">Alterações de Status</option>
-              <option value="PERMISSION_CHANGE">Permissões</option>
-            </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+              <input
+                type="text"
+                placeholder="Filtrar por usuário ou ID..."
+                value={auditFilterActor}
+                onChange={(e) => setAuditFilterActor(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+              />
+              <input
+                type="date"
+                value={auditStartDate}
+                onChange={(e) => setAuditStartDate(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                title="Data inicial"
+              />
+              <input
+                type="date"
+                value={auditEndDate}
+                onChange={(e) => setAuditEndDate(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+                title="Data final"
+              />
+              <select
+                value={auditFilterEntity}
+                onChange={(e) => setAuditFilterEntity(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+              >
+                <option value="TODAS">Todas as Entidades</option>
+                <option value="Customer">Clientes</option>
+                <option value="Purifier">Equipamentos</option>
+                <option value="WorkOrder">Ordens de Serviço</option>
+                <option value="StockItem">Estoque</option>
+                <option value="Sale">Vendas</option>
+                <option value="FinancialTransaction">Financeiro</option>
+                <option value="User">Usuários</option>
+                <option value="RolePermission">Permissões</option>
+              </select>
+              <select
+                value={auditFilterAction}
+                onChange={(e) => setAuditFilterAction(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700"
+              >
+                <option value="TODAS">Todas as Ações</option>
+                <option value="CREATE">Criações</option>
+                <option value="UPDATE">Edições</option>
+                <option value="DELETE">Exclusões</option>
+                <option value="APPROVE">Aprovações</option>
+                <option value="PERMISSION_CHANGE">Permissões</option>
+                <option value="LGPD_ANONYMIZE">Anonimização LGPD</option>
+                <option value="LOGIN">Logins</option>
+              </select>
+            </div>
           </div>
 
           <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
@@ -607,24 +708,31 @@ export const AdministrationView: React.FC = () => {
               <table className="w-full text-left text-xs text-slate-600">
                 <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="py-3 px-4">Data / Hora</th>
+                    <th className="py-3 px-4">Data / Hora (Fortaleza)</th>
                     <th className="py-3 px-4">Autor</th>
                     <th className="py-3 px-4">Ação</th>
                     <th className="py-3 px-4">Entidade / ID</th>
                     <th className="py-3 px-4">Endereço IP</th>
-                    <th className="py-3 px-4 text-right">Detalhes</th>
+                    <th className="py-3 px-4 text-right">Diff</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {auditLogs
-                    .filter(log => auditFilterAction === 'ALL' || log.action === auditFilterAction)
-                    .map((log) => {
+                  {filterAuditLogs(auditLogs, {
+                    actorQuery: auditFilterActor,
+                    startDate: auditStartDate,
+                    endDate: auditEndDate,
+                    entity: auditFilterEntity,
+                    action: auditFilterAction,
+                  }).map((log) => {
                       const isExpanded = expandedLogId === log.id;
+                      const diffMap = log.diffJson
+                        ? (() => { try { return JSON.parse(log.diffJson); } catch { return {}; } })()
+                        : computeObjectDiff(log.oldValuesJson, log.newValuesJson);
                       return (
                         <React.Fragment key={log.id}>
                           <tr className="hover:bg-slate-50/70 transition-colors">
-                            <td className="py-3 px-4 text-[11px] text-slate-500 whitespace-nowrap">
-                              {new Date(log.createdAt).toLocaleString('pt-BR')}
+                            <td className="py-3 px-4 text-[11px] text-slate-500 whitespace-nowrap da-tabular">
+                              {log.timestampFortaleza || new Date(log.createdAt).toLocaleString('pt-BR')}
                             </td>
                             <td className="py-3 px-4">
                               <div className="font-semibold text-slate-900">{log.actorName}</div>
@@ -646,29 +754,41 @@ export const AdministrationView: React.FC = () => {
                                 onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
                                 className="text-cyan-700 hover:text-cyan-900 font-semibold text-[11px] underline"
                               >
-                                {isExpanded ? 'Ocultar JSON' : 'Ver Diff'}
+                                {isExpanded ? 'Ocultar Diff' : 'Ver Diff'}
                               </button>
                             </td>
                           </tr>
 
                           {isExpanded && (
                             <tr className="bg-slate-900 text-slate-200 text-[11px]">
-                              <td colSpan={6} className="p-4 space-y-2">
-                                <div className="font-bold text-cyan-400">Snapshot de Dados Auditados:</div>
+                              <td colSpan={6} className="p-4 space-y-3">
+                                <div className="font-bold text-cyan-400">Alterações Detectadas (Diff Campo a Campo):</div>
+                                {Object.keys(diffMap).length > 0 && (
+                                  <div className="bg-slate-950 rounded-lg border border-slate-800 divide-y divide-slate-800">
+                                    {Object.entries(diffMap).map(([field, vals]: [string, any]) => (
+                                      <div key={field} className="p-2 flex flex-wrap items-center gap-2 text-[11px] da-tabular">
+                                        <span className="font-bold text-cyan-300">{field}:</span>
+                                        <span className="text-rose-300 line-through">{JSON.stringify(vals?.old)}</span>
+                                        <span className="text-slate-500">→</span>
+                                        <span className="text-emerald-300">{JSON.stringify(vals?.new)}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   {log.oldValuesJson && (
                                     <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                                      <div className="text-[10px] uppercase text-rose-400 font-bold mb-1">Dados Anteriores:</div>
+                                      <div className="text-[10px] uppercase text-rose-400 font-bold mb-1">Snapshot Anterior:</div>
                                       <pre className="da-tabular text-[10px] overflow-x-auto text-slate-300">
-                                        {JSON.stringify(JSON.parse(log.oldValuesJson), null, 2)}
+                                        {log.oldValuesJson}
                                       </pre>
                                     </div>
                                   )}
                                   {log.newValuesJson && (
                                     <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                                      <div className="text-[10px] uppercase text-emerald-400 font-bold mb-1">Dados Novos:</div>
+                                      <div className="text-[10px] uppercase text-emerald-400 font-bold mb-1">Snapshot Novo:</div>
                                       <pre className="da-tabular text-[10px] overflow-x-auto text-slate-300">
-                                        {JSON.stringify(JSON.parse(log.newValuesJson), null, 2)}
+                                        {log.newValuesJson}
                                       </pre>
                                     </div>
                                   )}
@@ -684,6 +804,7 @@ export const AdministrationView: React.FC = () => {
             </div>
           </div>
         </div>
+        )
       )}
 
       {/* ABA 4: SESSÃO E POLÍTICAS DE SEGURANÇA */}
@@ -757,11 +878,242 @@ export const AdministrationView: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* BACKUP DIÁRIO POSTGRESQL (EXCLUSIVO ADMINISTRADOR) */}
+          {isAdminUser && (
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="font-bold text-sm text-[#006282]">Backup Diário PostgreSQL (pg_dump)</div>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${backupOverdueInfo.overdue ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                  {backupOverdueInfo.overdue ? 'ALERTA: > 24h sem backup' : 'Em dia (< 24h)'}
+                </span>
+              </div>
+              <div className="text-xs text-slate-600 space-y-1">
+                <div>
+                  Último backup bem-sucedido:{' '}
+                  <strong>
+                    {backupOverdueInfo.lastSuccess
+                      ? new Date(backupOverdueInfo.lastSuccess.startedAt).toLocaleString('pt-BR')
+                      : 'Nenhum registro'}
+                  </strong>
+                </div>
+                <div>Retenção: <strong>7 diários + 4 semanais</strong> · Guia: <code className="bg-slate-100 px-1 rounded">docs/restauracao-backup.md</code> (RTO até 24h úteis)</div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => registerBackupExecutionAction({ status: 'SUCESSO', destinationType: 'LOCAL' })}
+                  className="px-3 py-1.5 text-xs font-semibold bg-[#006282] text-white rounded-lg hover:bg-[#004d66]"
+                >
+                  Registrar Backup Local (OK)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => registerBackupExecutionAction({ status: 'FALHA', destinationType: 'S3', errorMessage: 'Simulação de falha de rede S3' })}
+                  className="px-3 py-1.5 text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100"
+                >
+                  Simular Falha
+                </button>
+              </div>
+              {backupLogs.length > 0 && (
+                <div className="divide-y divide-slate-100 text-[11px] border-t border-slate-100 pt-2 max-h-36 overflow-y-auto">
+                  {backupLogs.slice(0, 5).map((b) => (
+                    <div key={b.id} className="py-1.5 flex justify-between da-tabular">
+                      <span>{b.fileName} ({b.destinationType})</span>
+                      <strong className={b.status === 'SUCESSO' ? 'text-emerald-700' : 'text-rose-600'}>{b.status}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* LGPD — EXPORTAÇÃO E ANONIMIZAÇÃO DE TITULARES (EXCLUSIVO ADMINISTRADOR) */}
+          {isAdminUser && (
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+              <div className="font-bold text-sm text-slate-900">LGPD · Portabilidade & Anonimização de Clientes</div>
+              <p className="text-xs text-slate-500">
+                Exporte todos os dados do titular (JSON/Excel) ou execute anonimização irreversível preservando os lançamentos financeiros obrigatórios.
+              </p>
+              <select
+                value={lgpdCustomerId}
+                onChange={(e) => setLgpdCustomerId(e.target.value)}
+                className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white"
+              >
+                <option value="">Selecione um cliente...</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.document}) {c.isAnonymized ? '— [ANONIMIZADO]' : ''}
+                  </option>
+                ))}
+              </select>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={!lgpdCustomerId}
+                  onClick={() => {
+                    const pkg = exportCustomerLgpdPackageAction(lgpdCustomerId);
+                    if (!pkg) return;
+                    const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lgpd-cliente-${lgpdCustomerId}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-3 py-1.5 text-xs font-semibold bg-slate-100 text-slate-800 rounded-lg hover:bg-slate-200 disabled:opacity-50"
+                >
+                  Exportar Dados (JSON)
+                </button>
+                <button
+                  type="button"
+                  disabled={!lgpdCustomerId}
+                  onClick={() => {
+                    const pkg = exportCustomerLgpdPackageAction(lgpdCustomerId);
+                    if (!pkg) return;
+                    const csv = buildCustomerLgpdExcelCsv(pkg);
+                    const blob = new Blob([csv], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lgpd-cliente-${lgpdCustomerId}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg hover:bg-emerald-100 disabled:opacity-50"
+                >
+                  Exportar Dados (Excel)
+                </button>
+                <button
+                  type="button"
+                  disabled={!lgpdCustomerId}
+                  onClick={() => anonymizeCustomerLgpdAction(lgpdCustomerId)}
+                  className="px-3 py-1.5 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-50"
+                >
+                  Anonimizar Cliente (LGPD)
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* CONTROLE DE CONSUMO DE IA — FRANQUIA MENSAL (EXCLUSIVO ADMINISTRADOR) */}
+          {isAdminUser && (() => {
+            const history6m = buildLast6MonthsAiHistory(aiUsageRecords);
+            return (
+              <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs space-y-4 lg:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-sm text-[#006282]">Controle de Consumo de IA (Franquia Mensal)</div>
+                    <p className="text-xs text-slate-500">Consumo separado por DoctorBot e Assistente Gerencial, alertas em 80% / 100% e histórico de 6 meses.</p>
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                    aiMonthlySummary.alertLevel === 'ESTOURADA_100'
+                      ? 'bg-rose-100 text-rose-800'
+                      : aiMonthlySummary.alertLevel === 'ALERTA_80'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-emerald-100 text-emerald-800'
+                  }`}>
+                    {aiMonthlySummary.alertLevel === 'ESTOURADA_100'
+                      ? `ALERTA 100% (${aiMonthlySummary.maxUsagePercent}%)`
+                      : aiMonthlySummary.alertLevel === 'ALERTA_80'
+                      ? `ALERTA 80% (${aiMonthlySummary.maxUsagePercent}%)`
+                      : `Normal (${aiMonthlySummary.maxUsagePercent}%)`}
+                  </span>
+                </div>
+
+                {/* Configurador */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Franquia Mensal (Tokens)</label>
+                    <input
+                      type="number"
+                      min="1000"
+                      step="1000"
+                      value={aiQuotaConfig.monthlyTokenLimit}
+                      onChange={(e) => updateAiQuotaConfigAction({ monthlyTokenLimit: Number(e.target.value) || 500000 })}
+                      className="w-full p-2 border border-slate-300 rounded-lg bg-white da-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Franquia Mensal (Interações)</label>
+                    <input
+                      type="number"
+                      min="50"
+                      step="50"
+                      value={aiQuotaConfig.monthlyInteractionLimit}
+                      onChange={(e) => updateAiQuotaConfigAction({ monthlyInteractionLimit: Number(e.target.value) || 2000 })}
+                      className="w-full p-2 border border-slate-300 rounded-lg bg-white da-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Ao Atingir 100%</label>
+                    <select
+                      value={aiQuotaConfig.overflowBehavior}
+                      onChange={(e) => updateAiQuotaConfigAction({ overflowBehavior: e.target.value as 'CONTINUAR_E_REGISTRAR' | 'LIMITAR_BLOQUEAR' })}
+                      className="w-full p-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="CONTINUAR_E_REGISTRAR">Continuar e registrar excedente</option>
+                      <option value="LIMITAR_BLOQUEAR">Limitar (bloquear novas interações)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Consumo do Mês */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs da-tabular">
+                  <div className="p-3 rounded-xl border border-slate-200">
+                    <div className="text-slate-500">DoctorBot (Mês)</div>
+                    <div className="text-base font-bold text-slate-900">{aiMonthlySummary.doctorBotTokens.toLocaleString('pt-BR')} tokens</div>
+                    <div className="text-[11px] text-slate-500">{aiMonthlySummary.doctorBotInteractions} interações</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-slate-200">
+                    <div className="text-slate-500">Assistente Gerencial (Mês)</div>
+                    <div className="text-base font-bold text-[#006282]">{aiMonthlySummary.assistantTokens.toLocaleString('pt-BR')} tokens</div>
+                    <div className="text-[11px] text-slate-500">{aiMonthlySummary.assistantInteractions} interações</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-slate-200">
+                    <div className="text-slate-500">Uso Total & Excedente</div>
+                    <div className="text-base font-bold text-slate-900">{aiMonthlySummary.maxUsagePercent}% da franquia</div>
+                    <div className="text-[11px] text-rose-600">
+                      {aiMonthlySummary.overageTokens > 0 ? `Excedente: ${aiMonthlySummary.overageTokens.toLocaleString('pt-BR')} tokens` : 'Dentro da franquia'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Histórico Últimos 6 Meses */}
+                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table className="w-full text-left text-[11px] border-collapse da-tabular">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                        <th className="py-2 px-3">Mês</th>
+                        <th className="py-2 px-3 text-right">DoctorBot (Tokens / Int.)</th>
+                        <th className="py-2 px-3 text-right">Assistente (Tokens / Int.)</th>
+                        <th className="py-2 px-3 text-right">Total Tokens</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {history6m.map((h) => (
+                        <tr key={h.monthKey}>
+                          <td className="py-2 px-3 font-semibold">{h.label}</td>
+                          <td className="py-2 px-3 text-right">{h.doctorBotTokens.toLocaleString('pt-BR')} / {h.doctorBotInteractions}</td>
+                          <td className="py-2 px-3 text-right">{h.assistantTokens.toLocaleString('pt-BR')} / {h.assistantInteractions}</td>
+                          <td className="py-2 px-3 text-right font-bold">{h.totalTokens.toLocaleString('pt-BR')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
       {/* ABA: METAS COMERCIAIS */}
       {activeTab === 'metas' && <CommercialGoalsAdminPanel />}
+
+      {/* ABA: IMPORTAÇÃO DE DADOS (ADMIN) */}
+      {activeTab === 'importacao' && <DataImportPanel />}
 
       {/* MODAL: NOVO USUÁRIO */}
       {isAddUserModalOpen && (

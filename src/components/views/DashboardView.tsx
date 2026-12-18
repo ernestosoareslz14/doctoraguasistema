@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   Clock,
   Activity,
+  Download,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -60,6 +61,10 @@ export const DashboardView: React.FC = () => {
   } = useApp();
 
   const [period, setPeriod] = useState<DashboardPeriod>('30d');
+  const [techFilter, setTechFilter] = useState<string>('ALL');
+  const [districtFilter, setDistrictFilter] = useState<string>('ALL');
+  const [serviceFilter, setServiceFilter] = useState<string>('ALL');
+  const [channelFilter, setChannelFilter] = useState<string>('ALL');
 
   // Permissões RBAC
   const canCreateCustomer = hasPermission('clientes', 'canCreate');
@@ -107,10 +112,25 @@ export const DashboardView: React.FC = () => {
         )
       : 100;
 
+  const districts = useMemo(
+    () => Array.from(new Set(customers.map((c) => c.district).filter(Boolean))).sort(),
+    [customers]
+  );
+
   // 2. Indicadores de Ordens de Serviço
   const filteredOrders = useMemo(
-    () => workOrders.filter((o) => isWithinPeriod(o.scheduledDate || o.createdAt)),
-    [workOrders, period]
+    () =>
+      workOrders.filter((o) => {
+        if (!isWithinPeriod(o.scheduledDate || o.createdAt)) return false;
+        if (techFilter !== 'ALL' && o.technicianId !== techFilter) return false;
+        if (serviceFilter !== 'ALL' && o.type !== serviceFilter) return false;
+        if (districtFilter !== 'ALL') {
+          const cust = customers.find((c) => c.id === o.customerId);
+          if (cust?.district !== districtFilter) return false;
+        }
+        return true;
+      }),
+    [workOrders, period, techFilter, districtFilter, serviceFilter, customers]
   );
   const openOrders = filteredOrders.filter(
     (o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA'
@@ -149,8 +169,36 @@ export const DashboardView: React.FC = () => {
       .reduce((sum, q) => sum + (q.monthlyRentalValue || q.monthlyAmount || 0), 0);
 
   const salesTotal = sales
-    .filter((s) => s.status !== 'CANCELADO' && isWithinPeriod(s.createdAt))
+    .filter((s) => {
+      if (s.status === 'CANCELADO' || !isWithinPeriod(s.createdAt)) return false;
+      if (channelFilter !== 'ALL') {
+        const saleChannel = s.origin || (s.workOrderId ? 'CAMPO' : 'BALCAO_PDV');
+        if (saleChannel !== channelFilter) return false;
+      }
+      return true;
+    })
     .reduce((sum, s) => sum + s.totalAmount, 0);
+
+  const handleExportDashboardCsv = () => {
+    const rows = [
+      ['Indicador', 'Valor', 'Filtro Período', 'Técnico', 'Bairro', 'Serviço', 'Canal'],
+      ['OS Filtradas', String(filteredOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['OS Abertas', String(openOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['OS Concluídas', String(completedOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Receita Paga (BRL)', paidRevenue.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Vendas no Período (BRL)', salesTotal.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Refis Vencidos', String(vencidos.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Conformidade Refis (%)', String(compliancePct), period, techFilter, districtFilter, serviceFilter, channelFilter],
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dashboard_executivo_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const activePipelineValue = crmOpportunities
     .filter((o) => o.stage !== 'FECHADO_PERDIDO' && o.stage !== 'PERDIDO')
@@ -272,7 +320,62 @@ export const DashboardView: React.FC = () => {
                 Nova OS
               </Button>
             )}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Download className="w-4 h-4" />}
+              onClick={handleExportDashboardCsv}
+            >
+              Exportar CSV
+            </Button>
           </div>
+        </div>
+        <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <select
+            value={techFilter}
+            onChange={(e) => setTechFilter(e.target.value)}
+            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+          >
+            <option value="ALL">Todos os Técnicos</option>
+            {technicians.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={districtFilter}
+            onChange={(e) => setDistrictFilter(e.target.value)}
+            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+          >
+            <option value="ALL">Todos os Bairros / Regiões</option>
+            {districts.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+          <select
+            value={serviceFilter}
+            onChange={(e) => setServiceFilter(e.target.value)}
+            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+          >
+            <option value="ALL">Todos os Serviços</option>
+            <option value="INSTALACAO">Instalação</option>
+            <option value="TROCA_REFIL">Troca de Refil</option>
+            <option value="MANUTENCAO">Manutenção</option>
+            <option value="HIGIENIZACAO">Higienização</option>
+          </select>
+          <select
+            value={channelFilter}
+            onChange={(e) => setChannelFilter(e.target.value)}
+            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+          >
+            <option value="ALL">Todos os Canais de Venda</option>
+            <option value="BALCAO_PDV">Balcão / PDV</option>
+            <option value="CAMPO">Atendimento em Campo</option>
+            <option value="WHATSAPP">WhatsApp / IA</option>
+          </select>
         </div>
       </div>
 

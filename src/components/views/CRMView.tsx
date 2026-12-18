@@ -51,6 +51,17 @@ export const CRMView: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [isNewOppModalOpen, setIsNewOppModalOpen] = useState(false);
+  const [lossModalOpp, setLossModalOpp] = useState<CRMOpportunity | null>(null);
+  const [lossReason, setLossReason] = useState<NonNullable<CRMOpportunity['lossReason']>>('PRECO');
+  const [lossNotes, setLossNotes] = useState('');
+  const [lossReasonsMap, setLossReasonsMap] = useState<Record<string, { reason: string; notes: string }>>(() => {
+    try {
+      const raw = localStorage.getItem('da360_crm_loss_reasons');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -446,6 +457,16 @@ export const CRMView: React.FC = () => {
                               <ArrowRight className="w-3 h-3" />
                             </button>
                           )}
+                          {opp.stage !== 'FECHADO_PERDIDO' && opp.stage !== 'FECHADO_GANHO' && (
+                            <button
+                              type="button"
+                              onClick={() => setLossModalOpp(opp)}
+                              className="px-2 py-1 text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg cursor-pointer"
+                              title="Registrar perda da oportunidade"
+                            >
+                              Perdido
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -460,6 +481,84 @@ export const CRMView: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Resumo de Motivos de Perda */}
+      {Object.keys(lossReasonsMap).length > 0 && (
+        <div className="bg-white rounded-xl border border-rose-200 p-4 text-xs space-y-2">
+          <div className="font-bold text-rose-900">Motivos de Perda Registrados no Funil</div>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(
+              Object.values(lossReasonsMap).reduce((acc: Record<string, number>, item) => {
+                acc[item.reason] = (acc[item.reason] || 0) + 1;
+                return acc;
+              }, {})
+            ).map(([reason, count]) => (
+              <span key={reason} className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-semibold da-tabular">
+                {reason}: {count}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Motivo da Perda */}
+      {lossModalOpp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateCRMOpportunityStage(lossModalOpp.id, 'FECHADO_PERDIDO');
+              const nextMap = {
+                ...lossReasonsMap,
+                [lossModalOpp.id]: { reason: lossReason, notes: lossNotes },
+              };
+              setLossReasonsMap(nextMap);
+              localStorage.setItem('da360_crm_loss_reasons', JSON.stringify(nextMap));
+              setLossModalOpp(null);
+              setLossNotes('');
+              showToast(`Oportunidade marcada como perdida (${lossReason}).`, 'info');
+            }}
+            className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 text-xs shadow-2xl"
+          >
+            <h3 className="text-sm font-bold text-rose-700">
+              Registrar Motivo da Perda — {lossModalOpp.customerName}
+            </h3>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Motivo Principal *</label>
+              <select
+                value={lossReason}
+                onChange={(e) => setLossReason(e.target.value as NonNullable<CRMOpportunity['lossReason']>)}
+                className="w-full p-2.5 border border-slate-300 rounded-xl bg-white"
+              >
+                <option value="PRECO">Preço / Orçamento</option>
+                <option value="CONCORRENCIA">Fechou com Concorrência</option>
+                <option value="PRAZO">Prazo de Atendimento</option>
+                <option value="SEM_RETORNO">Sem Retorno do Cliente</option>
+                <option value="FORA_DE_AREA">Fora da Área de Atendimento</option>
+                <option value="DESISTENCIA">Desistência do Cliente</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Observações</label>
+              <textarea
+                rows={2}
+                value={lossNotes}
+                onChange={(e) => setLossNotes(e.target.value)}
+                placeholder="Detalhes adicionais para análise comercial..."
+                className="w-full p-2 border border-slate-300 rounded-xl"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setLossModalOpp(null)} className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+                Cancelar
+              </button>
+              <button type="submit" className="px-4 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">
+                Confirmar Perda
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Modal: Nova Oportunidade */}
       {isNewOppModalOpen && (

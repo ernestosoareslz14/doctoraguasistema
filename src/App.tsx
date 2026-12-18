@@ -14,6 +14,8 @@ import { TechniciansView } from './components/views/TechniciansView';
 import { EquipmentsView } from './components/views/EquipmentsView';
 import { TechnicianMobileView } from './components/views/TechnicianMobileView';
 import { CommercialHubView } from './components/views/CommercialHubView';
+import { PdvCashView } from './components/views/PdvCashView';
+import { ManagerialAssistantView } from './components/views/ManagerialAssistantView';
 import { WhatsAppBotView } from './components/views/WhatsAppBotView';
 import { FinancialView } from './components/views/FinancialView';
 import { AdministrationView } from './components/views/AdministrationView';
@@ -155,6 +157,8 @@ const MainContent: React.FC = () => {
         return <AntigravityExportView />;
       case 'estoque':
         return <StockView />;
+      case 'pdv':
+        return <PdvCashView />;
       case 'vendas':
         return <CommercialHubView />;
       case 'financeiro':
@@ -163,6 +167,8 @@ const MainContent: React.FC = () => {
         return <CRMView />;
       case 'ia_whatsapp':
         return <WhatsAppBotView />;
+      case 'assistente_gerencial':
+        return <ManagerialAssistantView />;
       case 'portal_cliente':
         return <ClientPortalView />;
       case 'relatorios':

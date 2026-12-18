@@ -28,10 +28,12 @@ const technicians: Technician[] = [
     name: 'Carlos Eduardo Mendes',
     phone: '(98) 98400-1122',
     status: 'DISPONIVEL',
-    vehicleModel: 'Honda CG 160',
-    vehiclePlate: 'PSX-4A12',
-    activeOrdersCount: 1,
-    completedToday: 0,
+    vehicle: 'Honda CG 160 (PSX-4A12)',
+    currentDistrict: 'Turu',
+    activeOrders: 1,
+    completedOrders: 0,
+    assignedOrdersToday: 1,
+    completedOrdersToday: 0,
   },
 ];
 
@@ -95,11 +97,11 @@ test('Validação oficial: transfere 3 refis da loja para técnico, consome 1 na
   assert.equal(stock[0].currentStock, 10);
 
   // 2. Executar/concluir OS utilizando 1 refil do técnico Carlos
-  const order: Pick<WorkOrder, 'id' | 'code' | 'status' | 'assignedTechnicianId'> = {
+  const order: Pick<WorkOrder, 'id' | 'code' | 'status' | 'assignedTechId'> = {
     id: 'os-2026-900',
     code: 'OS-2026-0900',
     status: 'EM_ATENDIMENTO',
-    assignedTechnicianId: 'tech-carlos',
+    assignedTechId: 'tech-carlos',
   };
 
   const consumeRes = consumeWorkOrderMaterials({
@@ -161,7 +163,7 @@ test('Impede baixa duplicada de materiais na mesma Ordem de Serviço', () => {
     id: 'os-dup',
     code: 'OS-2026-0901',
     status: 'EM_ATENDIMENTO' as const,
-    assignedTechnicianId: 'tech-carlos',
+    assignedTechId: 'tech-carlos',
   };
 
   const first = consumeWorkOrderMaterials({

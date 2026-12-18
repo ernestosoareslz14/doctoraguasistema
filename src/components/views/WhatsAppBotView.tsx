@@ -32,7 +32,8 @@ export const WhatsAppBotView: React.FC = () => {
     triggerWhatsAppReminder, 
     addWorkOrder, 
     showToast,
-    technicians 
+    technicians,
+    registerAiUsageAction,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'CONVERSAS' | 'ALERTAS_FILTROS'>('CONVERSAS');
@@ -169,6 +170,12 @@ export const WhatsAppBotView: React.FC = () => {
 
   const handleSendMessage = () => {
     if (!inputText.trim()) return;
+    const quota = registerAiUsageAction({
+      channel: 'DOCTORBOT',
+      tokensUsed: Math.max(90, inputText.trim().length * 3),
+      interactionsCount: 1,
+    });
+    if (!quota.allowed) return;
 
     const newMsg: ChatMessage = {
       id: `m-${Date.now()}`,

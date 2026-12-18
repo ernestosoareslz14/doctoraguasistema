@@ -113,6 +113,16 @@ const ALL_MODULES = [
   'agendamentos_comerciais',
   'carteira_clientes',
   'relatorios_desempenho',
+  'pdv',
+  'pdv_abrir_caixa',
+  'pdv_fechar_caixa',
+  'pdv_desconto',
+  'pdv_cancelar_venda',
+  'assistente_gerencial',
+  'admin_auditoria',
+  'admin_backup',
+  'admin_lgpd',
+  'admin_importacao',
 ];
 
 function buildRoleMap(overrides: Record<string, ModulePermission>, fallback: ModulePermission = noAccess) {
@@ -129,6 +139,10 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, Record<string, ModulePermiss
     {
       antigravity_export: noAccess,
       administracao: { ...fullAccess, canDelete: false },
+      admin_auditoria: noAccess,
+      admin_backup: noAccess,
+      admin_lgpd: noAccess,
+      admin_importacao: noAccess,
     },
     fullAccess
   ),
@@ -149,6 +163,11 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, Record<string, ModulePermiss
     agendamentos_comerciais: { ...fullAccess, canDelete: false },
     carteira_clientes: { ...fullAccess, canDelete: false },
     relatorios_desempenho: readOnly,
+    pdv: { ...fullAccess, canDelete: false, canApprove: false },
+    pdv_abrir_caixa: { ...readOnly, canCreate: true },
+    pdv_fechar_caixa: { ...readOnly, canCreate: true },
+    pdv_desconto: { ...readOnly, canCreate: true, canApprove: false },
+    pdv_cancelar_venda: noAccess,
   }),
   FINANCEIRO: buildRoleMap({
     dashboard: readOnly,
@@ -156,6 +175,11 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, Record<string, ModulePermiss
     financeiro: fullAccess,
     vendas: readOnly,
     relatorios: readOnly,
+    pdv: readOnly,
+    pdv_abrir_caixa: { ...readOnly, canCreate: true },
+    pdv_fechar_caixa: { ...fullAccess, canDelete: false },
+    pdv_desconto: noAccess,
+    pdv_cancelar_venda: { ...fullAccess, canDelete: true },
   }),
   ESTOQUISTA: buildRoleMap({
     dashboard: readOnly,

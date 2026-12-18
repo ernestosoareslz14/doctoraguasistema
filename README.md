@@ -1,120 +1,108 @@
 # Doctor Água 360 — Sistema de Gestão Empresarial Integrado
 
-> **Desenvolvido por:** ACTUS 360° para a **Doctor Água** (São Luís–MA)  
-> **Objetivo:** Substituição definitiva do *Field Control* e *QuantoSobra* por uma plataforma unificada, moderna, segura e com banco relacional **PostgreSQL 16**.
+> **Cliente:** **Doctor Água** (São Luís–MA)  
+> **Stack:** React 19 + Vite + TypeScript + Tailwind CSS | Node.js + Fastify + TypeScript | PostgreSQL 16 (Supabase) + Prisma ORM v6  
+> **Status:** **Etapa 2 Homologada** · Base pronta para evolução contínua da **Etapa 3** (Vendas, Financeiro, IA, CRM Comercial, Relatórios e Portal do Cliente).
 
 ---
 
 ## 1. Tecnologias & Arquitetura
 
-- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS.
-- **Backend & API:** Node.js, TypeScript, Fastify e Express middleware.
-- **Banco de Dados:** **PostgreSQL 16** com **Prisma ORM v6**.
-- **Autenticação:** JWT com Access Token e Refresh Token, política de bloqueio após 5 tentativas falhas, proteção com hash seguro e RBAC (Role-Based Access Control).
-- **Formulários & Validação:** React Hook Form, Zod e algoritmos estritos de dígitos verificadores (Módulo 11 para CPF e CNPJ).
-- **Mapas & Georreferenciamento:** Leaflet e OpenStreetMap cobrindo os bairros de São Luís–MA (Renascença, Calhau, Ponta d'Areia, Cohama, Turu, etc.).
+- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS, Recharts, Lucide Icons, jsPDF (`src/utils/technicalReportPdf.ts`, `src/utils/commercialPdf.ts`).
+- **Backend & API:** Node.js, TypeScript, Fastify (`api/src/server.ts`), tarefas agendadas (`api/src/jobs/predictiveScheduler.ts`).
+- **Banco de Dados:** **PostgreSQL 16** (Supabase) com **Prisma ORM** (`api/prisma/schema.prisma` e migrations em `api/prisma/migrations/`).
+- **Segurança & RBAC:** 7 perfis padronizados com controle de acesso no frontend e backend (`src/data/rbacDefaults.ts`), exclusão lógica (`isDeleted`) e trilha de auditoria (`AuditLog`).
+- **Mapas & Mobilidade:** Leaflet + OpenStreetMap (São Luís–MA), aplicativo de campo com jornada LGPD (GPS ativo exclusivamente em jornada), evidências (fotos, checklist, assinatura, laudo TDS/pressão) e fila offline idempotente (`src/services/offlineSyncService.ts`).
 
 ---
 
-## 2. Mapa dos 16 Módulos do Projeto
+## 2. Módulos Integrados e Homologados
 
-| # | Módulo | Status | Descrição |
+| # | Módulo | Status | Principais Recursos |
 |---|---|---|---|
-| 01 | **Dashboard Executivo** | ✅ **Ativo** | Indicadores reais da base: clientes, purificadores, refis vencidos e linha do tempo de trocas. |
-| 02 | **Clientes e CRM** | ✅ **Ativo** | Cadastro PF e PJ com validação de CPF/CNPJ, múltiplos endereços, contatos e consentimento LGPD. |
-| 03 | **Purificadores & Equipamentos** | ✅ **Ativo** | Parque instalado vinculado por endereço, catálogo homologado, refis compatíveis e cálculo automático de troca. |
-| 04 | **Gestão de Trocas de Refis** | ✅ **Ativo** | Régua de validade (6, 9 e 12 meses), identificação de vencidos e previsão para 7, 15 e 30 dias. |
-| 05 | **Usuários, Permissões & Auditoria** | ✅ **Ativo** | 7 perfis RBAC individuais, permissões granulares, JWT e trilha completa de auditoria administrativa. |
-| 06 | **Ordens de Serviço** | ⏳ *Em breve* | Despacho de campo, laudo de pureza da água (TDS), estanqueidade e encerramento técnico (Etapa 4). |
-| 07 | **Agenda, Rotas & Frota** | ⏳ *Em breve* | Roteirização por proximidade na Ilha de São Luís e controle de veículos (Etapa 4). |
-| 08 | **Técnicos, Jornadas & GPS** | ⏳ *Em breve* | Gestão de equipe de campo, localização e produtividade diária (Etapa 4). |
-| 09 | **Aplicativo dos Técnicos** | ⏳ *Em breve* | Interface mobile-first para técnicos registrarem OS com laudo e assinatura digital (Etapa 4). |
-| 10 | **Estoque & Insumos** | ⏳ *Em breve* | Controle físico de refis e conexões; diferenciação de estoque central e estoque das motos (Etapa 5). |
-| 11 | **Financeiro & ERP** | ⏳ *Em breve* | Faturamento em centavos, conciliação PIX, boletos e mensalidades corporativas (Etapa 5). |
-| 12 | **Vendas, Orçamentos & PDV** | ⏳ *Em breve* | Frente de caixa para atendimento na loja física da matriz em São Luís (Etapa 5). |
-| 13 | **Funil Comercial & Pós-Venda** | ⏳ *Em breve* | Gestão de leads, propostas comerciais e pós-venda (Etapa 5). |
-| 14 | **Atendimento por IA (DoctorBot)** | ⏳ *Em breve* | Automação preditiva de avisos de troca de refil via WhatsApp Cloud API e IA (Etapa 6). |
-| 15 | **Portal do Cliente** | ⏳ *Em breve* | Autoatendimento para clientes consultarem laudos e solicitarem manutenções (Etapa 6). |
-| 16 | **Relatórios & BI Executivo** | ⏳ *Em breve* | Métricas consolidadas de rentabilidade, TMA e retenção por bairro de São Luís (Etapa 6). |
-| -- | **Antigravity IDE & DB** | ✅ **Ativo** | Visualizador de schema, migrações e exportação de pacote monorepo. |
-
-*Nota de Fidelidade Técnica: Os módulos não implementados aparecem identificados como "Em breve" e exibem suas especificações técnicas e modelos relacionais, sem botões ou operações simuladas.*
+| 01 | **Dashboard Executivo & Preditivo** | ✅ **Homologado** | Indicadores reais da base, gráficos Recharts e manutenção preditiva. |
+| 02 | **Clientes e CRM** | ✅ **Homologado** | Cadastro PF/PJ com validação CPF/CNPJ, múltiplos endereços, contatos, consentimento LGPD e funil CRM. |
+| 03 | **Purificadores & Equipamentos** | ✅ **Homologado** | Parque instalado por endereço, catálogo de modelos, refis compatíveis e histórico de trocas. |
+| 04 | **Gestão & Automação de Trocas de Refis** | ✅ **Homologado** | Periodicidade (6, 9, 12 meses), calendário, campanhas LGPD, geração de OS sem duplicidade e recálculo pós-conclusão. |
+| 05 | **Ordens de Serviço & Laudo PDF** | ✅ **Homologado** | Ciclo completo da OS, medição TDS/pressão, prevenção de duplicidade e geração/impressão de Laudo Técnico em PDF A4. |
+| 06 | **Agenda, Rotas & Frota** | ✅ **Homologado** | Agendamento técnico, prevenção de conflitos de horário, rotas e gestão de motocicletas/manutenções. |
+| 07 | **Técnicos, Jornadas & GPS** | ✅ **Homologado** | Início/pausa/fim de jornada com consentimento obrigatório e encerramento imediato da coleta de GPS fora da jornada. |
+| 08 | **Aplicativo dos Técnicos (Mobile)** | ✅ **Homologado** | Execução em campo, check-in/check-out, fotos, checklist, assinatura digital e fila offline para conexão instável. |
+| 09 | **Estoque da Loja, Técnicos & Preditivo** | ✅ **Homologado** | Locais independentes (Loja Matriz + Técnicos), entradas, saídas, transferências, reservas de OS, baixa automática sem duplicidade, inventário com justificativa e previsão de reposição. |
+| 10 | **Usuários, Permissões (RBAC) & Auditoria** | ✅ **Homologado** | 7 perfis padronizados, proteção de rotas/ações e histórico completo de auditoria. |
+| 11–16 | **Etapa 3 (Vendas/PDV, Comercial, Financeiro, IA, Relatórios, Portal do Cliente)** | 🚀 **Integrado / Base Etapa 3** | Painel comercial do vendedor, 7 submódulos comerciais, metas, financeiro em centavos, DoctorBot IA, relatórios BI e portal do cliente preparados para expansão da Etapa 3. |
 
 ---
 
-## 3. Perfis de Usuário & Segurança (RBAC)
+## 3. Perfis de Acesso Padronizados (RBAC)
 
-A plataforma possui controle estrito para 7 personas operacionais:
-1. **Administrador (`ADMIN`):** Acesso irrestrito a todos os módulos, auditoria e permissões.
-2. **Gerente (`GERENTE`):** Gestão operacional, aprovação de OS e supervisão de equipe.
-3. **Atendente / Vendedor (`ATENDENTE_VENDEDOR`):** Atendimento balcão, cadastro de clientes e equipamentos.
-4. **Financeiro (`FINANCEIRO`):** Gestão de contas a pagar/receber e conciliação.
-5. **Estoquista (`ESTOQUISTA`):** Gestão de entradas, saídas e abastecimento das motos.
-6. **Técnico (`TECNICO`):** Restrito exclusivamente aos seus próprios atendimentos em campo.
-7. **Cliente (`CLIENTE`):** Restrito exclusivamente aos seus próprios purificadores e laudos.
+1. **Administrador (Acesso Total)** (`ADMIN`)
+2. **Gerente (Gestão e Aprovações)** (`GERENTE`)
+3. **Atendente/Vendedor (Clientes, Vendas e OS)** (`ATENDENTE_VENDEDOR`)
+4. **Financeiro (Contas e Faturamento)** (`FINANCEIRO`)
+5. **Estoquista (Estoque Central e Técnico)** (`ESTOQUISTA`)
+6. **Técnico (Ordens de Serviço e Manutenções)** (`TECNICO`)
+7. **Cliente (Portal do Cliente)** (`CLIENTE`)
 
 ---
 
-## 4. Como Executar no Antigravity IDE
+## 4. Documentação Técnica (`/docs`)
 
-### Passo 1: Extrair o Arquivo do Projeto
-O pacote completo está disponível no arquivo `doctor-agua-360.zip` na raiz do repositório ou pelo download direto na aba **Antigravity IDE & DB** do painel.
+- [Modelo de Dados PostgreSQL e Diagrama ER](docs/MODELO_DADOS_POSTGRESQL.md)
+- [Relatório de Homologação da Etapa 2](docs/RELATORIO_HOMOLOGACAO_ETAPA_2.md)
+- [API de Manutenção Preditiva](docs/API_MANUTENCAO_PREDITIVA.md)
+- [API de Estoque Preditivo](docs/API_ESTOQUE_PREDITIVO.md)
+- [API de Metas Comerciais](docs/API_METAS_COMERCIAIS.md)
+- [Arquitetura do Sistema](docs/ARQUITETURA_SISTEMA.md)
 
-```bash
-unzip doctor-agua-360.zip -d doctor-agua-360
-cd doctor-agua-360
-```
+---
 
-### Passo 2: Iniciar o Banco de Dados PostgreSQL 16
-Crie ou execute o container Docker oficial do PostgreSQL 16:
+## 5. Como Executar e Validar Localmente
 
-```bash
-docker run --name doctoragua-postgres \
-  -e POSTGRES_USER=doctoragua \
-  -e POSTGRES_PASSWORD=doctoragua_secure_password_2026 \
-  -e POSTGRES_DB=doctoragua360_db \
-  -p 5432:5432 \
-  -d postgres:16-alpine
-```
+### 1. Instalar dependências e configurar `.env`
+Copie `.env.example` para `.env` (e `api/.env.example` para `api/.env`) e preencha `DATABASE_URL`, `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 
-### Passo 3: Configurar as Variáveis de Ambiente (`.env`)
-```env
-DATABASE_URL="postgresql://doctoragua:doctoragua_secure_password_2026@localhost:5432/doctoragua360_db?schema=public"
-JWT_SECRET="doctor_agua_super_jwt_secret_2026_actus360"
-PORT=3000
-API_PORT=3333
-```
-
-### Passo 4: Instalar Dependências e Aplicar Migrações Prisma
 ```bash
 npm install
-npx prisma generate
-npx prisma migrate dev --name init_doctor_agua_360
-npm run db:seed
 ```
 
-### Passo 5: Iniciar o Servidor de Desenvolvimento
+### 2. Aplicar Migrations e Seed Idempotente (PostgreSQL / Supabase)
+```bash
+npx prisma validate --schema=api/prisma/schema.prisma
+npx prisma migrate deploy --schema=api/prisma/schema.prisma
+npx tsx api/prisma/seed.ts
+```
+
+### 3. Executar Testes Automatizados e Build
+```bash
+npx tsx --test tests/*.test.ts
+npm run build
+```
+
+### 4. Iniciar Frontend e API
 ```bash
 npm run dev
 ```
-Acesse a aplicação no navegador em `http://localhost:3000`.
+Acesse `http://localhost:5173` (ou porta exibida pelo Vite).
 
 ---
 
-## 5. Credenciais de Teste Pré-Configuradas
+## 6. Contas Demonstrativas do Seed (`api/prisma/seed.ts`)
 
-| Perfil | E-mail | Senha Padrão |
+| Perfil | E-mail | Observação |
 |---|---|---|
-| **Administrador** | `admin@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Gerente** | `gerente@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Atendente / Vendedor** | `atendimento@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Financeiro** | `financeiro@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Estoquista** | `estoque@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Técnico de Campo** | `carlos.mendes@doctoragua.com.br` | `DoctorAgua2026!` |
-| **Cliente** | `compras@saomarcos.com.br` | `DoctorAgua2026!` |
+| **Administrador (Acesso Total)** | `admin@doctoragua.com.br` | Ernesto Silva |
+| **Gerente (Gestão e Aprovações)** | `gerente@doctoragua.com.br` | Juliana Vasconcelos |
+| **Atendente/Vendedor (Clientes, Vendas e OS)** | `atendente@doctoragua.com.br` | Beatriz Almeida |
+| **Financeiro (Contas e Faturamento)** | `financeiro@doctoragua.com.br` | Rodrigo Medeiros |
+| **Estoquista (Estoque Central e Técnico)** | `estoque@doctoragua.com.br` | Lucas Barbosa |
+| **Técnico (Ordens de Serviço e Manutenções)** | `tecnico@doctoragua.com.br` | Carlos Eduardo Mendes |
+| **Cliente (Portal do Cliente)** | `cliente@doctoragua.com.br` | Camila Ribeiro |
+
+*Nota: Dados marcados como teste/demonstração no seed referem-se exclusivamente a registros demonstrativos iniciais de São Luís–MA; nunca substituir dados reais em produção por dados simulados.*
 
 ---
 
-## 6. Identidade Visual
+## 7. Identidade Visual
 
-Desenvolvida com a identidade visual em tons de **azul-marinho profundo** (`#0a1728`), **azul oceânico**, **turquesa luminoso** (`#06b6d4`), **branco** e elementos sutis que remetem à água purificada, garantindo sobriedade corporativa, alto contraste e conforto visual.
+Identidade oficial Doctor Água com azul institucional (`#006282` e `#003B4F`), tipografia `Plus Jakarta Sans`, badges semânticos e responsividade para desktop, tablet e dispositivos móveis.

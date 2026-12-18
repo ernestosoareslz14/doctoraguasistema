@@ -1,0 +1,11 @@
+{
+  "name": "Doctor Água 360 — Gestão & App Técnico",
+  "short_name": "Doctor Água 360",
+  "description": "Plataforma integrada de gestão de purificadores, ordens de serviço, trocas de refis e estoque em São Luís–MA.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#003B4F",
+  "theme_color": "#006282",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR"
+}

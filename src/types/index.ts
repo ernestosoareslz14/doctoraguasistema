@@ -139,11 +139,13 @@ export interface AuditLogEntry {
   userId?: string;
   actorName: string;
   actorRole: string;
-  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'STATUS_CHANGE' | 'PERMISSION_CHANGE' | 'PASSWORD_RESET' | 'SEED_INITIALIZATION';
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'APPROVE' | 'LOGIN' | 'LOGOUT' | 'STATUS_CHANGE' | 'PERMISSION_CHANGE' | 'PASSWORD_RESET' | 'SEED_INITIALIZATION' | 'LGPD_ANONYMIZE';
   entity: string;
   entityId: string;
   oldValuesJson?: string | null;
   newValuesJson?: string | null;
+  diffJson?: string | null;
+  timestampFortaleza?: string;
   ipAddress?: string;
   userAgent?: string;
   createdAt: string;
@@ -214,6 +216,13 @@ export interface Customer {
   notes?: string;
   origin?: CustomerOrigin;
   consentCommunication?: boolean; // Consentimento LGPD WhatsApp / Notificações
+  consentWhatsapp?: boolean;
+  consentEmail?: boolean;
+  consentSms?: boolean;
+  consentDate?: string;
+  consentOrigin?: string;
+  isAnonymized?: boolean;
+  anonymizedAt?: string;
   addresses?: CustomerAddress[]; // Múltiplos endereços
   contacts?: CustomerContact[]; // Múltiplos contatos
   activePurifiersCount: number;
@@ -318,6 +327,12 @@ export interface WorkOrder {
   serviceDurationMinutes?: number;
   transitDurationMinutes?: number;
   routeSequenceOrder?: number;
+
+  // Conferência de Evidências (Módulos 04 e 05)
+  conferenceStatus?: 'PENDENTE_CONFERENCIA' | 'APROVADA' | 'CONTESTADA';
+  conferenceBy?: string;
+  conferenceAt?: string;
+  conferenceNotes?: string;
   regionZone?: string;
   latitude?: number;
   longitude?: number;
@@ -343,6 +358,7 @@ export interface WorkdaySession {
   status: 'EM_JORNADA' | 'EM_PAUSA' | 'ENCERRADA';
   gpsConsentGiven: boolean;
   gpsConsentTimestamp: string;
+  gpsConsentVersion?: string;
   startLatitude?: number;
   startLongitude?: number;
   endLatitude?: number;
@@ -500,7 +516,17 @@ export type ModuleId =
   | 'renovacao_recompra'
   | 'agendamentos_comerciais'
   | 'carteira_clientes'
-  | 'relatorios_desempenho';
+  | 'relatorios_desempenho'
+  | 'pdv'
+  | 'pdv_abrir_caixa'
+  | 'pdv_fechar_caixa'
+  | 'pdv_desconto'
+  | 'pdv_cancelar_venda'
+  | 'assistente_gerencial'
+  | 'admin_auditoria'
+  | 'admin_backup'
+  | 'admin_lgpd'
+  | 'admin_importacao';
 
 export interface ModuleDefinition {
   id: ModuleId;
@@ -683,7 +709,8 @@ export interface ScheduleConflict {
 // -------------------------------------------------------------
 
 export type TransactionType = 'RECEITA' | 'DESPESA';
-export type TransactionStatus = 'PAGO' | 'PENDENTE' | 'VENCIDO' | 'ATRASADO';
+export type TransactionStatus = 'PAGO' | 'PENDENTE' | 'VENCIDO' | 'ATRASADO' | 'CANCELADO';
+export type CostCenter = 'OPERACAO_CAMPO' | 'LOJA_BALCAO' | 'FROTA' | 'LOCACAO' | 'ADMINISTRATIVO';
 export type PaymentMethod = 'PIX' | 'BOLETO' | 'CARTAO_CREDITO' | 'CARTAO_DEBITO' | 'TRANSFERENCIA' | 'DINHEIRO';
 export type FinancialCategory = 
   | 'LOCACAO' 
@@ -706,6 +733,7 @@ export interface FinancialTransaction {
   entityName?: string; // Cliente ou Fornecedor
   customerName?: string;
   supplierName?: string;
+  costCenter?: CostCenter;
   customerId?: string;
   workOrderId?: string;
   rentalContractId?: string;
@@ -820,11 +848,97 @@ export interface SaleRecord {
   totalAmount: number;
   discount?: number;
   paymentMethod: PaymentMethod;
+  payments?: SalePaymentEntry[];
+  installments?: number;
+  cashSessionId?: string;
+  changeAmount?: number;
   status: 'PAGO' | 'PENDENTE' | 'CANCELADO' | 'CONCLUIDA';
   sellerId?: string;
   sellerName?: string;
   notes?: string;
+  cancelledByUserId?: string;
+  cancelledByUserName?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
   createdAt: string;
+}
+
+export interface SalePaymentEntry {
+  id: string;
+  method: PaymentMethod;
+  amount: number;
+  installments?: number;
+  receivedAmount?: number;
+  changeAmount?: number;
+}
+
+export interface CashRegisterMovement {
+  id: string;
+  sessionId: string;
+  type: 'SANGRIA' | 'SUPRIMENTO';
+  amount: number;
+  amountCents: number;
+  reason: string;
+  performedByUserId: string;
+  performedByUserName: string;
+  createdAt: string;
+}
+
+export interface CashRegisterSession {
+  id: string;
+  code: string;
+  unitName: string;
+  openedByUserId: string;
+  openedByUserName: string;
+  openedAt: string;
+  closedByUserId?: string;
+  closedByUserName?: string;
+  closedAt?: string;
+  openingAmount: number;
+  openingAmountCents: number;
+  expectedAmount: number;
+  expectedAmountCents: number;
+  countedAmount?: number;
+  countedAmountCents?: number;
+  difference?: number;
+  differenceCents?: number;
+  closingJustification?: string;
+  status: 'ABERTO' | 'FECHADO';
+  movements: CashRegisterMovement[];
+}
+
+export interface BackupLogEntry {
+  id: string;
+  status: 'SUCESSO' | 'FALHA';
+  destinationType: 'LOCAL' | 'S3';
+  destinationPath: string;
+  fileName: string;
+  fileSizeBytes: number;
+  retentionRule: string;
+  errorMessage?: string;
+  startedAt: string;
+  finishedAt?: string;
+  triggeredBy: string;
+}
+
+export type AiChannelType = 'DOCTORBOT' | 'ASSISTENTE_GERENCIAL';
+
+export interface AiUsageRecord {
+  id: string;
+  channel: AiChannelType;
+  tokensUsed: number;
+  interactionsCount: number;
+  userId?: string;
+  userName?: string;
+  createdAt: string;
+}
+
+export interface AiQuotaConfig {
+  monthlyTokenLimit: number;
+  monthlyInteractionLimit: number;
+  overflowBehavior: 'CONTINUAR_E_REGISTRAR' | 'LIMITAR_BLOQUEAR';
+  updatedBy?: string;
+  updatedAt?: string;
 }
 
 export type StockLocationType =
@@ -1070,6 +1184,8 @@ export interface CRMOpportunity {
   assignedUserName?: string;
   assignedTo?: string;
   notes?: string;
+  lossReason?: 'PRECO' | 'CONCORRENCIA' | 'PRAZO' | 'SEM_RETORNO' | 'FORA_DE_AREA' | 'DESISTENCIA';
+  lossNotes?: string;
   createdAt: string;
 }
 
