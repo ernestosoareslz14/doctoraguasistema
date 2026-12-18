@@ -185,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     (o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA'
   ).length;
   const criticalStockCount = stock.filter(
-    (s) => !s.isDeleted && s.currentStock <= s.minStock
+    (s) => !s.isDeleted && s.currentStock <= s.minStockAlert
   ).length;
 
   const toggleGroup = (groupId: string) => {

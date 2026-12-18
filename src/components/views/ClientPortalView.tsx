@@ -264,7 +264,7 @@ export const ClientPortalView: React.FC = () => {
                         await downloadTechnicalReportPdf(order);
                         showToast(`Laudo técnico da ${order.code} baixado em PDF!`, 'success');
                       } catch {
-                        showToast('Não foi possível gerar o PDF do laudo técnico.', 'error');
+                        showToast('Não foi possível gerar o PDF do laudo técnico.', 'alert');
                       }
                     }}
                     className="text-[11px] text-[#006282] hover:underline flex items-center justify-end gap-1 mt-0.5 cursor-pointer"
@@ -306,10 +306,10 @@ export const ClientPortalView: React.FC = () => {
                     </span>
                   </div>
                   <div className="text-slate-600">
-                    {q.items.map((it) => `${it.quantity}x ${it.name}`).join(', ')}
+                    {(q.items || []).map((it) => `${it.quantity}x ${it.name}`).join(', ')}
                   </div>
                   <div className="text-[10px] text-slate-400 da-tabular">
-                    Validade: {q.validUntil} · Total: <strong>R$ {q.totalAmount.toFixed(2)}</strong>
+                    Validade: {q.validUntil} · Total: <strong>R$ {(q.totalAmount || 0).toFixed(2)}</strong>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

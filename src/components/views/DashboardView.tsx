@@ -125,7 +125,7 @@ export const DashboardView: React.FC = () => {
     () =>
       workOrders.filter((o) => {
         if (!isWithinPeriod(o.scheduledDate || o.createdAt)) return false;
-        if (techFilter !== 'ALL' && o.technicianId !== techFilter && o.assignedTechId !== techFilter) return false;
+        if (techFilter !== 'ALL' && o.assignedTechId !== techFilter) return false;
         if (serviceFilter !== 'ALL' && o.type !== serviceFilter) return false;
         if (districtFilter !== 'ALL') {
           const cust = customers.find((c) => c.id === o.customerId);
@@ -169,7 +169,7 @@ export const DashboardView: React.FC = () => {
 
   // 4. Estoque Crítico
   const criticalStockItems = useMemo(
-    () => stock.filter((s) => !s.isDeleted && s.currentStock <= s.minStock),
+    () => stock.filter((s) => !s.isDeleted && s.currentStock <= s.minStockAlert),
     [stock]
   );
 

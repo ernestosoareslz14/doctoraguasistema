@@ -533,6 +533,15 @@ export interface ModuleDefinition {
   name: string;
   description: string;
   category:
+    | 'Visão Geral'
+    | 'Operações'
+    | 'Clientes'
+    | 'Equipamentos'
+    | 'Estoque'
+    | 'Comercial'
+    | 'Financeiro'
+    | 'Relatórios'
+    | 'Configurações'
     | 'Operação'
     | 'Base & Parque'
     | 'Comercial & Financeiro'
@@ -851,6 +860,8 @@ export interface SaleRecord {
   payments?: SalePaymentEntry[];
   installments?: number;
   cashSessionId?: string;
+  origin?: string;
+  workOrderId?: string;
   changeAmount?: number;
   status: 'PAGO' | 'PENDENTE' | 'CANCELADO' | 'CONCLUIDA';
   sellerId?: string;

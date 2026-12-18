@@ -140,6 +140,7 @@ export const FinancialView: React.FC = () => {
       amount: '',
       dueDate: new Date().toISOString().split('T')[0],
       category: 'MENSALIDADE_LOCACAO',
+      costCenter: 'OPERACAO_CAMPO',
       paymentMethod: 'PIX',
       customerName: '',
       supplierName: '',

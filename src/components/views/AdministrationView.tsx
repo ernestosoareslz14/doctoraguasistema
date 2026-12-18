@@ -24,7 +24,8 @@ import {
   Check,
   X,
   Database,
-  Target
+  Target,
+  Download
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { User, Role, ModulePermission } from '../../types';
