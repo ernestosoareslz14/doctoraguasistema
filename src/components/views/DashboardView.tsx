@@ -259,22 +259,23 @@ export const DashboardView: React.FC = () => {
   }, [purifiers]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Cabeçalho Executivo */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
-            Central de Inteligência Operacional & Comercial
+      <div className="bg-white rounded-lg border border-[#DDE3EA] px-4 py-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
+              Central de Inteligência Operacional & Comercial
+            </div>
+            <h1 className="da-title-main">
+              Olá, {currentUser?.name?.split(' ')[0] || 'Ernesto'}
+            </h1>
+            <p className="text-[13px] text-[#64748B]">
+              Visão consolidada em tempo real da operação Doctor Água em São Luís–MA.
+            </p>
           </div>
-          <h1 className="da-title-main">
-            Olá, {currentUser?.name?.split(' ')[0] || 'Ernesto'}
-          </h1>
-          <p className="text-sm text-[#64748B]">
-            Visão consolidada em tempo real da operação Doctor Água em São Luís–MA.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
           <Tabs<DashboardPeriod>
             value={period}
             onChange={setPeriod}
@@ -330,11 +331,12 @@ export const DashboardView: React.FC = () => {
             </Button>
           </div>
         </div>
-        <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        </div>
+        <div className="mt-3 pt-3 border-t border-[#DDE3EA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <select
             value={techFilter}
             onChange={(e) => setTechFilter(e.target.value)}
-            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
             <option value="ALL">Todos os Técnicos</option>
             {technicians.map((t) => (
@@ -346,7 +348,7 @@ export const DashboardView: React.FC = () => {
           <select
             value={districtFilter}
             onChange={(e) => setDistrictFilter(e.target.value)}
-            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
             <option value="ALL">Todos os Bairros / Regiões</option>
             {districts.map((d) => (
@@ -358,7 +360,7 @@ export const DashboardView: React.FC = () => {
           <select
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value)}
-            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
             <option value="ALL">Todos os Serviços</option>
             <option value="INSTALACAO">Instalação</option>
@@ -369,7 +371,7 @@ export const DashboardView: React.FC = () => {
           <select
             value={channelFilter}
             onChange={(e) => setChannelFilter(e.target.value)}
-            className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700"
+            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
             <option value="ALL">Todos os Canais de Venda</option>
             <option value="BALCAO_PDV">Balcão / PDV</option>

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EmptyState } from './EmptyState';
+import { Pagination } from './Pagination';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -43,22 +43,22 @@ export function DataTable<T>({
 
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-[#E2E8F0]">
+      <div className="bg-white rounded-lg border border-[#DDE3EA]">
         <EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
+    <div className="bg-white rounded-lg border border-[#DDE3EA] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+            <tr className="bg-[#F8FAFC] border-b border-[#DDE3EA] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`py-3 px-4 whitespace-nowrap ${
+                  className={`py-2.5 px-3.5 whitespace-nowrap ${
                     col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
                   } ${col.className || ''}`}
                 >
@@ -67,19 +67,19 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E2E8F0]/70 text-sm">
+          <tbody className="divide-y divide-[#DDE3EA]/70 text-[13px]">
             {paginatedData.map((row) => (
               <tr
                 key={keyExtractor(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={`transition-colors ${
-                  onRowClick ? 'hover:bg-[#F8FAFC] cursor-pointer' : 'hover:bg-[#F8FAFC]/60'
+                  onRowClick ? 'hover:bg-[#E6F4F8]/40 cursor-pointer' : 'hover:bg-[#F8FAFC]'
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`py-3.5 px-4 align-middle ${
+                    className={`py-2.5 px-3.5 align-middle ${
                       col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
                     } ${col.className || ''}`}
                   >
@@ -92,36 +92,13 @@ export function DataTable<T>({
         </table>
       </div>
 
-      {onPageChange && data.length > pageSize && (
-        <div className="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC]/60 flex items-center justify-between text-[13px] text-[#64748B]">
-          <span className="da-tabular">
-            Mostrando {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, data.length)} de{' '}
-            <strong className="text-[#0F172A]">{data.length}</strong> registros
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={safePage <= 1}
-              onClick={() => onPageChange(safePage - 1)}
-              className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Página anterior"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-2.5 font-medium text-[#0F172A] da-tabular">
-              {safePage} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => onPageChange(safePage + 1)}
-              className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              aria-label="Próxima página"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      {onPageChange && (
+        <Pagination
+          page={safePage}
+          pageSize={pageSize}
+          totalItems={data.length}
+          onPageChange={onPageChange}
+        />
       )}
     </div>
   );

@@ -7,9 +7,9 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const paddingMap = {
   none: '',
-  sm: 'p-4',
-  md: 'p-5',
-  lg: 'p-6',
+  sm: 'p-3',
+  md: 'p-4',
+  lg: 'p-5',
 };
 
 export const Card: React.FC<CardProps> = ({
@@ -21,8 +21,8 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-xl border border-[#E2E8F0] transition-all duration-150 ${
-        interactive ? 'hover:border-[#06B6D4] hover:shadow-sm cursor-pointer' : ''
+      className={`bg-white rounded-lg border border-[#DDE3EA] transition-colors duration-150 ${
+        interactive ? 'hover:border-[#006282] cursor-pointer' : ''
       } ${paddingMap[padding]} ${className}`}
       {...props}
     >
@@ -38,18 +38,18 @@ export const CardHeader: React.FC<{
   icon?: React.ReactNode;
   className?: string;
 }> = ({ title, subtitle, action, icon, className = '' }) => (
-  <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E8F0]/80 ${className}`}>
-    <div className="flex items-center gap-3 min-w-0">
+  <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DDE3EA] ${className}`}>
+    <div className="flex items-center gap-2.5 min-w-0">
       {icon && (
-        <div className="w-9 h-9 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8]/60 text-[#006282] flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-md bg-[#E6F4F8] border border-[#B3DCE8] text-[#006282] flex items-center justify-center shrink-0">
           {icon}
         </div>
       )}
       <div className="min-w-0">
-        <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[#0F172A] leading-snug truncate">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#0F172A] leading-snug truncate">
           {title}
         </h2>
-        {subtitle && <p className="text-[13px] text-[#64748B] mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="text-[12px] text-[#64748B] mt-0.5 truncate">{subtitle}</p>}
       </div>
     </div>
     {action && <div className="shrink-0 flex items-center gap-2">{action}</div>}
@@ -68,19 +68,19 @@ export interface KpiCardProps {
 }
 
 const toneIconStyles: Record<NonNullable<KpiCardProps['tone']>, string> = {
-  default: 'bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0]',
+  default: 'bg-[#F1F5F9] text-[#475569] border-[#DDE3EA]',
   ocean: 'bg-[#E6F4F8] text-[#006282] border-[#B3DCE8]',
-  success: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
-  warning: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
-  danger: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
+  success: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+  warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+  danger: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
 };
 
 const toneCardBorder: Record<NonNullable<KpiCardProps['tone']>, string> = {
-  default: 'border-[#E2E8F0]',
-  ocean: 'border-[#E2E8F0]',
-  success: 'border-[#E2E8F0]',
-  warning: 'border-[#FDE68A]',
-  danger: 'border-[#FECACA] bg-[#FEF2F2]/30',
+  default: 'border-[#DDE3EA]',
+  ocean: 'border-[#DDE3EA] border-l-[3px] border-l-[#006282]',
+  success: 'border-[#DDE3EA] border-l-[3px] border-l-[#059669]',
+  warning: 'border-[#FDE68A] border-l-[3px] border-l-[#D97706]',
+  danger: 'border-[#FECACA] border-l-[3px] border-l-[#DC2626] bg-[#FEF2F2]/25',
 };
 
 export const KpiCard: React.FC<KpiCardProps> = ({
@@ -108,35 +108,35 @@ export const KpiCard: React.FC<KpiCardProps> = ({
             }
           : undefined
       }
-      className={`bg-white rounded-xl border p-5 flex flex-col justify-between gap-3 transition-all duration-150 ${
+      className={`bg-white rounded-lg border px-4 py-3.5 flex flex-col justify-between gap-2 transition-colors duration-150 ${
         toneCardBorder[tone]
-      } ${onClick ? 'hover:border-[#06B6D4] hover:shadow-sm cursor-pointer' : ''} ${className}`}
+      } ${onClick ? 'hover:border-[#006282] cursor-pointer' : ''} ${className}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[13px] font-medium text-[#64748B] leading-snug">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-medium text-[#64748B] leading-snug truncate">{label}</span>
         {icon && (
-          <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${toneIconStyles[tone]}`}>
+          <div className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 ${toneIconStyles[tone]}`}>
             {icon}
           </div>
         )}
       </div>
 
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <div className="text-[28px] sm:text-[32px] font-bold tracking-[-0.03em] text-[#0F172A] leading-none da-tabular">
+          <div className="text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] text-[#0F172A] leading-tight da-tabular">
             {value}
           </div>
           {trend && (
             <span
-              className={`text-[12px] font-semibold px-2 py-0.5 rounded-md da-tabular ${
-                trend.positive ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-[#FEF2F2] text-[#DC2626]'
+              className={`text-[11px] font-semibold px-1.5 py-0.5 rounded da-tabular ${
+                trend.positive ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#FEF2F2] text-[#B91C1C]'
               }`}
             >
               {trend.value}
             </span>
           )}
         </div>
-        {hint && <div className="text-[12px] text-[#64748B] pt-0.5">{hint}</div>}
+        {hint && <div className="text-[11px] text-[#64748B] truncate">{hint}</div>}
       </div>
     </div>
   );

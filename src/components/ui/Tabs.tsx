@@ -23,7 +23,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-[10px] ${className}`}
+      className={`inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-[#F1F5F9] border border-[#DDE3EA] rounded-md ${className}`}
     >
       {options.map((opt) => {
         const active = opt.id === value;
@@ -34,9 +34,9 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[12px] transition-colors cursor-pointer ${
               active
-                ? 'bg-white text-[#0F172A] font-semibold shadow-xs border border-[#E2E8F0]/80'
+                ? 'bg-white text-[#006282] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.05)] border border-[#DDE3EA]'
                 : 'text-[#64748B] font-medium hover:text-[#0F172A] border border-transparent'
             }`}
           >
@@ -44,8 +44,8 @@ export function Tabs<T extends string>({
             <span>{opt.label}</span>
             {typeof opt.count === 'number' && (
               <span
-                className={`px-1.5 py-0.2 rounded-md text-[11px] font-semibold da-tabular ${
-                  active ? 'bg-[#E6F4F8] text-[#006282]' : 'bg-[#E2E8F0]/70 text-[#64748B]'
+                className={`px-1.5 py-0 rounded text-[11px] font-semibold da-tabular ${
+                  active ? 'bg-[#E6F4F8] text-[#006282]' : 'bg-[#DDE3EA] text-[#475569]'
                 }`}
               >
                 {opt.count}

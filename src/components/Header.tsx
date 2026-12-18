@@ -196,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   return (
     <header
       ref={headerRef}
-      className="h-16 px-4 sm:px-6 bg-white border-b border-[#E2E8F0] sticky top-0 z-30 flex items-center justify-between gap-3"
+      className="h-14 px-4 sm:px-5 bg-white border-b border-[#DDE3EA] sticky top-0 z-30 flex items-center justify-between gap-3"
     >
       {/* Esquerda: Menu Mobile + Breadcrumb + Busca Global */}
       <div className="flex items-center gap-3 flex-1 min-w-0">

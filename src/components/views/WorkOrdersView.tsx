@@ -696,7 +696,7 @@ export const WorkOrdersView: React.FC = () => {
           <div className="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] my-4 overflow-hidden">
             
             {/* Header do Drawer */}
-            <div className="bg-gradient-to-r from-slate-900 via-[#0a1f33] to-[#04334a] text-white p-4 sm:p-5 shrink-0 flex items-center justify-between">
+            <div className="bg-[#003B4F] text-white p-4 shrink-0 flex items-center justify-between border-b border-[#004E68]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="da-tabular font-bold text-cyan-400 text-base">{activeOrder.code}</span>
@@ -944,7 +944,7 @@ export const WorkOrdersView: React.FC = () => {
                     </div>
                     <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
                       <div 
-                        className="bg-gradient-to-r from-cyan-500 to-teal-500 h-full transition-all duration-300"
+                        className="bg-[#006282] h-full transition-all duration-300"
                         style={{ width: `${checklistProgressPercent}%` }}
                       />
                     </div>
@@ -1632,7 +1632,7 @@ export const WorkOrdersView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleFinalizeWorkOrder}
-                    className="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 bg-[#006282] hover:bg-[#004E68] text-white font-semibold rounded-md text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Concluir OS e Baixar Estoque</span>

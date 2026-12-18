@@ -1118,7 +1118,7 @@ export const AdministrationView: React.FC = () => {
       {/* MODAL: NOVO USUÁRIO */}
       {isAddUserModalOpen && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-md w-full p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-sm">Cadastrar Novo Usuário</h3>
               <button 
@@ -1203,7 +1203,7 @@ export const AdministrationView: React.FC = () => {
       {/* MODAL: EDITAR USUÁRIO */}
       {isEditUserModalOpen && userToEdit && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-md w-full p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-sm">Editar Usuário: {userToEdit.name}</h3>
               <button 

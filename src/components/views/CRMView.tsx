@@ -518,7 +518,7 @@ export const CRMView: React.FC = () => {
               setLossNotes('');
               showToast(`Oportunidade marcada como perdida (${lossReason}).`, 'info');
             }}
-            className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 text-xs shadow-2xl"
+            className="bg-white rounded-lg border border-[#DDE3EA] p-5 w-full max-w-md space-y-3 text-xs shadow-lg"
           >
             <h3 className="text-sm font-bold text-rose-700">
               Registrar Motivo da Perda — {lossModalOpp.customerName}
@@ -563,7 +563,7 @@ export const CRMView: React.FC = () => {
       {/* Modal: Nova Oportunidade */}
       {isNewOppModalOpen && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-lg w-full p-5 space-y-3.5 shadow-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-bold">

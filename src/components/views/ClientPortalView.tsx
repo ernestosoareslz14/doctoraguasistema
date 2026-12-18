@@ -101,7 +101,7 @@ export const ClientPortalView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Banner de Boas-Vindas ao Cliente */}
-      <div className="bg-gradient-to-r from-[#0a1b30] via-[#0f2d52] to-[#0d3b66] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-cyan-500/20">
+      <div className="bg-[#003B4F] text-white rounded-lg p-5 sm:p-6 relative overflow-hidden border border-[#004E68]">
         <div className="absolute right-0 top-0 bottom-0 w-80 opacity-20 pointer-events-none">
           <svg className="w-full h-full" viewBox="0 0 200 200" fill="none">
             <path d="M50 150 C 80 50, 150 120, 200 50 L 200 200 L 50 200 Z" fill="#00e5ff" />
@@ -126,7 +126,7 @@ export const ClientPortalView: React.FC = () => {
           <div className="pt-2 flex flex-wrap gap-3">
             <button
               onClick={() => setIsRequestModalOpen(true)}
-              className="px-4 py-2.5 bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-500 hover:to-cyan-600 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/30 transition-all flex items-center gap-2 cursor-pointer"
+              className="px-3.5 py-2 bg-[#006282] hover:bg-[#004E68] text-white font-semibold text-xs rounded-md transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Solicitar Visita Técnica / Troca de Refil</span>
@@ -377,7 +377,7 @@ export const ClientPortalView: React.FC = () => {
       {/* Modal: Solicitação de Atendimento */}
       {isRequestModalOpen && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-md w-full p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-sm">Solicitar Visita Técnica</h3>
               <button onClick={() => setIsRequestModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>

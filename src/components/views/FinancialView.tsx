@@ -278,7 +278,7 @@ export const FinancialView: React.FC = () => {
         </div>
 
         {/* Saldo Líquido Operacional */}
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80 p-5 rounded-xl shadow-xs space-y-2">
+        <div className="bg-white border border-[#DDE3EA] border-l-[3px] border-l-[#059669] p-4 rounded-lg space-y-1.5">
           <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold">
             <span>Saldo Realizado</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
@@ -473,7 +473,7 @@ export const FinancialView: React.FC = () => {
       {/* Modal: Novo Lançamento Financeiro */}
       {isNewTxModalOpen && (
         <div className="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-lg border border-[#DDE3EA] max-w-lg w-full p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-bold">

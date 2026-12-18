@@ -244,11 +244,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClick={() => handleSelect(id)}
         title={collapsed ? mod.name : undefined}
         className={`relative w-full flex items-center ${
-          collapsed ? 'justify-center px-2' : 'justify-between px-3'
-        } py-2 rounded-lg text-[14px] leading-5 transition-all duration-150 cursor-pointer group ${
+          collapsed ? 'justify-center px-2' : 'justify-between px-2.5'
+        } py-1.5 rounded-md text-[13px] leading-5 transition-colors duration-150 cursor-pointer group ${
           isActive
-            ? 'bg-white/[0.09] text-white font-semibold'
-            : 'text-slate-300/90 hover:text-white hover:bg-white/[0.05] font-medium'
+            ? 'bg-white/[0.11] text-white font-semibold'
+            : 'text-slate-300/90 hover:text-white hover:bg-white/[0.06] font-medium'
         }`}
       >
         {/* Indicador lateral turquesa no item ativo */}
@@ -296,11 +296,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         aria-label="Navegação principal"
         className={`fixed top-0 bottom-0 left-0 z-40 bg-[#003B4F] text-slate-100 border-r border-[#004E68] flex flex-col transition-all duration-200 ease-in-out ${
-          collapsed ? 'lg:w-[72px] w-[268px]' : 'w-[268px]'
+          collapsed ? 'lg:w-[64px] w-[248px]' : 'w-[248px]'
         } ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Topo: Logomarca + botão recolher/fechar */}
-        <div className="h-16 px-4 border-b border-[#004E68]/80 flex items-center justify-between shrink-0">
+        <div className="h-14 px-3.5 border-b border-[#004E68]/80 flex items-center justify-between shrink-0">
           {collapsed ? (
             <button
               type="button"
@@ -360,7 +360,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         {/* Navegação com rolagem independente */}
-        <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4">
           {activeGroups.map((group) => {
             const visibleItems = group.modules.filter((id) => hasPermission(id, 'canView'));
             if (visibleItems.length === 0) return null;

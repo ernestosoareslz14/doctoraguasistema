@@ -304,7 +304,7 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('agenda')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'agenda'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
+              ? 'bg-[#006282] text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -316,7 +316,7 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('rotas')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'rotas'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
+              ? 'bg-[#006282] text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -331,7 +331,7 @@ export const MapView: React.FC = () => {
           onClick={() => setActiveTab('frota')}
           className={`px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
             activeTab === 'frota'
-              ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white font-bold shadow-xs'
+              ? 'bg-[#006282] text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -925,7 +925,7 @@ export const MapView: React.FC = () => {
               </div>
 
               {/* Rodapé da Rota: Estimativa de KM e Tempo */}
-              <div className="p-3 bg-gradient-to-r from-slate-900 to-[#0e2238] text-white rounded-xl text-xs flex items-center justify-between">
+              <div className="p-3 bg-[#003B4F] text-white rounded-lg text-xs flex items-center justify-between">
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-bold">Resumo da Rota</span>
                   <span className="font-bold text-white text-xs">{activeRouteStops.length} atendimentos programados</span>

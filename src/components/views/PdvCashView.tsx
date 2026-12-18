@@ -929,7 +929,7 @@ export const PdvCashView: React.FC = () => {
       {/* Modal Sangria / Suprimento */}
       {cashMovModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
-          <form onSubmit={handleCashMovementSubmit} className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 text-xs shadow-2xl">
+          <form onSubmit={handleCashMovementSubmit} className="bg-white rounded-lg border border-[#DDE3EA] p-5 w-full max-w-md space-y-3 text-xs shadow-lg">
             <h3 className="text-sm font-bold text-slate-900">
               {cashMovModal === 'SANGRIA' ? 'Registrar Sangria de Caixa' : 'Registrar Suprimento de Caixa'}
             </h3>
@@ -971,7 +971,7 @@ export const PdvCashView: React.FC = () => {
       {/* Modal Fechamento de Caixa */}
       {closeModalOpen && closingPreview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
-          <form onSubmit={handleCloseCashSubmit} className="bg-white rounded-2xl p-5 w-full max-w-lg space-y-3 text-xs shadow-2xl">
+          <form onSubmit={handleCloseCashSubmit} className="bg-white rounded-lg border border-[#DDE3EA] p-5 w-full max-w-lg space-y-3 text-xs shadow-lg">
             <h3 className="text-sm font-bold text-slate-900">
               Fechamento de Caixa — {closingPreview.session.code}
             </h3>
@@ -1030,7 +1030,7 @@ export const PdvCashView: React.FC = () => {
       {/* Modal Cancelamento de Venda */}
       {saleToCancel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
-          <form onSubmit={handleCancelSaleSubmit} className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 text-xs shadow-2xl">
+          <form onSubmit={handleCancelSaleSubmit} className="bg-white rounded-lg border border-[#DDE3EA] p-5 w-full max-w-md space-y-3 text-xs shadow-lg">
             <h3 className="text-sm font-bold text-rose-700">
               Cancelar Venda {saleToCancel.code} (Estorno Completo)
             </h3>
