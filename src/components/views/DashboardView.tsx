@@ -7,34 +7,37 @@ import {
   Wrench,
   DollarSign,
   TrendingUp,
-  ShieldCheck,
   Calendar,
   MapPin,
   Plus,
   ChevronRight,
-  CheckCircle2,
   AlertTriangle,
-  Clock,
   Activity,
   Download,
+  ShoppingBag,
+  FileText,
+  Boxes,
+  Clock,
+  ExternalLink,
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Cell,
-} from 'recharts';
 import { useApp } from '../../context/AppContext';
-import { Card, CardHeader, KpiCard, Badge, Button, Tabs } from '../ui';
+import { Card, CardHeader, KpiCard, Badge, Button, Tabs, EmptyState } from '../ui';
 
 type DashboardPeriod = 'hoje' | '7d' | '30d' | 'all';
 
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+
+const getOrderStatusBadge = (status: string) => {
+  if (status === 'CONCLUIDA') return <Badge variant="success" dot>Concluída</Badge>;
+  if (status === 'CANCELADA') return <Badge variant="neutral">Cancelada</Badge>;
+  if (status === 'EM_EXECUCAO' || status === 'EM_ATENDIMENTO') {
+    return <Badge variant="turquoise" dot>Em atendimento</Badge>;
+  }
+  if (status === 'EM_DESLOCAMENTO') return <Badge variant="info" dot>Em deslocamento</Badge>;
+  if (status === 'AGENDADA') return <Badge variant="ocean" dot>Agendada</Badge>;
+  return <Badge variant="warning" dot>{status.replace(/_/g, ' ')}</Badge>;
+};
 
 export const DashboardView: React.FC = () => {
   const {
@@ -43,15 +46,14 @@ export const DashboardView: React.FC = () => {
     filterReplacements,
     workOrders,
     technicians,
+    stock,
     financialTransactions,
     sales,
     quotes,
     crmOpportunities,
     predictiveSummary,
-    predictiveRecommendations,
     inventoryForecastSummary,
     purchaseRequests,
-    currentUser,
     hasPermission,
     setCurrentModule,
     setIsNewCustomerModalOpen,
@@ -72,12 +74,18 @@ export const DashboardView: React.FC = () => {
   const canCreateOrder = hasPermission('ordens_servico', 'canCreate');
   const canViewFinancial = hasPermission('financeiro', 'canView');
   const canViewOrders = hasPermission('ordens_servico', 'canView');
+  const canViewAgenda = hasPermission('agenda_rotas', 'canView');
+  const canViewCommercialSchedules = hasPermission('agendamentos_comerciais', 'canView');
   const canViewSales = hasPermission('vendas', 'canView');
+  const canViewPdv = hasPermission('pdv', 'canView');
+  const canViewQuotes = hasPermission('orcamentos_propostas', 'canView');
   const canViewCRM = hasPermission('crm', 'canView');
   const canViewTechs = hasPermission('tecnicos', 'canView');
   const canViewStock = hasPermission('estoque', 'canView');
+  const canViewFilters = hasPermission('trocas_filtros', 'canView');
 
-  // Filtro auxiliar por período com base nas datas reais dos registros
+  const todayIso = new Date().toISOString().slice(0, 10);
+
   const isWithinPeriod = (dateStr?: string) => {
     if (period === 'all' || !dateStr) return true;
     const parsed = new Date(dateStr);
@@ -93,7 +101,6 @@ export const DashboardView: React.FC = () => {
   const totalCustomers = customers.length;
   const pjCount = customers.filter((c) => c.type === 'PESSOA_JURIDICA').length;
   const pfCount = customers.filter((c) => c.type === 'PESSOA_FISICA').length;
-  const totalPurifiers = purifiers.length;
 
   const vencidos = filterReplacements.filter((f) => f.status === 'VENCIDO');
   const alerta7 = filterReplacements.filter((f) => f.status === 'ALERTA_7_DIAS');
@@ -101,15 +108,11 @@ export const DashboardView: React.FC = () => {
   const alerta30 = filterReplacements.filter((f) => f.status === 'ALERTA_30_DIAS');
   const emDia = filterReplacements.filter((f) => f.status === 'EM_DIA');
 
-  const pendingReplacementsCount =
-    vencidos.length + alerta7.length + alerta15.length + alerta30.length;
-
-  // Taxa de retenção calculada pela saúde real do parque (em dia / total)
+  const upcomingRefillsCount = alerta7.length + alerta15.length + alerta30.length;
+  const pendingReplacementsCount = vencidos.length + upcomingRefillsCount;
   const retentionRate =
     filterReplacements.length > 0
-      ? Math.round(
-          ((filterReplacements.length - vencidos.length) / filterReplacements.length) * 100
-        )
+      ? Math.round(((filterReplacements.length - vencidos.length) / filterReplacements.length) * 100)
       : 100;
 
   const districts = useMemo(
@@ -122,20 +125,38 @@ export const DashboardView: React.FC = () => {
     () =>
       workOrders.filter((o) => {
         if (!isWithinPeriod(o.scheduledDate || o.createdAt)) return false;
-        if (techFilter !== 'ALL' && o.technicianId !== techFilter) return false;
+        if (techFilter !== 'ALL' && o.technicianId !== techFilter && o.assignedTechId !== techFilter) return false;
         if (serviceFilter !== 'ALL' && o.type !== serviceFilter) return false;
         if (districtFilter !== 'ALL') {
           const cust = customers.find((c) => c.id === o.customerId);
-          if (cust?.district !== districtFilter) return false;
+          if ((cust?.district || o.district) !== districtFilter) return false;
         }
         return true;
       }),
     [workOrders, period, techFilter, districtFilter, serviceFilter, customers]
   );
+
   const openOrders = filteredOrders.filter(
     (o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA'
   );
   const completedOrders = filteredOrders.filter((o) => o.status === 'CONCLUIDA');
+
+  const overdueOrdersCount = useMemo(
+    () =>
+      workOrders.filter(
+        (o) =>
+          o.status !== 'CONCLUIDA' &&
+          o.status !== 'CANCELADA' &&
+          Boolean(o.scheduledDate) &&
+          o.scheduledDate.slice(0, 10) < todayIso
+      ).length,
+    [workOrders, todayIso]
+  );
+
+  const awaitingServiceCount = useMemo(
+    () => workOrders.filter((o) => o.status === 'ABERTA' || o.status === 'AGENDADA').length,
+    [workOrders]
+  );
 
   // 3. Técnicos em Campo
   const activeTechnicians = technicians.filter(
@@ -146,12 +167,26 @@ export const DashboardView: React.FC = () => {
       t.isOnline
   );
 
-  // 4. Indicadores Financeiros e Comerciais Reais
+  // 4. Estoque Crítico
+  const criticalStockItems = useMemo(
+    () => stock.filter((s) => !s.isDeleted && s.currentStock <= s.minStock),
+    [stock]
+  );
+
+  // 5. Indicadores Financeiros e Comerciais Reais
   const revenueTransactions = financialTransactions.filter(
     (t) => t.type === 'RECEITA' && isWithinPeriod(t.dueDate)
   );
   const paidRevenue = revenueTransactions
     .filter((t) => t.status === 'PAGO')
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const pendingReceivable = financialTransactions
+    .filter((t) => t.type === 'RECEITA' && t.status === 'PENDENTE')
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const pendingPayable = financialTransactions
+    .filter((t) => t.type === 'DESPESA' && t.status === 'PENDENTE')
     .reduce((sum, t) => sum + t.amount, 0);
 
   const recurringRevenue =
@@ -168,177 +203,218 @@ export const DashboardView: React.FC = () => {
       .filter((q) => q.status === 'APROVADO' && (q.monthlyRentalValue || q.monthlyAmount))
       .reduce((sum, q) => sum + (q.monthlyRentalValue || q.monthlyAmount || 0), 0);
 
-  const salesTotal = sales
-    .filter((s) => {
-      if (s.status === 'CANCELADO' || !isWithinPeriod(s.createdAt)) return false;
-      if (channelFilter !== 'ALL') {
-        const saleChannel = s.origin || (s.workOrderId ? 'CAMPO' : 'BALCAO_PDV');
-        if (saleChannel !== channelFilter) return false;
-      }
-      return true;
-    })
-    .reduce((sum, s) => sum + s.totalAmount, 0);
+  const filteredSales = sales.filter((s) => {
+    if (s.status === 'CANCELADO' || !isWithinPeriod(s.createdAt)) return false;
+    if (channelFilter !== 'ALL') {
+      const saleChannel = s.origin || (s.workOrderId ? 'CAMPO' : 'BALCAO_PDV');
+      if (saleChannel !== channelFilter) return false;
+    }
+    return true;
+  });
+
+  const salesTotal = filteredSales.reduce((sum, s) => sum + s.totalAmount, 0);
+
+  const activePipelineValue = crmOpportunities
+    .filter((o) => o.stage !== 'FECHADO_PERDIDO' && o.stage !== 'PERDIDO')
+    .reduce((sum, o) => sum + (o.expectedValue || o.estimatedValue || 0), 0);
 
   const handleExportDashboardCsv = () => {
     const rows = [
-      ['Indicador', 'Valor', 'Filtro Período', 'Técnico', 'Bairro', 'Serviço', 'Canal'],
-      ['OS Filtradas', String(filteredOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Indicador', 'Valor', 'Período', 'Técnico', 'Bairro', 'Serviço', 'Canal'],
       ['OS Abertas', String(openOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
       ['OS Concluídas', String(completedOrders.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
-      ['Receita Paga (BRL)', paidRevenue.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
-      ['Vendas no Período (BRL)', salesTotal.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Trocas Pendentes', String(pendingReplacementsCount), period, techFilter, districtFilter, serviceFilter, channelFilter],
       ['Refis Vencidos', String(vencidos.length), period, techFilter, districtFilter, serviceFilter, channelFilter],
-      ['Conformidade Refis (%)', String(compliancePct), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Receita Realizada (BRL)', paidRevenue.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Vendas no Período (BRL)', salesTotal.toFixed(2), period, techFilter, districtFilter, serviceFilter, channelFilter],
+      ['Conformidade Refis (%)', String(retentionRate), period, techFilter, districtFilter, serviceFilter, channelFilter],
     ];
     const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dashboard_executivo_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `visao_geral_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const activePipelineValue = crmOpportunities
-    .filter((o) => o.stage !== 'FECHADO_PERDIDO' && o.stage !== 'PERDIDO')
-    .reduce((sum, o) => sum + (o.expectedValue || o.estimatedValue || 0), 0);
-
-  // 5. Dados para Gráfico de Saúde de Refis (Recharts)
-  const filterChartData = [
-    { name: 'Vencidos', total: vencidos.length, color: '#DC2626' },
-    { name: 'Até 7 dias', total: alerta7.length, color: '#D97706' },
-    { name: 'Até 15 dias', total: alerta15.length, color: '#06B6D4' },
-    { name: 'Até 30 dias', total: alerta30.length, color: '#006282' },
-    { name: 'Em dia', total: emDia.length, color: '#059669' },
-  ];
-
-  // 6. Distribuição Geográfica por Bairro (São Luís)
-  const districtStats = useMemo(() => {
-    const map = new Map<string, { customers: number; orders: number; overdue: number }>();
-    customers.forEach((c) => {
-      const key = c.district || 'Outros';
-      const curr = map.get(key) || { customers: 0, orders: 0, overdue: 0 };
-      curr.customers += 1;
-      map.set(key, curr);
-    });
-    workOrders.forEach((o) => {
-      const key = o.district || 'Outros';
-      const curr = map.get(key) || { customers: 0, orders: 0, overdue: 0 };
-      curr.orders += 1;
-      map.set(key, curr);
-    });
-    vencidos.forEach((v) => {
-      const key = v.customerDistrict || 'Outros';
-      const curr = map.get(key) || { customers: 0, orders: 0, overdue: 0 };
-      curr.overdue += 1;
-      map.set(key, curr);
-    });
-    return Array.from(map.entries())
-      .map(([district, stats]) => ({ district, ...stats }))
-      .sort((a, b) => b.customers + b.orders - (a.customers + a.orders))
-      .slice(0, 6);
-  }, [customers, workOrders, vencidos]);
-
-  // 7. Agenda Operacional (próximas OS)
-  const upcomingOrders = useMemo(
+  // 6. Agenda Operacional (próximos atendimentos reais ordenados por data/horário)
+  const upcomingAgenda = useMemo(
     () =>
-      workOrders
+      filteredOrders
         .filter((o) => o.status !== 'CONCLUIDA' && o.status !== 'CANCELADA')
-        .slice(0, 5),
-    [workOrders]
+        .slice()
+        .sort((a, b) => (a.scheduledDate || '').localeCompare(b.scheduledDate || ''))
+        .slice(0, 6),
+    [filteredOrders]
   );
 
-  // 8. Distribuição por Fabricante
-  const brandDistribution = useMemo(() => {
-    const counts = purifiers.reduce<Record<string, number>>((acc, p) => {
-      acc[p.brand] = (acc[p.brand] || 0) + 1;
-      return acc;
-    }, {});
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  }, [purifiers]);
+  // 7. Ordens de Serviço Recentes
+  const recentOrders = useMemo(
+    () =>
+      filteredOrders
+        .slice()
+        .sort((a, b) => (b.createdAt || b.scheduledDate || '').localeCompare(a.createdAt || a.scheduledDate || ''))
+        .slice(0, 8),
+    [filteredOrders]
+  );
+
+  // Acesso Rápido filtrado por RBAC
+  const quickActions = [
+    canCreateOrder && {
+      id: 'nova_os',
+      label: 'Nova ordem de serviço',
+      icon: <ClipboardList className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => setIsNewOrderModalOpen(true),
+    },
+    canCreateCustomer && {
+      id: 'novo_cliente',
+      label: 'Novo cliente',
+      icon: <Users className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => setIsNewCustomerModalOpen(true),
+    },
+    (canViewAgenda || canViewCommercialSchedules) && {
+      id: 'agendar',
+      label: 'Agendar serviço',
+      icon: <Calendar className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => setCurrentModule(canViewAgenda ? 'agenda_rotas' : 'agendamentos_comerciais'),
+    },
+    canCreateEquipment && {
+      id: 'novo_equipamento',
+      label: 'Cadastrar equipamento',
+      icon: <Droplets className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => {
+        setEquipmentToEdit(null);
+        setIsNewEquipmentModalOpen(true);
+      },
+    },
+    (canViewPdv || canViewSales) && {
+      id: 'nova_venda',
+      label: 'Nova venda',
+      icon: <ShoppingBag className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => setCurrentModule(canViewPdv ? 'pdv' : 'vendas'),
+    },
+    (canViewQuotes || canViewSales) && {
+      id: 'novo_orcamento',
+      label: 'Gerar orçamento',
+      icon: <FileText className="w-3.5 h-3.5 text-[#006282]" />,
+      onClick: () => setCurrentModule(canViewQuotes ? 'orcamentos_propostas' : 'vendas'),
+    },
+  ].filter(Boolean) as Array<{ id: string; label: string; icon: React.ReactNode; onClick: () => void }>;
+
+  // Pendências Operacionais reais
+  const operationalAlerts = [
+    canViewFilters && {
+      id: 'refis_vencidos',
+      label: 'Refis vencidos',
+      count: vencidos.length,
+      description: 'Clientes com troca atrasada',
+      tone: vencidos.length > 0 ? 'danger' : 'neutral',
+      target: 'trocas_filtros' as const,
+    },
+    canViewFilters && {
+      id: 'refis_proximos',
+      label: 'Refis próximos do vencimento',
+      count: upcomingRefillsCount,
+      description: 'Janela de 7 a 30 dias',
+      tone: upcomingRefillsCount > 0 ? 'warning' : 'neutral',
+      target: 'trocas_filtros' as const,
+    },
+    canViewOrders && {
+      id: 'os_atrasadas',
+      label: 'Ordens de serviço atrasadas',
+      count: overdueOrdersCount,
+      description: 'Data agendada anterior a hoje',
+      tone: overdueOrdersCount > 0 ? 'danger' : 'neutral',
+      target: 'ordens_servico' as const,
+    },
+    canViewOrders && {
+      id: 'os_aguardando',
+      label: 'Serviços aguardando atendimento',
+      count: awaitingServiceCount,
+      description: 'OS abertas ou agendadas',
+      tone: awaitingServiceCount > 0 ? 'info' : 'neutral',
+      target: 'ordens_servico' as const,
+    },
+    canViewStock && {
+      id: 'estoque_critico',
+      label: 'Estoque crítico',
+      count: criticalStockItems.length,
+      description: `${inventoryForecastSummary.totalSuggestedReorderUnits} un sugeridas`,
+      tone: criticalStockItems.length > 0 ? 'warning' : 'neutral',
+      target: 'estoque' as const,
+    },
+    canViewFilters && {
+      id: 'manutencoes_previstas',
+      label: 'Manutenções previstas',
+      count: predictiveSummary.criticalCount + predictiveSummary.highCount,
+      description: 'Prioridade crítica e alta',
+      tone: predictiveSummary.criticalCount > 0 ? 'warning' : 'neutral',
+      target: 'trocas_filtros' as const,
+    },
+  ].filter(Boolean) as Array<{
+    id: string;
+    label: string;
+    count: number;
+    description: string;
+    tone: 'danger' | 'warning' | 'info' | 'neutral';
+    target: 'trocas_filtros' | 'ordens_servico' | 'estoque';
+  }>;
 
   return (
     <div className="space-y-4">
-      {/* Cabeçalho Executivo */}
-      <div className="bg-white rounded-lg border border-[#DDE3EA] px-4 py-3.5">
+      {/* 1. CABEÇALHO DA PÁGINA */}
+      <div className="bg-white rounded-lg border border-[#DDE3EA] px-4 py-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#006282]">
-              Central de Inteligência Operacional & Comercial
-            </div>
-            <h1 className="da-title-main">
-              Olá, {currentUser?.name?.split(' ')[0] || 'Ernesto'}
-            </h1>
-            <p className="text-[13px] text-[#64748B]">
-              Visão consolidada em tempo real da operação Doctor Água em São Luís–MA.
-            </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="da-title-main">Visão geral</h1>
+            <Badge variant="ocean" dot>
+              <MapPin className="w-3 h-3" />
+              São Luís – MA (Matriz)
+            </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-          <Tabs<DashboardPeriod>
-            value={period}
-            onChange={setPeriod}
-            options={[
-              { id: 'hoje', label: 'Hoje' },
-              { id: '7d', label: '7 dias' },
-              { id: '30d', label: '30 dias' },
-              { id: 'all', label: 'Todo período' },
-            ]}
-          />
-
-          <div className="flex items-center gap-2">
-            {canCreateEquipment && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Droplets className="w-4 h-4 text-[#006282]" />}
-                onClick={() => {
-                  setEquipmentToEdit(null);
-                  setIsNewEquipmentModalOpen(true);
-                }}
-              >
-                Equipamento
-              </Button>
-            )}
-            {canCreateCustomer && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setIsNewCustomerModalOpen(true)}
-              >
-                Cliente
-              </Button>
-            )}
-            {canCreateOrder && (
-              <Button
-                variant="ocean"
-                size="sm"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setIsNewOrderModalOpen(true)}
-              >
-                Nova OS
-              </Button>
-            )}
+            <Tabs<DashboardPeriod>
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { id: 'hoje', label: 'Hoje' },
+                { id: '7d', label: '7 dias' },
+                { id: '30d', label: '30 dias' },
+                { id: 'all', label: 'Todo período' },
+              ]}
+            />
             <Button
               variant="secondary"
               size="sm"
-              icon={<Download className="w-4 h-4" />}
+              icon={<Download className="w-3.5 h-3.5" />}
               onClick={handleExportDashboardCsv}
             >
               Exportar CSV
             </Button>
+            {canCreateOrder && (
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Plus className="w-3.5 h-3.5" />}
+                onClick={() => setIsNewOrderModalOpen(true)}
+              >
+                Nova ordem de serviço
+              </Button>
+            )}
           </div>
         </div>
-        </div>
-        <div className="mt-3 pt-3 border-t border-[#DDE3EA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+
+        {/* Filtros operacionais compactos */}
+        <div className="mt-2.5 pt-2.5 border-t border-[#DDE3EA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <select
             value={techFilter}
             onChange={(e) => setTechFilter(e.target.value)}
-            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
+            className="h-8 text-[12px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
-            <option value="ALL">Todos os Técnicos</option>
+            <option value="ALL">Técnico: Todos</option>
             {technicians.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -348,9 +424,9 @@ export const DashboardView: React.FC = () => {
           <select
             value={districtFilter}
             onChange={(e) => setDistrictFilter(e.target.value)}
-            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
+            className="h-8 text-[12px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
-            <option value="ALL">Todos os Bairros / Regiões</option>
+            <option value="ALL">Bairro: Todos</option>
             {districts.map((d) => (
               <option key={d} value={d}>
                 {d}
@@ -360,9 +436,9 @@ export const DashboardView: React.FC = () => {
           <select
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value)}
-            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
+            className="h-8 text-[12px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
-            <option value="ALL">Todos os Serviços</option>
+            <option value="ALL">Serviço: Todos</option>
             <option value="INSTALACAO">Instalação</option>
             <option value="TROCA_REFIL">Troca de Refil</option>
             <option value="MANUTENCAO">Manutenção</option>
@@ -371,9 +447,9 @@ export const DashboardView: React.FC = () => {
           <select
             value={channelFilter}
             onChange={(e) => setChannelFilter(e.target.value)}
-            className="h-8 text-[12px] bg-white border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
+            className="h-8 text-[12px] bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-2.5 text-[#0F172A] focus:outline-none focus:border-[#006282]"
           >
-            <option value="ALL">Todos os Canais de Venda</option>
+            <option value="ALL">Canal: Todos</option>
             <option value="BALCAO_PDV">Balcão / PDV</option>
             <option value="CAMPO">Atendimento em Campo</option>
             <option value="WHATSAPP">WhatsApp / IA</option>
@@ -381,412 +457,390 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* Grid Principal de KPIs Operacionais */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard
-          label="Clientes Ativos"
-          value={totalCustomers}
-          hint={`${pjCount} Pessoa Jurídica · ${pfCount} Pessoa Física`}
-          icon={<Users className="w-4 h-4" />}
-          tone="ocean"
-          onClick={() => setCurrentModule('clientes')}
-        />
+      {/* 2. INDICADORES PRIORITÁRIOS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {canViewOrders ? (
+          <KpiCard
+            label="Ordens de serviço abertas"
+            value={openOrders.length}
+            hint={`${completedOrders.length} concluídas no período`}
+            icon={<ClipboardList className="w-4 h-4" />}
+            tone={overdueOrdersCount > 0 ? 'warning' : 'ocean'}
+            onClick={() => setCurrentModule('ordens_servico')}
+          />
+        ) : (
+          <KpiCard
+            label="Equipamentos ativos"
+            value={purifiers.length}
+            hint={`${retentionRate}% em conformidade`}
+            icon={<Droplets className="w-4 h-4" />}
+            tone="ocean"
+            onClick={() => setCurrentModule('equipamentos')}
+          />
+        )}
 
         <KpiCard
-          label="Equipamentos Instalados"
-          value={totalPurifiers}
-          hint={`Retenção do parque: ${retentionRate}% em conformidade`}
-          icon={<Droplets className="w-4 h-4" />}
-          tone="ocean"
-          trend={{ value: `${retentionRate}%`, positive: retentionRate >= 70 }}
-          onClick={() => setCurrentModule('equipamentos')}
-        />
-
-        <KpiCard
-          label="Trocas de Refis Pendentes"
+          label="Trocas de refis pendentes"
           value={pendingReplacementsCount}
-          hint={`${vencidos.length} vencidos · ${alerta7.length + alerta15.length + alerta30.length} próximos do vencimento`}
+          hint={`${vencidos.length} vencidos · ${upcomingRefillsCount} próximos`}
           icon={<RotateCw className="w-4 h-4" />}
           tone={vencidos.length > 0 ? 'danger' : 'success'}
           onClick={() => setCurrentModule('trocas_filtros')}
         />
 
-        {canViewOrders ? (
+        {canViewTechs ? (
           <KpiCard
-            label="Ordens de Serviço"
-            value={`${openOrders.length} / ${completedOrders.length}`}
-            hint="Abertas vs. concluídas no período"
-            icon={<ClipboardList className="w-4 h-4" />}
+            label="Técnicos em atendimento"
+            value={`${activeTechnicians.length} / ${technicians.length}`}
+            hint="Em rota ou jornada ativa"
+            icon={<Wrench className="w-4 h-4" />}
             tone="default"
-            onClick={() => setCurrentModule('ordens_servico')}
+            onClick={() => setCurrentModule('tecnicos')}
           />
         ) : (
           <KpiCard
-            label="Taxa de Retenção"
+            label="Conformidade do parque"
             value={`${retentionRate}%`}
-            hint="Purificadores dentro do ciclo preventivo"
-            icon={<ShieldCheck className="w-4 h-4" />}
-            tone="success"
+            hint={`${emDia.length} equipamentos em dia`}
+            icon={<Droplets className="w-4 h-4" />}
+            tone="ocean"
+            onClick={() => setCurrentModule('equipamentos')}
           />
         )}
+
+        <KpiCard
+          label="Clientes ativos"
+          value={totalCustomers}
+          hint={`${pjCount} PJ · ${pfCount} PF`}
+          icon={<Users className="w-4 h-4" />}
+          tone="ocean"
+          onClick={() => setCurrentModule('clientes')}
+        />
       </div>
 
-      {/* Segunda Faixa: Financeiro, Comercial e Equipe de Campo (respeitando RBAC) */}
-      {(canViewFinancial || canViewSales || canViewCRM || canViewTechs) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {canViewFinancial && (
-            <>
-              <KpiCard
-                label="Receita Realizada"
-                value={formatCurrency(paidRevenue)}
-                hint={`${revenueTransactions.length} lançamentos no período`}
-                icon={<DollarSign className="w-4 h-4" />}
-                tone="success"
-                onClick={() => setCurrentModule('financeiro')}
-              />
-              <KpiCard
-                label="Receita Recorrente"
-                value={formatCurrency(recurringRevenue)}
-                hint="Locações e manutenção preventiva"
-                icon={<Activity className="w-4 h-4" />}
-                tone="ocean"
-                onClick={() => setCurrentModule('financeiro')}
-              />
-            </>
-          )}
-
-          {(canViewSales || canViewCRM) && (
-            <KpiCard
-              label="Desempenho Comercial"
-              value={formatCurrency(canViewCRM ? activePipelineValue : salesTotal)}
-              hint={
-                canViewCRM
-                  ? `${crmOpportunities.length} oportunidades · ${formatCurrency(salesTotal)} em vendas`
-                  : `${sales.length} vendas registradas`
-              }
-              icon={<TrendingUp className="w-4 h-4" />}
-              tone="ocean"
-              onClick={() => setCurrentModule(canViewCRM ? 'crm' : 'vendas')}
-            />
-          )}
-
-          {canViewTechs && (
-            <KpiCard
-              label="Técnicos em Atendimento"
-              value={`${activeTechnicians.length} / ${technicians.length}`}
-              hint="Equipe ativa ou em rota em São Luís"
-              icon={<Wrench className="w-4 h-4" />}
-              tone="default"
-              onClick={() => setCurrentModule('tecnicos')}
-            />
-          )}
-
-          {canViewStock && (
-            <KpiCard
-              label="Risco de Estoque (Crítico)"
-              value={inventoryForecastSummary.criticalRiskCount}
-              hint={`${inventoryForecastSummary.totalSuggestedReorderUnits} un sugeridas · ${purchaseRequests.filter((r) => r.status === 'AGUARDANDO_APROVACAO').length} aguardando aprovação`}
-              icon={<AlertTriangle className="w-4 h-4" />}
-              tone={inventoryForecastSummary.criticalRiskCount > 0 ? 'warning' : 'success'}
-              onClick={() => setCurrentModule('estoque')}
-            />
-          )}
+      {/* 3. ACESSO RÁPIDO */}
+      {quickActions.length > 0 && (
+        <div className="bg-white rounded-lg border border-[#DDE3EA] px-3.5 py-2.5 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#64748B] mr-1">
+            Acesso rápido
+          </span>
+          {quickActions.map((act) => (
+            <button
+              key={act.id}
+              type="button"
+              onClick={act.onClick}
+              className="h-7.5 px-2.5 rounded-md border border-[#DDE3EA] bg-[#F8FAFC] hover:bg-[#E6F4F8] hover:border-[#B3DCE8] text-[12px] font-medium text-[#0F172A] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {act.icon}
+              <span>{act.label}</span>
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Bloco de Manutenção Preditiva Inteligente */}
-      <Card className="space-y-4">
-        <CardHeader
-          title="Manutenção Preditiva Inteligente"
-          subtitle="Previsões baseadas na periodicidade recomendada pelos fabricantes e histórico de trocas (sujeitas à revisão humana)"
-          icon={<RotateCw className="w-4 h-4" />}
-          action={
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setCurrentModule('trocas_filtros')}
-            >
-              Revisar Recomendações
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          }
-        />
+      {/* 4. PENDÊNCIAS OPERACIONAIS + 5. AGENDA OPERACIONAL */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Pendências Operacionais */}
+        <Card className="lg:col-span-5 space-y-3" padding="md">
+          <CardHeader
+            title="Pendências operacionais"
+            subtitle="Itens que exigem ação ou acompanhamento"
+            icon={<AlertTriangle className="w-4 h-4" />}
+          />
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA]">
-            <div className="text-[12px] font-semibold text-[#DC2626]">Prioridade Crítica</div>
-            <div className="text-2xl font-bold text-[#991B1B] da-tabular mt-1">
-              {predictiveSummary.criticalCount}
-            </div>
-            <div className="text-[12px] text-[#B91C1C] mt-0.5">Contato imediato</div>
-          </div>
-          <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
-            <div className="text-[12px] font-semibold text-[#D97706]">Prioridade Alta</div>
-            <div className="text-2xl font-bold text-[#B45309] da-tabular mt-1">
-              {predictiveSummary.highCount}
-            </div>
-            <div className="text-[12px] text-[#B45309] mt-0.5">Vencidos ou até 7 dias</div>
-          </div>
-          <div className="p-3.5 rounded-lg bg-[#E6F4F8] border border-[#B3DCE8]">
-            <div className="text-[12px] font-semibold text-[#006282]">Atrasos Recorrentes</div>
-            <div className="text-2xl font-bold text-[#003B4F] da-tabular mt-1">
-              {predictiveSummary.frequentDelayersCount}
-            </div>
-            <div className="text-[12px] text-[#006282] mt-0.5">Clientes que atrasam ciclos</div>
-          </div>
-          <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-            <div className="text-[12px] font-semibold text-[#64748B]">OS Preventivas Ativas</div>
-            <div className="text-2xl font-bold text-[#0F172A] da-tabular mt-1">
-              {predictiveSummary.withOpenWorkOrderCount}
-            </div>
-            <div className="text-[12px] text-[#64748B] mt-0.5">
-              {predictiveSummary.pendingReviewCount} aguardando revisão
-            </div>
-          </div>
-        </div>
-
-        {predictiveRecommendations.filter((r) => r.priority === 'CRITICA' || r.priority === 'ALTA').length > 0 && (
-          <div className="divide-y divide-[#E2E8F0] pt-1">
-            {predictiveRecommendations
-              .filter((r) => r.priority === 'CRITICA' || r.priority === 'ALTA')
-              .slice(0, 3)
-              .map((rec) => (
-                <div
-                  key={rec.purifierId}
-                  onClick={() => setCurrentModule('trocas_filtros')}
-                  className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-[#F8FAFC] px-2 -mx-2 rounded-lg transition-colors"
+          {operationalAlerts.length === 0 ? (
+            <EmptyState
+              title="Sem pendências disponíveis para este perfil"
+              description="As pendências são exibidas conforme suas permissões de acesso."
+            />
+          ) : (
+            <div className="divide-y divide-[#DDE3EA]">
+              {operationalAlerts.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCurrentModule(item.target)}
+                  className="w-full py-2.5 px-2 -mx-2 rounded-md hover:bg-[#F8FAFC] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0F172A] truncate">
-                      {rec.customerName} — {rec.purifierBrand} {rec.purifierModel}
+                    <div className="text-[13px] font-semibold text-[#0F172A] truncate">
+                      {item.label}
                     </div>
-                    <div className="text-[12px] text-[#64748B] truncate">
-                      {rec.suggestedActionSummary}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {rec.isFrequentDelayer && <Badge variant="warning">Atraso Recorrente</Badge>}
-                    <Badge variant={rec.priority === 'CRITICA' ? 'danger' : 'warning'} dot>
-                      {rec.priority}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-          </div>
-        )}
-      </Card>
-
-      {/* Gráficos e Saúde Preventiva */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Gráfico de Barras Interativo: Previsão de Trocas */}
-        <Card className="lg:col-span-7 space-y-5">
-          <CardHeader
-            title="Saúde e Previsão de Trocas de Refis"
-            subtitle="Distribuição real dos elementos filtrantes por janela de vencimento"
-            icon={<RotateCw className="w-4 h-4" />}
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setCurrentModule('trocas_filtros')}
-              >
-                Ver Central de Trocas
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            }
-          />
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={filterChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fill: '#64748B', fontSize: 12 }}
-                  axisLine={{ stroke: '#E2E8F0' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: '#64748B', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: '#F8FAFC' }}
-                  contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#E2E8F0',
-                    borderRadius: '10px',
-                    fontSize: '13px',
-                    boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
-                  }}
-                  formatter={(value: unknown) => [`${value} equipamentos`, 'Quantidade']}
-                />
-                <Bar dataKey="total" radius={[8, 8, 0, 0]} maxBarSize={52}>
-                  {filterChartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[#E2E8F0]">
-            <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA]">
-              <div className="text-[11px] font-semibold uppercase text-[#DC2626]">Vencidos</div>
-              <div className="text-xl font-bold text-[#991B1B] da-tabular mt-0.5">
-                {vencidos.length}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
-              <div className="text-[11px] font-semibold uppercase text-[#D97706]">Até 7 dias</div>
-              <div className="text-xl font-bold text-[#B45309] da-tabular mt-0.5">
-                {alerta7.length}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg bg-[#ECFEFF] border border-[#A5F3FC]">
-              <div className="text-[11px] font-semibold uppercase text-[#0E7490]">15 a 30 dias</div>
-              <div className="text-xl font-bold text-[#006282] da-tabular mt-0.5">
-                {alerta15.length + alerta30.length}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0]">
-              <div className="text-[11px] font-semibold uppercase text-[#059669]">Em dia</div>
-              <div className="text-xl font-bold text-[#065F46] da-tabular mt-0.5">
-                {emDia.length}
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Parque por Fabricante & Bairros */}
-        <Card className="lg:col-span-5 space-y-5">
-          <CardHeader
-            title="Cobertura Geográfica & Parque"
-            subtitle="Concentração de clientes e atendimentos por bairro"
-            icon={<MapPin className="w-4 h-4" />}
-          />
-
-          <div className="space-y-3">
-            <div className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
-              Principais Bairros (São Luís–MA)
-            </div>
-            <div className="space-y-2">
-              {districtStats.map((d) => (
-                <div
-                  key={d.district}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]/80 text-[13px]"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <MapPin className="w-3.5 h-3.5 text-[#006282] shrink-0" />
-                    <span className="font-semibold text-[#0F172A] truncate">{d.district}</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0 da-tabular">
-                    <Badge variant="ocean">{d.customers} clientes</Badge>
-                    <Badge variant="neutral">{d.orders} OS</Badge>
-                    {d.overdue > 0 && <Badge variant="danger">{d.overdue} venc.</Badge>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2.5 pt-3 border-t border-[#E2E8F0]">
-            <div className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
-              Fabricantes Instalados
-            </div>
-            <div className="space-y-2">
-              {brandDistribution.slice(0, 4).map(([brand, count]) => {
-                const percent = Math.round((count / (totalPurifiers || 1)) * 100);
-                return (
-                  <div key={brand} className="space-y-1">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="font-medium text-[#0F172A]">{brand}</span>
-                      <span className="text-[#64748B] da-tabular">
-                        {count} un ({percent}%)
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#006282] rounded-full"
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Agenda Operacional (OS em aberto) */}
-      {canViewOrders && (
-        <Card className="space-y-4">
-          <CardHeader
-            title="Agenda Operacional"
-            subtitle="Ordens de serviço abertas ou em execução"
-            icon={<Calendar className="w-4 h-4" />}
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setCurrentModule('ordens_servico')}
-              >
-                Abrir Ordens de Serviço
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            }
-          />
-
-          {upcomingOrders.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#64748B] flex flex-col items-center gap-2">
-              <CheckCircle2 className="w-6 h-6 text-[#059669]" />
-              <span>Nenhuma ordem de serviço pendente na fila atual.</span>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#E2E8F0]">
-              {upcomingOrders.map((order) => (
-                <div
-                  key={order.id}
-                  onClick={() => setCurrentModule('ordens_servico')}
-                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors"
-                >
-                  <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#E6F4F8] text-[#006282] border border-[#B3DCE8] flex items-center justify-center shrink-0">
-                      {order.priority === 'URGENTE' ? (
-                        <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
-                      ) : (
-                        <Clock className="w-4 h-4" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0F172A] truncate">
-                        {order.code} — {order.customerName}
-                      </div>
-                      <div className="text-[12px] text-[#64748B] truncate">
-                        {order.district} · {order.scheduledDate} ({order.scheduledTimeWindow}) ·{' '}
-                        {order.assignedTechName || 'Aguardando técnico'}
-                      </div>
-                    </div>
+                    <div className="text-[11px] text-[#64748B] truncate">{item.description}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge
                       variant={
-                        order.priority === 'URGENTE'
+                        item.count === 0
+                          ? 'neutral'
+                          : item.tone === 'danger'
                           ? 'danger'
-                          : order.status === 'EM_EXECUCAO' || order.status === 'EM_ATENDIMENTO'
-                          ? 'turquoise'
-                          : 'ocean'
+                          : item.tone === 'warning'
+                          ? 'warning'
+                          : 'info'
                       }
-                      dot
+                      dot={item.count > 0}
                     >
-                      {order.status.replace(/_/g, ' ')}
+                      <span className="da-tabular">{item.count}</span>
                     </Badge>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8]" />
                   </div>
-                </div>
+                </button>
               ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Agenda Operacional */}
+        <Card className="lg:col-span-7 space-y-3" padding="md">
+          <CardHeader
+            title="Agenda operacional"
+            subtitle="Próximos atendimentos agendados"
+            icon={<Calendar className="w-4 h-4" />}
+            action={
+              (canViewAgenda || canViewOrders) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCurrentModule(canViewAgenda ? 'agenda_rotas' : 'ordens_servico')}
+                >
+                  Agenda completa
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Button>
+              )
+            }
+          />
+
+          {!canViewOrders ? (
+            <EmptyState
+              title="Agenda restrita ao perfil"
+              description="Seu perfil não possui acesso à listagem de atendimentos operacionais."
+            />
+          ) : upcomingAgenda.length === 0 ? (
+            <EmptyState
+              icon={<Calendar className="w-5 h-5" />}
+              title="Nenhum atendimento pendente na agenda"
+              description="Não há ordens de serviço abertas ou agendadas para os filtros aplicados."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[12px]">
+                <thead>
+                  <tr className="border-b border-[#DDE3EA] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+                    <th className="py-2 pr-3">Horário</th>
+                    <th className="py-2 pr-3">Cliente</th>
+                    <th className="py-2 pr-3">Serviço</th>
+                    <th className="py-2 pr-3">Técnico</th>
+                    <th className="py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DDE3EA]/70">
+                  {upcomingAgenda.map((order) => (
+                    <tr
+                      key={order.id}
+                      onClick={() => setCurrentModule('ordens_servico')}
+                      className="hover:bg-[#E6F4F8]/40 cursor-pointer transition-colors"
+                    >
+                      <td className="py-2 pr-3 whitespace-nowrap font-medium text-[#0F172A] da-tabular">
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[#64748B]" />
+                          <span>{order.scheduledTimeWindow || 'Horário comercial'}</span>
+                        </div>
+                        <div className="text-[11px] text-[#64748B]">{order.scheduledDate || '—'}</div>
+                      </td>
+                      <td className="py-2 pr-3 font-semibold text-[#0F172A] max-w-[180px] truncate">
+                        {order.customerName}
+                      </td>
+                      <td className="py-2 pr-3 text-[#475569] whitespace-nowrap">
+                        {order.type.replace(/_/g, ' ')}
+                      </td>
+                      <td className="py-2 pr-3 text-[#475569] whitespace-nowrap">
+                        {order.assignedTechName || 'A atribuir'}
+                      </td>
+                      <td className="py-2 text-right whitespace-nowrap">
+                        {getOrderStatusBadge(order.status)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* 6. ORDENS DE SERVIÇO RECENTES */}
+      {canViewOrders && (
+        <Card className="space-y-3" padding="md">
+          <CardHeader
+            title="Ordens de serviço recentes"
+            subtitle="Últimas movimentações operacionais no período selecionado"
+            icon={<ClipboardList className="w-4 h-4" />}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setCurrentModule('ordens_servico')}
+              >
+                Ver todas as OS
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Button>
+            }
+          />
+
+          {recentOrders.length === 0 ? (
+            <EmptyState
+              icon={<ClipboardList className="w-5 h-5" />}
+              title="Nenhuma ordem de serviço encontrada"
+              description="Ajuste o período ou os filtros acima para visualizar ordens de serviço."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr className="bg-[#F8FAFC] border-y border-[#DDE3EA] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+                    <th className="py-2 px-3">Número da OS</th>
+                    <th className="py-2 px-3">Cliente</th>
+                    <th className="py-2 px-3">Serviço</th>
+                    <th className="py-2 px-3">Técnico</th>
+                    <th className="py-2 px-3">Data</th>
+                    <th className="py-2 px-3">Status</th>
+                    <th className="py-2 px-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DDE3EA]/70">
+                  {recentOrders.map((order) => (
+                    <tr key={order.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="py-2 px-3 font-semibold text-[#006282] da-tabular whitespace-nowrap">
+                        {order.code}
+                      </td>
+                      <td className="py-2 px-3 font-medium text-[#0F172A] max-w-[220px] truncate">
+                        {order.customerName}
+                      </td>
+                      <td className="py-2 px-3 text-[#475569] whitespace-nowrap">
+                        {order.type.replace(/_/g, ' ')}
+                      </td>
+                      <td className="py-2 px-3 text-[#475569] whitespace-nowrap">
+                        {order.assignedTechName || 'Não atribuído'}
+                      </td>
+                      <td className="py-2 px-3 text-[#64748B] da-tabular whitespace-nowrap">
+                        {(order.scheduledDate || order.createdAt || '—').slice(0, 10)}
+                      </td>
+                      <td className="py-2 px-3 whitespace-nowrap">
+                        {getOrderStatusBadge(order.status)}
+                      </td>
+                      <td className="py-2 px-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentModule('ordens_servico')}
+                          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#006282] hover:text-[#004E68] cursor-pointer"
+                        >
+                          <span>Abrir</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* 7. RESUMO FINANCEIRO E COMERCIAL */}
+      {(canViewFinancial || canViewSales || canViewCRM) && (
+        <Card className="space-y-3" padding="md">
+          <CardHeader
+            title="Resumo financeiro e comercial"
+            subtitle="Indicadores reais de faturamento, recorrência e desempenho de vendas"
+            icon={<DollarSign className="w-4 h-4" />}
+            action={
+              <div className="flex items-center gap-2">
+                {canViewFinancial && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setCurrentModule('financeiro')}
+                  >
+                    Abrir Financeiro
+                  </Button>
+                )}
+                {(canViewSales || canViewCRM) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentModule(canViewCRM ? 'crm' : 'vendas')}
+                  >
+                    Comercial
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+              </div>
+            }
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {canViewFinancial && (
+              <>
+                <KpiCard
+                  label="Receita realizada"
+                  value={formatCurrency(paidRevenue)}
+                  hint={`${revenueTransactions.length} lançamentos no período`}
+                  icon={<DollarSign className="w-4 h-4" />}
+                  tone="success"
+                  onClick={() => setCurrentModule('financeiro')}
+                />
+                <KpiCard
+                  label="Receita recorrente"
+                  value={formatCurrency(recurringRevenue)}
+                  hint="Locações e planos preventivos"
+                  icon={<Activity className="w-4 h-4" />}
+                  tone="ocean"
+                  onClick={() => setCurrentModule('financeiro')}
+                />
+                <KpiCard
+                  label="Contas a receber / pagar"
+                  value={formatCurrency(pendingReceivable)}
+                  hint={`A pagar em aberto: ${formatCurrency(pendingPayable)}`}
+                  icon={<Boxes className="w-4 h-4" />}
+                  tone="default"
+                  onClick={() => setCurrentModule('financeiro')}
+                />
+              </>
+            )}
+
+            {(canViewSales || canViewCRM) && (
+              <KpiCard
+                label="Desempenho comercial"
+                value={formatCurrency(salesTotal)}
+                hint={
+                  canViewCRM
+                    ? `${filteredSales.length} vendas · Pipeline ativo: ${formatCurrency(activePipelineValue)}`
+                    : `${filteredSales.length} vendas registradas`
+                }
+                icon={<TrendingUp className="w-4 h-4" />}
+                tone="ocean"
+                onClick={() => setCurrentModule(canViewCRM ? 'crm' : 'vendas')}
+              />
+            )}
+          </div>
+
+          {canViewStock && purchaseRequests.filter((r) => r.status === 'AGUARDANDO_APROVACAO').length > 0 && (
+            <div className="pt-2 border-t border-[#DDE3EA] flex items-center justify-between text-[12px]">
+              <span className="text-[#475569]">
+                Solicitações de compra aguardando aprovação administrativa:{' '}
+                <strong className="text-[#0F172A] da-tabular">
+                  {purchaseRequests.filter((r) => r.status === 'AGUARDANDO_APROVACAO').length}
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentModule('estoque')}
+                className="font-semibold text-[#006282] hover:underline cursor-pointer"
+              >
+                Revisar reposição
+              </button>
             </div>
           )}
         </Card>
